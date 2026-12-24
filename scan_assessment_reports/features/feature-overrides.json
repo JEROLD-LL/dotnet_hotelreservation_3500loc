@@ -1,0 +1,9 @@
+{"overrides": [
+  {"op": "platform", "screen": "HotelController", "by": "agent", "reason": "Shared MVC base class (current user, form parsing, flash redirects, exception-to-redirect) opened by AdminController, FrontDeskController, HotelApiController, LoginController and UserAdminController; it is cross-cutting code, not a capability of its own."},
+  {"op": "platform", "screen": "DeskExceptionFilter", "by": "agent", "reason": "Filter that turns InvalidStateException and ValidationException into redirects or the shared error view for every controller action; cross-cutting infrastructure with no screen of its own."},
+  {"op": "rename", "screen": "UserAdminController", "name": "User Administration", "by": "agent", "reason": "Lists users and creates or updates accounts (role, active status, password) under /admin/users."},
+  {"op": "rename", "screen": "LoginController", "name": "Staff Authentication", "by": "agent", "reason": "Login form, credential check, logout and session handling for hotel staff; the User entity is called only from it."},
+  {"op": "rename", "screen": "HelpController", "name": "Operations Help", "by": "agent", "reason": "Serves the /help page rendering the 'Ops' view."},
+  {"op": "rename", "screen": "Global.asax", "name": "Application Startup", "by": "agent", "reason": "Registers routes, filters and view engine, initializes the database schema and logs unhandled errors at startup; RouteConfig, ConnectionSettings and SchemaBootstrap are called only from it."},
+  {"op": "rename", "screen": "FrontDeskController", "name": "Reservations, Billing and Master Data", "by": "agent", "reason": "Group of front-desk reservation lifecycle, invoicing and payments, the HTTP booking API, the landing pages and the admin master-data screens; they share the booking services (13-way call overlap between FrontDeskController and HotelApiController)."}
+]}

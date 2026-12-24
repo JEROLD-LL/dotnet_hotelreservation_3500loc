@@ -1,0 +1,1176 @@
+{
+ "schema_version": "5",
+ "mcm_path": "scan_assessment_reports/meta_cognitive_model.json",
+ "mcm_sha256": "647a54290d1172f0690a330addf316f75064d46a034c1269cfffe3ecc322c6c5",
+ "profile": "dotnet-aspnet",
+ "snapshot_folder": null,
+ "counts": {
+  "screens": 53,
+  "data_objects": 23,
+  "data_operations": 52,
+  "features": 6,
+  "images": 0,
+  "images_unmatched": 0
+ },
+ "features": [
+  {
+   "id": "F01-platform",
+   "name": "Platform",
+   "kind": "platform",
+   "depends_on": [],
+   "effort": "XL",
+   "membership": [
+    "override",
+    "platform"
+   ],
+   "screens": [
+    {
+     "key": "AuthMvcTest",
+     "qualified_name": "HotelReservation.Tests.AuthMvcTest",
+     "images": []
+    },
+    {
+     "key": "AuthServiceTest",
+     "qualified_name": "HotelReservation.Tests.AuthServiceTest",
+     "images": []
+    },
+    {
+     "key": "CanonicalValidatorsTest",
+     "qualified_name": "HotelReservation.Tests.CanonicalValidatorsTest",
+     "images": []
+    },
+    {
+     "key": "CanonicalWorkflowTest",
+     "qualified_name": "HotelReservation.Tests.CanonicalWorkflowTest",
+     "images": []
+    },
+    {
+     "key": "LoginInterceptorTest",
+     "qualified_name": "HotelReservation.Tests.LoginInterceptorTest",
+     "images": []
+    },
+    {
+     "key": "ReservationStateMachineTest",
+     "qualified_name": "HotelReservation.Tests.ReservationStateMachineTest",
+     "images": []
+    },
+    {
+     "key": "TestHarness",
+     "qualified_name": "HotelReservation.Tests.TestHarness",
+     "images": []
+    },
+    {
+     "key": "HotelController",
+     "qualified_name": "HotelReservation.Controllers.HotelController",
+     "images": []
+    },
+    {
+     "key": "HotelDbContext",
+     "qualified_name": "HotelReservation.Data.HotelDbContext",
+     "images": []
+    },
+    {
+     "key": "Guest",
+     "qualified_name": "HotelReservation.Domain.Guest",
+     "images": []
+    },
+    {
+     "key": "InvoiceLineItem",
+     "qualified_name": "HotelReservation.Domain.InvoiceLineItem",
+     "images": []
+    },
+    {
+     "key": "Payment",
+     "qualified_name": "HotelReservation.Domain.Payment",
+     "images": []
+    },
+    {
+     "key": "RatePlan",
+     "qualified_name": "HotelReservation.Domain.RatePlan",
+     "images": []
+    },
+    {
+     "key": "Reservation",
+     "qualified_name": "HotelReservation.Domain.Reservation",
+     "images": []
+    },
+    {
+     "key": "Room",
+     "qualified_name": "HotelReservation.Domain.Room",
+     "images": []
+    },
+    {
+     "key": "RoomType",
+     "qualified_name": "HotelReservation.Domain.RoomType",
+     "images": []
+    },
+    {
+     "key": "StatusCodec",
+     "qualified_name": "HotelReservation.Domain.StatusCodec",
+     "images": []
+    },
+    {
+     "key": "InvalidStateException",
+     "qualified_name": "HotelReservation.Exceptions.InvalidStateException",
+     "images": []
+    },
+    {
+     "key": "ValidationException",
+     "qualified_name": "HotelReservation.Exceptions.ValidationException",
+     "images": []
+    },
+    {
+     "key": "HotelApp",
+     "qualified_name": "HotelReservation.HotelApp",
+     "images": []
+    },
+    {
+     "key": "BookingRepositories",
+     "qualified_name": "HotelReservation.Repositories.ReservationRepository",
+     "images": []
+    },
+    {
+     "key": "AuthService",
+     "qualified_name": "HotelReservation.Services.AuthService",
+     "images": []
+    },
+    {
+     "key": "FrontDeskWorkflowFacade",
+     "qualified_name": "HotelReservation.Services.FrontDeskWorkflowFacade",
+     "images": []
+    },
+    {
+     "key": "DeskExceptionFilter",
+     "qualified_name": "HotelReservation.Web.DeskExceptionFilter",
+     "images": []
+    },
+    {
+     "key": "LoginGateFilter",
+     "qualified_name": "HotelReservation.Web.LoginGateFilter",
+     "images": []
+    }
+   ],
+   "owned_objects": [
+    "dbo.invoice",
+    "dbo.invoicelineitem",
+    "dbo.payment",
+    "dbo.reservation",
+    "schema.sql"
+   ],
+   "lookup_objects": [
+    "guest",
+    "hoteldbcontext",
+    "invoice",
+    "invoicelineitem",
+    "payment",
+    "rateplan",
+    "reservation",
+    "room",
+    "roomtype",
+    "seasonalrate",
+    "user"
+   ],
+   "operations": [
+    {
+     "id": "op-bd6769bcd0",
+     "operation": null,
+     "object": "dbo.payment",
+     "method": "HotelReservation.Tests.TestHarness.ClearOperationalData.0"
+    },
+    {
+     "id": "op-d4167fea79",
+     "operation": null,
+     "object": "dbo.invoicelineitem",
+     "method": "HotelReservation.Tests.TestHarness.ClearOperationalData.0"
+    },
+    {
+     "id": "op-ff26643767",
+     "operation": null,
+     "object": "dbo.invoice",
+     "method": "HotelReservation.Tests.TestHarness.ClearOperationalData.0"
+    },
+    {
+     "id": "op-2269509539",
+     "operation": null,
+     "object": "dbo.reservation",
+     "method": "HotelReservation.Tests.TestHarness.ClearOperationalData.0"
+    },
+    {
+     "id": "op-cb6c5f6133",
+     "operation": "UPDATE",
+     "object": "schema.sql",
+     "method": "HotelReservation.Tests.TestHarness.EnsureSchema.0"
+    },
+    {
+     "id": "op-c42cf3a041",
+     "operation": "DELETE",
+     "object": "dbo.payment",
+     "method": "HotelReservation.Tests.TestHarness.ClearOperationalData.0"
+    },
+    {
+     "id": "op-45c5e706bd",
+     "operation": "DELETE",
+     "object": "dbo.invoicelineitem",
+     "method": "HotelReservation.Tests.TestHarness.ClearOperationalData.0"
+    },
+    {
+     "id": "op-d8bd984b54",
+     "operation": "DELETE",
+     "object": "dbo.invoice",
+     "method": "HotelReservation.Tests.TestHarness.ClearOperationalData.0"
+    },
+    {
+     "id": "op-65a6258f3e",
+     "operation": "DELETE",
+     "object": "dbo.reservation",
+     "method": "HotelReservation.Tests.TestHarness.ClearOperationalData.0"
+    },
+    {
+     "id": "op-73dc8be4ba",
+     "operation": null,
+     "object": "schema.sql",
+     "method": "HotelReservation.Tests.TestHarness.EnsureSchema.0"
+    },
+    {
+     "id": "op-bbfca89803",
+     "operation": null,
+     "object": "user",
+     "method": "HotelReservation.Data.HotelDbContext.OnModelCreating.1.DbModelBuilder"
+    },
+    {
+     "id": "op-a444ab648b",
+     "operation": null,
+     "object": "invoice",
+     "method": "HotelReservation.Data.HotelDbContext.OnModelCreating.1.DbModelBuilder"
+    },
+    {
+     "id": "op-d7f96787ff",
+     "operation": null,
+     "object": "roomtype",
+     "method": "HotelReservation.Data.HotelDbContext.OnModelCreating.1.DbModelBuilder"
+    },
+    {
+     "id": "op-9d945d23d9",
+     "operation": null,
+     "object": "room",
+     "method": "HotelReservation.Data.HotelDbContext.OnModelCreating.1.DbModelBuilder"
+    },
+    {
+     "id": "op-555981751e",
+     "operation": null,
+     "object": "rateplan",
+     "method": "HotelReservation.Data.HotelDbContext.OnModelCreating.1.DbModelBuilder"
+    },
+    {
+     "id": "op-eab7b1b37a",
+     "operation": null,
+     "object": "seasonalrate",
+     "method": "HotelReservation.Data.HotelDbContext.OnModelCreating.1.DbModelBuilder"
+    },
+    {
+     "id": "op-85bcd84503",
+     "operation": null,
+     "object": "guest",
+     "method": "HotelReservation.Data.HotelDbContext.OnModelCreating.1.DbModelBuilder"
+    },
+    {
+     "id": "op-20d0c39561",
+     "operation": null,
+     "object": "reservation",
+     "method": "HotelReservation.Data.HotelDbContext.OnModelCreating.1.DbModelBuilder"
+    },
+    {
+     "id": "op-03e9ee0291",
+     "operation": null,
+     "object": "invoicelineitem",
+     "method": "HotelReservation.Data.HotelDbContext.OnModelCreating.1.DbModelBuilder"
+    },
+    {
+     "id": "op-3a6aa7540b",
+     "operation": null,
+     "object": "payment",
+     "method": "HotelReservation.Data.HotelDbContext.OnModelCreating.1.DbModelBuilder"
+    },
+    {
+     "id": "op-da3bf43f8f",
+     "operation": null,
+     "object": "rateplan",
+     "method": "HotelReservation.Domain.RatePlan"
+    },
+    {
+     "id": "op-56f775b015",
+     "operation": null,
+     "object": "reservation",
+     "method": "HotelReservation.Domain.Reservation"
+    },
+    {
+     "id": "op-6a0aed7019",
+     "operation": null,
+     "object": "hoteldbcontext",
+     "method": "HotelReservation.HotelApp.HotelApp.1.HotelDbContext"
+    },
+    {
+     "id": "op-02736a3377",
+     "operation": "UPDATE",
+     "object": "dbo.reservation",
+     "method": "HotelReservation.Repositories.ReservationRepository.LockOverlapping.4.long.DateTime.DateTime.IList<BookingStatus>"
+    },
+    {
+     "id": "op-9d0eac7928",
+     "operation": null,
+     "object": "dbo.reservation",
+     "method": "HotelReservation.Repositories.ReservationRepository.FindById.1.long"
+    },
+    {
+     "id": "op-2dd2677252",
+     "operation": null,
+     "object": "dbo.reservation",
+     "method": "HotelReservation.Repositories.PaymentRepository.Save.1.Payment"
+    },
+    {
+     "id": "op-e29634360e",
+     "operation": null,
+     "object": "dbo.reservation",
+     "method": "HotelReservation.Repositories.ReservationRepository.FindByRoomIdAndBookingStatusIn.2.long.IList<BookingStatus>"
+    },
+    {
+     "id": "op-767cd64b22",
+     "operation": null,
+     "object": "dbo.reservation",
+     "method": "HotelReservation.Repositories.InvoiceRepository.FindAll.0"
+    },
+    {
+     "id": "op-e667185a3d",
+     "operation": null,
+     "object": "hoteldbcontext",
+     "method": "HotelReservation.Repositories.ReservationRepository.ReservationRepository.1.HotelDbContext"
+    }
+   ],
+   "qualified_names": [
+    "HotelReservation.Tests.AuthMvcTest",
+    "HotelReservation.Tests.AuthServiceTest",
+    "HotelReservation.Tests.CanonicalValidatorsTest",
+    "HotelReservation.Tests.CanonicalWorkflowTest",
+    "HotelReservation.Tests.LoginInterceptorTest",
+    "HotelReservation.Tests.ReservationStateMachineTest",
+    "HotelReservation.Tests.TestHarness",
+    "HotelReservation.Controllers.HotelController",
+    "HotelReservation.Controllers.HotelController.HotelController.0",
+    "HotelReservation.Controllers.HotelController.HotelController.1.HotelApp",
+    "HotelReservation.Data.HotelDbContext.HotelDbContext.0",
+    "HotelReservation.Data.HotelDbContext",
+    "HotelReservation.Data.HotelDbContext.HotelDbContext.1.string",
+    "HotelReservation.Domain.Guest",
+    "HotelReservation.Domain.InvoiceLineItem",
+    "HotelReservation.Domain.Payment",
+    "HotelReservation.Domain.RatePlan",
+    "HotelReservation.Domain.Reservation",
+    "HotelReservation.Domain.Room",
+    "HotelReservation.Domain.RoomType",
+    "HotelReservation.Domain.StatusCodec",
+    "HotelReservation.Exceptions.InvalidStateException.InvalidStateException.2.string.System_Exception",
+    "HotelReservation.Exceptions.InvalidStateException",
+    "HotelReservation.Exceptions.InvalidStateException.InvalidStateException.1.string",
+    "HotelReservation.Exceptions.ValidationException.ValidationException.2.string.System_Exception",
+    "HotelReservation.Exceptions.ValidationException",
+    "HotelReservation.Exceptions.ValidationException.ValidationException.1.string",
+    "HotelReservation.HotelApp",
+    "HotelReservation.HotelApp.HotelApp.1.HotelDbContext",
+    "HotelReservation.HotelApp.HotelApp.0",
+    "HotelReservation.Repositories.ReservationRepository",
+    "HotelReservation.Repositories.PaymentRepository.PaymentRepository.1.HotelDbContext",
+    "HotelReservation.Repositories.PaymentRepository",
+    "HotelReservation.Repositories.InvoiceRepository",
+    "HotelReservation.Repositories.InvoiceLineItemRepository",
+    "HotelReservation.Repositories.ReservationRepository.ReservationRepository.1.HotelDbContext",
+    "HotelReservation.Repositories.InvoiceRepository.InvoiceRepository.1.HotelDbContext",
+    "HotelReservation.Repositories.InvoiceLineItemRepository.InvoiceLineItemRepository.1.HotelDbContext",
+    "HotelReservation.Services.AuthService",
+    "HotelReservation.Services.AuthService.AuthService.1.UserRepository",
+    "HotelReservation.Services.FrontDeskWorkflowFacade.FrontDeskWorkflowFacade.6.AvailabilityService.PricingEngine.ReservationService.CheckInService.BillingService.InvoiceRepository",
+    "HotelReservation.Services.FrontDeskWorkflowFacade",
+    "HotelReservation.Web.DeskExceptionFilter",
+    "HotelReservation.Web.CurrentUserFilter",
+    "HotelReservation.Web.LoginGateFilter",
+    "HotelReservation.Tests.AuthMvcTest.CrossRolePrefixesAreForbidden.0",
+    "HotelReservation.Tests.AuthMvcTest.DemoStaffCanLogInAndInactiveIsRejected.0",
+    "HotelReservation.Tests.AuthMvcTest.Db.0",
+    "HotelReservation.Tests.AuthServiceTest.HashPasswordIsSha256HexOfKnownDemoPasswords.0",
+    "HotelReservation.Tests.AuthServiceTest.LoginRejectsEmptyCredentialsWithoutTouchingStore.0",
+    "HotelReservation.Tests.CanonicalValidatorsTest.StayDatesMustHaveCheckoutAfterCheckin.0",
+    "HotelReservation.Tests.CanonicalValidatorsTest.PaymentAmountAndMethod.0",
+    "HotelReservation.Tests.CanonicalValidatorsTest.DiscountAndCapacityAndEmail.0",
+    "HotelReservation.Tests.CanonicalValidatorsTest.ReservationOverlapMatchesLockedFormula.0",
+    "HotelReservation.Tests.CanonicalValidatorsTest.NightsIsWholeDayDifference.0",
+    "HotelReservation.Tests.CanonicalWorkflowTest.CreateDatabase.0",
+    "HotelReservation.Tests.CanonicalWorkflowTest.ConfirmCancelAndIllegalTransitionsThrowInvalidStateException.0",
+    "HotelReservation.Tests.CanonicalWorkflowTest.Guest.2.string.string",
+    "HotelReservation.Tests.CanonicalWorkflowTest.StayCheckedIn.0",
+    "HotelReservation.Tests.CanonicalWorkflowTest.CheckOutCreatesSingleInvoiceAndSecondCallFails.0",
+    "HotelReservation.Tests.CanonicalWorkflowTest.CheckInRequiresAvailableRoomAndBusinessDateWindow.0",
+    "HotelReservation.Tests.CanonicalWorkflowTest.PricingUsesTaxTenPercentAndAverageNightlyRate.0",
+    "HotelReservation.Tests.CanonicalWorkflowTest.Room.2.string.RoomStatus",
+    "HotelReservation.Tests.CanonicalWorkflowTest.Seed.0",
+    "HotelReservation.Tests.CanonicalWorkflowTest.MaintenanceRoomNeverOfferedOrBooked.0",
+    "HotelReservation.Tests.CanonicalWorkflowTest.OverlapRejectsActiveStay.0",
+    "HotelReservation.Tests.CanonicalWorkflowTest.PaymentPartialThenPaid.0",
+    "HotelReservation.Tests.CanonicalWorkflowTest.OverpayInsertsNoPaymentRow.0",
+    "HotelReservation.Tests.CanonicalWorkflowTest.OccupiedRoomCanBeBookedForNonOverlappingFutureStay.0",
+    "HotelReservation.Tests.CanonicalWorkflowTest.DisposeApp.0",
+    "HotelReservation.Tests.CanonicalWorkflowTest.SeasonalWindowsMustNotOverlapOnPersist.0",
+    "HotelReservation.Tests.CanonicalWorkflowTest.PdfDoesNotInsertASecondInvoice.0",
+    "HotelReservation.Tests.LoginInterceptorTest.PublicPathsDoNotRequireARole.0",
+    "HotelReservation.Tests.LoginInterceptorTest.ManagerSeesPricingMasterDataOnly.0",
+    "HotelReservation.Tests.LoginInterceptorTest.AdminSeesRoomsAndUsersOnly.0",
+    "HotelReservation.Tests.LoginInterceptorTest.UserSeesFrontDeskOnly.0",
+    "HotelReservation.Tests.ReservationStateMachineTest.CheckOutRequiresCheckedIn.0",
+    "HotelReservation.Tests.ReservationStateMachineTest.ConfirmRequiresPending.0",
+    "HotelReservation.Tests.ReservationStateMachineTest.CheckInRequiresConfirmed.0",
+    "HotelReservation.Tests.ReservationStateMachineTest.CancelAllowsPendingAndConfirmedOnly.0",
+    "HotelReservation.Tests.ReservationStateMachineTest.ActiveOverlapStatusesMatchFr008.0",
+    "HotelReservation.Tests.TestHarness.TestContextDir.0",
+    "HotelReservation.Tests.TestHarness.SqlFolder.0",
+    "HotelReservation.Tests.TestHarness.ClearOperationalData.0",
+    "HotelReservation.Tests.TestHarness.EnsureSchema.0",
+    "HotelReservation.Tests.TestHarness.ConnectionString.0",
+    "HotelReservation.Controllers.HotelController.RedirectWithError.2.string.string",
+    "HotelReservation.Controllers.HotelController.FormDate.1.string",
+    "HotelReservation.Controllers.HotelController.FormLong.1.string",
+    "HotelReservation.Controllers.HotelController.Form.1.string",
+    "HotelReservation.Controllers.HotelController.RedirectWithSuccess.2.string.string",
+    "HotelReservation.Controllers.HotelController.Dispose.1.bool",
+    "HotelReservation.Controllers.HotelController.CatchDesk.2.System_Exception.string",
+    "HotelReservation.Data.HotelDbContext.OnModelCreating.1.DbModelBuilder",
+    "HotelReservation.Domain.Reservation.IsActiveForOverlap.0",
+    "HotelReservation.Domain.Reservation.Overlaps.2.DateTime.DateTime",
+    "HotelReservation.Domain.StatusCodec.Code.1.PaymentStatus",
+    "HotelReservation.Domain.StatusCodec.Code.1.UserRole",
+    "HotelReservation.Domain.StatusCodec.Code.1.RoomStatus",
+    "HotelReservation.Domain.StatusCodec.Code.1.InvoiceStatus",
+    "HotelReservation.Domain.StatusCodec.ParseRole.1.string",
+    "HotelReservation.Domain.StatusCodec.ParseInvoice.1.string",
+    "HotelReservation.Domain.StatusCodec.ParseBooking.1.string",
+    "HotelReservation.Domain.StatusCodec.ParseRoom.1.string",
+    "HotelReservation.Domain.StatusCodec.Code.1.BookingStatus",
+    "HotelReservation.Domain.StatusCodec.ParsePayment.1.string",
+    "HotelReservation.HotelApp.Dispose.0",
+    "HotelReservation.Repositories.InvoiceRepository.FindById.1.long",
+    "HotelReservation.Repositories.ReservationRepository.Save.1.Reservation",
+    "HotelReservation.Repositories.ReservationRepository.LockOverlapping.4.long.DateTime.DateTime.IList<BookingStatus>",
+    "HotelReservation.Repositories.ReservationRepository.Codes.1.IList<BookingStatus>",
+    "HotelReservation.Repositories.ReservationRepository.FindById.1.long",
+    "HotelReservation.Repositories.ReservationRepository.FindByRoomIdAndBookingStatusIn.2.long.IList<BookingStatus>",
+    "HotelReservation.Repositories.PaymentRepository.FindByInvoiceIdAndPaymentStatus.2.long.PaymentStatus",
+    "HotelReservation.Repositories.InvoiceLineItemRepository.FindByInvoiceId.1.long",
+    "HotelReservation.Repositories.InvoiceRepository.Save.1.Invoice",
+    "HotelReservation.Repositories.ReservationRepository.QuotedCodes.1.IList<BookingStatus>",
+    "HotelReservation.Repositories.PaymentRepository.Save.1.Payment",
+    "HotelReservation.Repositories.InvoiceRepository.FindByReservationId.1.long",
+    "HotelReservation.Repositories.InvoiceRepository.ExistsByReservationId.1.long",
+    "HotelReservation.Repositories.ReservationRepository.FindAll.0",
+    "HotelReservation.Repositories.InvoiceRepository.FindAll.0",
+    "HotelReservation.Repositories.PaymentRepository.FindByInvoiceId.1.long",
+    "HotelReservation.Services.AuthService.HashPassword.1.string",
+    "HotelReservation.Services.AuthService.Login.2.string.string",
+    "HotelReservation.Services.AuthService.Logout.0",
+    "HotelReservation.Services.FrontDeskWorkflowFacade.BookConfirmStayAndInvoice.5.long.long.long.DateTime.DateTime",
+    "HotelReservation.Services.FrontDeskWorkflowFacade.PayExactRemaining.2.long.string",
+    "HotelReservation.Web.DeskExceptionFilter.OnException.1.ExceptionContext",
+    "HotelReservation.Web.LoginGateFilter.IsPublic.1.string",
+    "HotelReservation.Web.LoginGateFilter.RoleAllows.2.string.UserRole",
+    "HotelReservation.Web.LoginGateFilter.AppendContext.2.string.string",
+    "HotelReservation.Web.LoginGateFilter.OnActionExecuting.1.ActionExecutingContext",
+    "HotelReservation.Web.CurrentUserFilter.OnActionExecuting.1.ActionExecutingContext"
+   ],
+   "used_by": [
+    "F02-authentication",
+    "F03-admin-controller",
+    "F05-user-admin-controller"
+   ]
+  },
+  {
+   "id": "F02-authentication",
+   "name": "Staff Authentication",
+   "kind": "authentication",
+   "depends_on": [
+    "F01-platform"
+   ],
+   "effort": "XS",
+   "membership": [
+    "authentication",
+    "support"
+   ],
+   "screens": [
+    {
+     "key": "LoginController",
+     "qualified_name": "HotelReservation.Controllers.LoginController",
+     "images": []
+    },
+    {
+     "key": "User",
+     "qualified_name": "HotelReservation.Domain.User",
+     "images": []
+    }
+   ],
+   "owned_objects": [],
+   "lookup_objects": [],
+   "operations": [],
+   "qualified_names": [
+    "HotelReservation.Controllers.LoginController",
+    "HotelReservation.Domain.User",
+    "HotelReservation.Controllers.LoginController.LoginForm.0",
+    "HotelReservation.Controllers.LoginController.Login.0",
+    "HotelReservation.Controllers.LoginController.Logout.0",
+    "HotelReservation.Domain.User.IsActive.0"
+   ],
+   "used_by": [
+    "F03-admin-controller",
+    "F04-global-asax",
+    "F05-user-admin-controller",
+    "F06-help-controller"
+   ]
+  },
+  {
+   "id": "F03-admin-controller",
+   "name": "Reservations, Billing and Master Data",
+   "kind": "group",
+   "depends_on": [
+    "F01-platform",
+    "F02-authentication"
+   ],
+   "effort": "XL",
+   "membership": [
+    "affinity",
+    "support"
+   ],
+   "screens": [
+    {
+     "key": "AdminController",
+     "qualified_name": "HotelReservation.Controllers.AdminController",
+     "images": []
+    },
+    {
+     "key": "FrontDeskController",
+     "qualified_name": "HotelReservation.Controllers.FrontDeskController",
+     "images": []
+    },
+    {
+     "key": "HomeController",
+     "qualified_name": "HotelReservation.Controllers.HomeController",
+     "images": []
+    },
+    {
+     "key": "HotelApiController",
+     "qualified_name": "HotelReservation.Controllers.HotelApiController",
+     "images": []
+    },
+    {
+     "key": "InvoiceListController",
+     "qualified_name": "HotelReservation.Controllers.InvoiceListController",
+     "images": []
+    },
+    {
+     "key": "Invoice",
+     "qualified_name": "HotelReservation.Domain.Invoice",
+     "images": []
+    },
+    {
+     "key": "PricingBreakdown",
+     "qualified_name": "HotelReservation.Domain.PricingBreakdown",
+     "images": []
+    },
+    {
+     "key": "SeasonalRate",
+     "qualified_name": "HotelReservation.Domain.SeasonalRate",
+     "images": []
+    },
+    {
+     "key": "InvoicePdfGenerator",
+     "qualified_name": "HotelReservation.Pdf.InvoicePdfGenerator",
+     "images": []
+    },
+    {
+     "key": "MasterRepositories",
+     "qualified_name": "HotelReservation.Repositories.RoomRepository",
+     "images": []
+    },
+    {
+     "key": "AvailabilityService",
+     "qualified_name": "HotelReservation.Services.AvailabilityService",
+     "images": []
+    },
+    {
+     "key": "BillingService",
+     "qualified_name": "HotelReservation.Services.BillingService",
+     "images": []
+    },
+    {
+     "key": "BusinessDateService",
+     "qualified_name": "HotelReservation.Services.BusinessDateService",
+     "images": []
+    },
+    {
+     "key": "CanonicalValidators",
+     "qualified_name": "HotelReservation.Services.CanonicalValidators",
+     "images": []
+    },
+    {
+     "key": "CheckInService",
+     "qualified_name": "HotelReservation.Services.CheckInService",
+     "images": []
+    },
+    {
+     "key": "MasterDataService",
+     "qualified_name": "HotelReservation.Services.MasterDataService",
+     "images": []
+    },
+    {
+     "key": "OperationAuditLog",
+     "qualified_name": "HotelReservation.Services.OperationAuditLog",
+     "images": []
+    },
+    {
+     "key": "PricingEngine",
+     "qualified_name": "HotelReservation.Services.PricingEngine",
+     "images": []
+    },
+    {
+     "key": "ReservationService",
+     "qualified_name": "HotelReservation.Services.ReservationService",
+     "images": []
+    },
+    {
+     "key": "ReservationStateMachine",
+     "qualified_name": "HotelReservation.Services.ReservationStateMachine",
+     "images": []
+    }
+   ],
+   "owned_objects": [
+    "dbo.room"
+   ],
+   "lookup_objects": [
+    "guests",
+    "hoteldbcontext",
+    "operationauditlog",
+    "rate_plan",
+    "reservation",
+    "room",
+    "room_type",
+    "rooms",
+    "roomtype",
+    "seasonal_rate"
+   ],
+   "operations": [
+    {
+     "id": "op-b93c1ad980",
+     "operation": "SELECT",
+     "object": "rooms",
+     "method": "HotelReservation.Repositories.RoomRepository.FindAll.0"
+    },
+    {
+     "id": "op-909808920e",
+     "operation": null,
+     "object": "roomtype",
+     "method": "HotelReservation.Repositories.RoomRepository.FindAll.0"
+    },
+    {
+     "id": "op-66d681b246",
+     "operation": "SELECT",
+     "object": "guests",
+     "method": "HotelReservation.Repositories.GuestRepository.FindAll.0"
+    },
+    {
+     "id": "op-5c28a49e97",
+     "operation": "UPDATE",
+     "object": "dbo.room",
+     "method": "HotelReservation.Repositories.RoomRepository.LockById.1.long"
+    },
+    {
+     "id": "op-d457911da6",
+     "operation": null,
+     "object": "hoteldbcontext",
+     "method": "HotelReservation.Repositories.RoomTypeRepository.RoomTypeRepository.1.HotelDbContext"
+    },
+    {
+     "id": "op-fcbaee7a09",
+     "operation": null,
+     "object": "hoteldbcontext",
+     "method": "HotelReservation.Services.BillingService.BillingService.7.HotelDbContext.ReservationRepository.InvoiceRepository.PaymentRepository.PricingEngine.BusinessDateService.OperationAuditLog"
+    },
+    {
+     "id": "op-cc3a4b81ee",
+     "operation": null,
+     "object": "operationauditlog",
+     "method": "HotelReservation.Services.BillingService.BillingService.7.HotelDbContext.ReservationRepository.InvoiceRepository.PaymentRepository.PricingEngine.BusinessDateService.OperationAuditLog"
+    },
+    {
+     "id": "op-db265a0111",
+     "operation": null,
+     "object": "hoteldbcontext",
+     "method": "HotelReservation.Services.CheckInService.ProcessCheckOut.1.long"
+    },
+    {
+     "id": "op-26686b0293",
+     "operation": null,
+     "object": "hoteldbcontext",
+     "method": "HotelReservation.Services.CheckInService.ProcessCheckIn.1.long"
+    },
+    {
+     "id": "op-a0b4c39b7a",
+     "operation": "SELECT",
+     "object": "reservation",
+     "method": "HotelReservation.Services.CheckInService.ProcessCheckOut.1.long"
+    },
+    {
+     "id": "op-f5bcd1fa6b",
+     "operation": "SELECT",
+     "object": "reservation",
+     "method": "HotelReservation.Services.CheckInService.ProcessCheckIn.1.long"
+    },
+    {
+     "id": "op-592bf17658",
+     "operation": "SELECT",
+     "object": "reservation",
+     "method": "HotelReservation.Services.CheckInService.Load.1.long"
+    },
+    {
+     "id": "op-032c9d464e",
+     "operation": null,
+     "object": "room",
+     "method": "HotelReservation.Services.CheckInService.ProcessCheckOut.1.long"
+    },
+    {
+     "id": "op-ebdc8015b3",
+     "operation": null,
+     "object": "room",
+     "method": "HotelReservation.Services.CheckInService.ProcessCheckIn.1.long"
+    },
+    {
+     "id": "op-d4c1487772",
+     "operation": null,
+     "object": "hoteldbcontext",
+     "method": "HotelReservation.Services.CheckInService.CheckInService.6.HotelDbContext.ReservationRepository.RoomRepository.BillingService.BusinessDateService.OperationAuditLog"
+    },
+    {
+     "id": "op-5675bef888",
+     "operation": "SELECT",
+     "object": "room_type",
+     "method": "HotelReservation.Services.PricingEngine.CalculateReservationPrice.4.long.long.DateTime.DateTime"
+    },
+    {
+     "id": "op-a4ee648a35",
+     "operation": "SELECT",
+     "object": "rate_plan",
+     "method": "HotelReservation.Services.PricingEngine.CalculateReservationPrice.4.long.long.DateTime.DateTime"
+    },
+    {
+     "id": "op-00dc0bb6d0",
+     "operation": "SELECT",
+     "object": "seasonal_rate",
+     "method": "HotelReservation.Services.PricingEngine.CalculateReservationPrice.4.long.long.DateTime.DateTime"
+    },
+    {
+     "id": "op-ebaa1aec03",
+     "operation": null,
+     "object": "room_type",
+     "method": "HotelReservation.Services.PricingEngine.PricingEngine.4.RoomTypeRepository.RatePlanRepository.SeasonalRateRepository.OperationAuditLog"
+    },
+    {
+     "id": "op-656d2be13b",
+     "operation": null,
+     "object": "rate_plan",
+     "method": "HotelReservation.Services.PricingEngine.PricingEngine.4.RoomTypeRepository.RatePlanRepository.SeasonalRateRepository.OperationAuditLog"
+    },
+    {
+     "id": "op-29cb617910",
+     "operation": null,
+     "object": "seasonal_rate",
+     "method": "HotelReservation.Services.PricingEngine.PricingEngine.4.RoomTypeRepository.RatePlanRepository.SeasonalRateRepository.OperationAuditLog"
+    },
+    {
+     "id": "op-3efb2a4e9c",
+     "operation": null,
+     "object": "hoteldbcontext",
+     "method": "HotelReservation.Services.ReservationService.ReservationService.7.HotelDbContext.GuestRepository.RoomRepository.RatePlanRepository.ReservationRepository.PricingEngine.OperationAuditLog"
+    }
+   ],
+   "qualified_names": [
+    "HotelReservation.Controllers.AdminController",
+    "HotelReservation.Controllers.FrontDeskController",
+    "HotelReservation.Controllers.HomeController",
+    "HotelReservation.Controllers.HotelApiController",
+    "HotelReservation.Controllers.InvoiceListController",
+    "HotelReservation.Controllers.InvoiceRow",
+    "HotelReservation.Domain.Invoice",
+    "HotelReservation.Domain.Invoice.Invoice.0",
+    "HotelReservation.Domain.PricingBreakdown",
+    "HotelReservation.Domain.PricingBreakdown.PricingBreakdown.0",
+    "HotelReservation.Domain.SeasonalRate",
+    "HotelReservation.Pdf.InvoicePdfGenerator",
+    "HotelReservation.Repositories.RatePlanRepository.RatePlanRepository.1.HotelDbContext",
+    "HotelReservation.Repositories.RoomTypeRepository.RoomTypeRepository.1.HotelDbContext",
+    "HotelReservation.Repositories.RoomRepository",
+    "HotelReservation.Repositories.RatePlanRepository",
+    "HotelReservation.Repositories.UserRepository",
+    "HotelReservation.Repositories.RoomRepository.RoomRepository.1.HotelDbContext",
+    "HotelReservation.Repositories.RoomTypeRepository",
+    "HotelReservation.Repositories.UserRepository.UserRepository.1.HotelDbContext",
+    "HotelReservation.Repositories.SeasonalRateRepository",
+    "HotelReservation.Repositories.GuestRepository.GuestRepository.1.HotelDbContext",
+    "HotelReservation.Repositories.SeasonalRateRepository.SeasonalRateRepository.1.HotelDbContext",
+    "HotelReservation.Repositories.GuestRepository",
+    "HotelReservation.Services.AvailabilityService",
+    "HotelReservation.Services.AvailabilityService.AvailabilityService.3.RoomRepository.ReservationRepository.OperationAuditLog",
+    "HotelReservation.Services.BillingService",
+    "HotelReservation.Services.BillingService.BillingService.7.HotelDbContext.ReservationRepository.InvoiceRepository.PaymentRepository.PricingEngine.BusinessDateService.OperationAuditLog",
+    "HotelReservation.Services.BusinessDateService.BusinessDateService.0",
+    "HotelReservation.Services.BusinessDateService",
+    "HotelReservation.Services.BusinessDateService.BusinessDateService.1.string",
+    "HotelReservation.Services.CanonicalValidators",
+    "HotelReservation.Services.CheckInService",
+    "HotelReservation.Services.CheckInService.CheckInService.6.HotelDbContext.ReservationRepository.RoomRepository.BillingService.BusinessDateService.OperationAuditLog",
+    "HotelReservation.Services.MasterDataService",
+    "HotelReservation.Services.MasterDataService.MasterDataService.5.RoomTypeRepository.RoomRepository.RatePlanRepository.SeasonalRateRepository.GuestRepository",
+    "HotelReservation.Services.OperationAuditLog",
+    "HotelReservation.Services.PricingEngine.PricingEngine.4.RoomTypeRepository.RatePlanRepository.SeasonalRateRepository.OperationAuditLog",
+    "HotelReservation.Services.PricingEngine",
+    "HotelReservation.Services.LocalTx",
+    "HotelReservation.Services.ReservationService",
+    "HotelReservation.Services.ReservationService.ReservationService.7.HotelDbContext.GuestRepository.RoomRepository.RatePlanRepository.ReservationRepository.PricingEngine.OperationAuditLog",
+    "HotelReservation.Services.ReservationStateMachine",
+    "HotelReservation.Controllers.AdminController.SaveSeasonal.0",
+    "HotelReservation.Controllers.AdminController.SaveRoom.0",
+    "HotelReservation.Controllers.AdminController.Seasonal.0",
+    "HotelReservation.Controllers.AdminController.SaveGuest.0",
+    "HotelReservation.Controllers.AdminController.RoomTypes.0",
+    "HotelReservation.Controllers.AdminController.Guests.0",
+    "HotelReservation.Controllers.AdminController.SaveRatePlan.0",
+    "HotelReservation.Controllers.AdminController.SaveRoomType.0",
+    "HotelReservation.Controllers.AdminController.Rooms.0",
+    "HotelReservation.Controllers.AdminController.RatePlans.0",
+    "HotelReservation.Controllers.FrontDeskController.Pay.1.long",
+    "HotelReservation.Controllers.FrontDeskController.ShowInvoice.1.long",
+    "HotelReservation.Controllers.FrontDeskController.AvailabilityForm.0",
+    "HotelReservation.Controllers.FrontDeskController.ShowReservation.1.long",
+    "HotelReservation.Controllers.FrontDeskController.PrintInvoice.1.long",
+    "HotelReservation.Controllers.FrontDeskController.RunState.3.long.Action.string",
+    "HotelReservation.Controllers.FrontDeskController.CreateReservation.0",
+    "HotelReservation.Controllers.FrontDeskController.CheckOut.1.long",
+    "HotelReservation.Controllers.FrontDeskController.Confirm.1.long",
+    "HotelReservation.Controllers.FrontDeskController.ListReservations.0",
+    "HotelReservation.Controllers.FrontDeskController.CheckIn.1.long",
+    "HotelReservation.Controllers.FrontDeskController.CheckAvailability.0",
+    "HotelReservation.Controllers.FrontDeskController.Cancel.1.long",
+    "HotelReservation.Controllers.FrontDeskController.Pdf.1.long",
+    "HotelReservation.Controllers.HomeController.ErrorPage.0",
+    "HotelReservation.Controllers.HomeController.Index.0",
+    "HotelReservation.Controllers.HomeController.Forbidden.0",
+    "HotelReservation.Controllers.HotelApiController.CreateSettings.0",
+    "HotelReservation.Controllers.HotelApiController.Cancel.1.long",
+    "HotelReservation.Controllers.HotelApiController.Availability.0",
+    "HotelReservation.Controllers.HotelApiController.Price.0",
+    "HotelReservation.Controllers.HotelApiController.CheckOut.1.long",
+    "HotelReservation.Controllers.HotelApiController.ApiState.1.Func<Reservation>",
+    "HotelReservation.Controllers.HotelApiController.Confirm.1.long",
+    "HotelReservation.Controllers.HotelApiController.Create.0",
+    "HotelReservation.Controllers.HotelApiController.CheckIn.1.long",
+    "HotelReservation.Controllers.HotelApiController.JsonNet.1.object",
+    "HotelReservation.Controllers.HotelApiController.ApiError.3.HttpStatusCode.string.string",
+    "HotelReservation.Controllers.HotelApiController.Pay.1.long",
+    "HotelReservation.Controllers.InvoiceListController.List.0",
+    "HotelReservation.Domain.Invoice.AddLineItem.1.InvoiceLineItem",
+    "HotelReservation.Domain.PricingBreakdown.AddNightRate.1.decimal",
+    "HotelReservation.Domain.PricingBreakdown.SetNightRates.1.IList<decimal>",
+    "HotelReservation.Domain.PricingBreakdown.Round2.1.decimal",
+    "HotelReservation.Domain.SeasonalRate.OverlapsWindow.2.DateTime.DateTime",
+    "HotelReservation.Domain.SeasonalRate.Covers.1.DateTime",
+    "HotelReservation.Pdf.InvoicePdfGenerator.PhoneLine.1.Reservation",
+    "HotelReservation.Pdf.InvoicePdfGenerator.BodyCell.4.string.Font.int.BaseColor",
+    "HotelReservation.Pdf.InvoicePdfGenerator.Generate.3.Invoice.IList<InvoiceLineItem>.IList<Payment>",
+    "HotelReservation.Pdf.InvoicePdfGenerator.Safe.1.string",
+    "HotelReservation.Pdf.InvoicePdfGenerator.Percent.1.decimal",
+    "HotelReservation.Pdf.InvoicePdfGenerator.AddTotalRow.6.PdfPTable.string.string.Font.Font.bool",
+    "HotelReservation.Pdf.InvoicePdfGenerator.SectionTitle.2.string.Font",
+    "HotelReservation.Pdf.InvoicePdfGenerator.HeadCell.3.string.Font.int",
+    "HotelReservation.Pdf.InvoicePdfGenerator.Money.1.decimal",
+    "HotelReservation.Pdf.InvoicePdfGenerator.Remaining.2.Invoice.IList<Payment>",
+    "HotelReservation.Pdf.InvoicePdfGenerator.Stack.8.string.string.string.string.string.Font.Font.Font",
+    "HotelReservation.Repositories.RoomRepository.FindByRoomTypeIdAndRoomStatusIn.2.long.IList<RoomStatus>",
+    "HotelReservation.Repositories.SeasonalRateRepository.FindByRoomTypeId.1.long",
+    "HotelReservation.Repositories.RatePlanRepository.FindByRoomTypeId.1.long",
+    "HotelReservation.Repositories.RatePlanRepository.FindAll.0",
+    "HotelReservation.Repositories.RoomRepository.Save.1.Room",
+    "HotelReservation.Repositories.UserRepository.Save.1.User",
+    "HotelReservation.Repositories.UserRepository.Count.0",
+    "HotelReservation.Repositories.RoomRepository.FindAll.0",
+    "HotelReservation.Repositories.SeasonalRateRepository.FindById.1.long",
+    "HotelReservation.Repositories.GuestRepository.FindById.1.long",
+    "HotelReservation.Repositories.UserRepository.FindByUsername.1.string",
+    "HotelReservation.Repositories.SeasonalRateRepository.FindAll.0",
+    "HotelReservation.Repositories.GuestRepository.Save.1.Guest",
+    "HotelReservation.Repositories.UserRepository.FindAll.0",
+    "HotelReservation.Repositories.RoomTypeRepository.FindAll.0",
+    "HotelReservation.Repositories.GuestRepository.FindAll.0",
+    "HotelReservation.Repositories.RoomTypeRepository.FindById.1.long",
+    "HotelReservation.Repositories.RatePlanRepository.Save.1.RatePlan",
+    "HotelReservation.Repositories.RoomTypeRepository.Save.1.RoomType",
+    "HotelReservation.Repositories.RoomTypeRepository.Count.0",
+    "HotelReservation.Repositories.RatePlanRepository.FindById.1.long",
+    "HotelReservation.Repositories.SeasonalRateRepository.Save.1.SeasonalRate",
+    "HotelReservation.Repositories.RoomRepository.FindById.1.long",
+    "HotelReservation.Repositories.UserRepository.FindById.1.long",
+    "HotelReservation.Repositories.RoomRepository.LockById.1.long",
+    "HotelReservation.Services.AvailabilityService.ActiveStatuses.0",
+    "HotelReservation.Services.AvailabilityService.ValidateDates.2.DateTime.DateTime",
+    "HotelReservation.Services.AvailabilityService.CheckAvailability.3.long.DateTime.DateTime",
+    "HotelReservation.Services.AvailabilityService.HasOverlap.3.IList<Reservation>.DateTime.DateTime",
+    "HotelReservation.Services.BillingService.RecordPayment.3.long.decimal.string",
+    "HotelReservation.Services.BillingService.RemainingBalance.1.Invoice",
+    "HotelReservation.Services.BillingService.GenerateInvoice.1.long",
+    "HotelReservation.Services.BusinessDateService.SetClock.1.DateTime",
+    "HotelReservation.Services.BusinessDateService.Today.0",
+    "HotelReservation.Services.BusinessDateService.GetZone.0",
+    "HotelReservation.Services.CanonicalValidators.ReservationOverlap.4.DateTime.DateTime.DateTime.DateTime",
+    "HotelReservation.Services.CanonicalValidators.RequireStayDates.2.DateTime?.DateTime?",
+    "HotelReservation.Services.CanonicalValidators.RequireNonNegativeMoney.2.decimal?.string",
+    "HotelReservation.Services.CanonicalValidators.RequireDiscountPercent.1.decimal?",
+    "HotelReservation.Services.CanonicalValidators.Nights.2.DateTime.DateTime",
+    "HotelReservation.Services.CanonicalValidators.DatesOverlap.4.DateTime.DateTime.DateTime.DateTime",
+    "HotelReservation.Services.CanonicalValidators.RequirePaymentMethod.1.string",
+    "HotelReservation.Services.CanonicalValidators.RequireEmail.1.string",
+    "HotelReservation.Services.CanonicalValidators.RequirePositiveCapacity.1.int?",
+    "HotelReservation.Services.CanonicalValidators.RequirePositiveAmount.1.decimal?",
+    "HotelReservation.Services.CheckInService.ProcessCheckOut.1.long",
+    "HotelReservation.Services.CheckInService.ProcessCheckIn.1.long",
+    "HotelReservation.Services.CheckInService.Load.1.long",
+    "HotelReservation.Services.MasterDataService.SaveRatePlan.1.RatePlan",
+    "HotelReservation.Services.MasterDataService.SaveRoomType.1.RoomType",
+    "HotelReservation.Services.MasterDataService.ListRoomTypes.0",
+    "HotelReservation.Services.MasterDataService.SaveGuest.1.Guest",
+    "HotelReservation.Services.MasterDataService.ListGuests.0",
+    "HotelReservation.Services.MasterDataService.ListRatePlans.0",
+    "HotelReservation.Services.MasterDataService.ListRooms.0",
+    "HotelReservation.Services.MasterDataService.ListSeasonalRates.0",
+    "HotelReservation.Services.MasterDataService.SaveSeasonalRate.1.SeasonalRate",
+    "HotelReservation.Services.MasterDataService.SaveRoom.1.Room",
+    "HotelReservation.Services.OperationAuditLog.CheckOut.2.long.long",
+    "HotelReservation.Services.OperationAuditLog.CheckIn.1.long",
+    "HotelReservation.Services.OperationAuditLog.Cancel.1.long",
+    "HotelReservation.Services.OperationAuditLog.Confirm.1.long",
+    "HotelReservation.Services.OperationAuditLog.Price.3.long.long.string",
+    "HotelReservation.Services.OperationAuditLog.Payment.3.long.long.string",
+    "HotelReservation.Services.OperationAuditLog.Invoice.2.long.long",
+    "HotelReservation.Services.OperationAuditLog.CreateReservation.2.long.long",
+    "HotelReservation.Services.OperationAuditLog.Availability.4.long.string.string.int",
+    "HotelReservation.Services.PricingEngine.CalculateReservationPrice.4.long.long.DateTime.DateTime",
+    "HotelReservation.Services.PricingEngine.ResolveMultiplier.2.List<SeasonalRate>.DateTime",
+    "HotelReservation.Services.LocalTx.Complete.1.DbContextTransaction",
+    "HotelReservation.Services.LocalTx.Begin.1.HotelDbContext",
+    "HotelReservation.Services.ReservationService.Load.1.long",
+    "HotelReservation.Services.ReservationService.ConfirmReservation.1.long",
+    "HotelReservation.Services.ReservationService.CreateReservation.5.long.long.long.DateTime.DateTime",
+    "HotelReservation.Services.ReservationService.CancelReservation.1.long",
+    "HotelReservation.Services.ReservationStateMachine.IsActiveOverlapStatus.1.BookingStatus",
+    "HotelReservation.Services.ReservationStateMachine.Confirm.1.BookingStatus",
+    "HotelReservation.Services.ReservationStateMachine.CheckOut.1.BookingStatus",
+    "HotelReservation.Services.ReservationStateMachine.Cancel.1.BookingStatus",
+    "HotelReservation.Services.ReservationStateMachine.CheckIn.1.BookingStatus"
+   ],
+   "used_by": []
+  },
+  {
+   "id": "F04-global-asax",
+   "name": "Application Startup",
+   "kind": "standalone",
+   "depends_on": [
+    "F02-authentication"
+   ],
+   "effort": "S",
+   "membership": [
+    "affinity",
+    "support"
+   ],
+   "screens": [
+    {
+     "key": "RouteConfig",
+     "qualified_name": "HotelReservation.RouteConfig",
+     "images": []
+    },
+    {
+     "key": "ConnectionSettings",
+     "qualified_name": "HotelReservation.Data.ConnectionSettings",
+     "images": []
+    },
+    {
+     "key": "SchemaBootstrap",
+     "qualified_name": "HotelReservation.Data.SchemaBootstrap",
+     "images": []
+    },
+    {
+     "key": "Global.asax",
+     "qualified_name": "HotelReservation.MvcApplication",
+     "images": []
+    }
+   ],
+   "owned_objects": [],
+   "lookup_objects": [
+    "hoteldbcontext"
+   ],
+   "operations": [
+    {
+     "id": "op-e5028b0d80",
+     "operation": null,
+     "object": "hoteldbcontext",
+     "method": "HotelReservation.Data.ConnectionSettings.Resolve.0"
+    }
+   ],
+   "qualified_names": [
+    "HotelReservation.RouteConfig",
+    "HotelReservation.FilterConfig",
+    "HotelReservation.Data.ConnectionSettings",
+    "HotelReservation.Data.SchemaBootstrap",
+    "HotelReservation.MvcApplication",
+    "HotelReservation.RouteConfig.RegisterRoutes.1.RouteCollection",
+    "HotelReservation.FilterConfig.RegisterGlobalFilters.1.GlobalFilterCollection",
+    "HotelReservation.Data.ConnectionSettings.Resolve.0",
+    "HotelReservation.Data.SchemaBootstrap.ExecuteFile.2.string.string",
+    "HotelReservation.Data.SchemaBootstrap.EnsureDatabase.1.string",
+    "HotelReservation.Data.SchemaBootstrap.EnsureCreatedAndSeeded.0",
+    "HotelReservation.Data.SchemaBootstrap.TryEnsureDatabase.1.string",
+    "HotelReservation.MvcApplication.Application_Error.0",
+    "HotelReservation.MvcApplication.Application_Start.0"
+   ],
+   "used_by": []
+  },
+  {
+   "id": "F05-user-admin-controller",
+   "name": "User Administration",
+   "kind": "standalone",
+   "depends_on": [
+    "F01-platform",
+    "F02-authentication"
+   ],
+   "effort": "XS",
+   "membership": [
+    "affinity"
+   ],
+   "screens": [
+    {
+     "key": "UserAdminController",
+     "qualified_name": "HotelReservation.Controllers.UserAdminController",
+     "images": []
+    }
+   ],
+   "owned_objects": [],
+   "lookup_objects": [],
+   "operations": [],
+   "qualified_names": [
+    "HotelReservation.Controllers.UserAdminController",
+    "HotelReservation.Controllers.UserAdminController.Save.0",
+    "HotelReservation.Controllers.UserAdminController.List.0"
+   ],
+   "used_by": []
+  },
+  {
+   "id": "F06-help-controller",
+   "name": "Operations Help",
+   "kind": "standalone",
+   "depends_on": [
+    "F02-authentication"
+   ],
+   "effort": "XS",
+   "membership": [
+    "affinity"
+   ],
+   "screens": [
+    {
+     "key": "HelpController",
+     "qualified_name": "HotelReservation.Controllers.HelpController",
+     "images": []
+    }
+   ],
+   "owned_objects": [],
+   "lookup_objects": [],
+   "operations": [],
+   "qualified_names": [
+    "HotelReservation.Controllers.HelpController",
+    "HotelReservation.Controllers.HelpController.Index.0"
+   ],
+   "used_by": []
+  }
+ ],
+ "broken_dependency_cycles": [],
+ "grouping": {
+  "strategy": "entry_footprint",
+  "hub_objects": [],
+  "shared_code": [
+   {
+    "screen": "BookingRepositories",
+    "called_from_entries": 6
+   },
+   {
+    "screen": "StatusCodec",
+    "called_from_entries": 5
+   }
+  ],
+  "overrides_applied": [
+   {
+    "index": 0,
+    "op": "platform",
+    "screen": "HotelController",
+    "by": "agent",
+    "reason": "Shared MVC base class (current user, form parsing, flash redirects, exception-to-redirect) opened by AdminController, FrontDeskController, HotelApiController, LoginController and UserAdminController; it is cross-cutting code, not a capability of its own."
+   },
+   {
+    "index": 1,
+    "op": "platform",
+    "screen": "DeskExceptionFilter",
+    "by": "agent",
+    "reason": "Filter that turns InvalidStateException and ValidationException into redirects or the shared error view for every controller action; cross-cutting infrastructure with no screen of its own."
+   },
+   {
+    "index": 2,
+    "op": "rename",
+    "screen": "UserAdminController",
+    "name": "User Administration",
+    "by": "agent",
+    "reason": "Lists users and creates or updates accounts (role, active status, password) under /admin/users."
+   },
+   {
+    "index": 3,
+    "op": "rename",
+    "screen": "LoginController",
+    "name": "Staff Authentication",
+    "by": "agent",
+    "reason": "Login form, credential check, logout and session handling for hotel staff; the User entity is called only from it."
+   },
+   {
+    "index": 4,
+    "op": "rename",
+    "screen": "HelpController",
+    "name": "Operations Help",
+    "by": "agent",
+    "reason": "Serves the /help page rendering the 'Ops' view."
+   },
+   {
+    "index": 5,
+    "op": "rename",
+    "screen": "Global.asax",
+    "name": "Application Startup",
+    "by": "agent",
+    "reason": "Registers routes, filters and view engine, initializes the database schema and logs unhandled errors at startup; RouteConfig, ConnectionSettings and SchemaBootstrap are called only from it."
+   },
+   {
+    "index": 6,
+    "op": "rename",
+    "screen": "FrontDeskController",
+    "name": "Reservations, Billing and Master Data",
+    "by": "agent",
+    "reason": "Group of front-desk reservation lifecycle, invoicing and payments, the HTTP booking API, the landing pages and the admin master-data screens; they share the booking services (13-way call overlap between FrontDeskController and HotelApiController)."
+   }
+  ],
+  "stale_overrides": [],
+  "overrides_sha256": "4297c641f1efb17b8b0cab29bb0136fc0bbf25c991a47d074f74bf9dbf5dc70f",
+  "name_clashes": []
+ }
+}
