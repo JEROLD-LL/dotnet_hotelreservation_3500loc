@@ -1,0 +1,7 @@
+public List<Invoice> FindAll()
+        {
+            return this.db.Invoices
+                .Include("Reservation")
+                .OrderByDescending(i => i.InvoiceId)
+                .ToList();
+        }

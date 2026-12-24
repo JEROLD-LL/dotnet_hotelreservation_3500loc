@@ -1,0 +1,54 @@
+@using System.Collections.Generic
+@using HotelReservation.Domain
+@{
+    ViewBag.Title = "Stays · Hotel Reservation";
+    IList<Reservation> reservations = ViewBag.reservations as IList<Reservation> ?? new List<Reservation>();
+}
+<header class="hero">
+    <p class="kicker">Reservations</p>
+    <h1>Every stay on one board.</h1>
+    <p class="lede">Open a row to confirm, cancel, check in, or check out. Status changes follow the locked state machine.</p>
+</header>
+<div class="toolbar">
+    <a class="btn role" href="/availability">New stay</a>
+    <input data-filter-table="#stay-table" placeholder="Filter guest, room, or status" />
+</div>
+@if (reservations.Count == 0)
+{
+    <div class="empty">
+        <b>No reservations yet</b>
+        Search availability and hold a room to create a PENDING stay.
+    </div>
+}
+else
+{
+    <div class="table-wrap">
+        <table id="stay-table">
+            <thead>
+                <tr>
+                    <th>Stay</th>
+                    <th>Guest</th>
+                    <th>Room</th>
+                    <th>Arrival</th>
+                    <th>Departure</th>
+                    <th>Status</th>
+                    <th class="right">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (Reservation r in reservations)
+            {
+                <tr>
+                    <td><a href="/reservations/@r.ReservationId">#@r.ReservationId</a></td>
+                    <td>@r.Guest.FullName</td>
+                    <td>@r.Room.RoomNumber</td>
+                    <td>@r.CheckInDate.ToString("yyyy-MM-dd")</td>
+                    <td>@r.CheckOutDate.ToString("yyyy-MM-dd")</td>
+                    <td><span class="pill st-@r.BookingStatus">@r.BookingStatus</span></td>
+                    <td class="right">@r.TotalAmount.ToString("0.00")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

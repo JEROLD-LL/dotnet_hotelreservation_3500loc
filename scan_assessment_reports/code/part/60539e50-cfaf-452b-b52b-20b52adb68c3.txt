@@ -1,0 +1,9 @@
+public Payment Save(Payment entity)
+        {
+            if (entity.PaymentId == 0)
+            {
+                this.db.Payments.Add(entity);
+            }
+            this.db.SaveChanges();
+            return entity;
+        }

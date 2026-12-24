@@ -1,0 +1,23 @@
+[HttpPost]
+        [Route("api/reservations")]
+        public ActionResult Create()
+        {
+            try
+            {
+                Reservation created = App.ReservationsSvc.CreateReservation(
+                    FormLong("guest_id").Value,
+                    FormLong("room_id").Value,
+                    FormLong("rate_plan_id").Value,
+                    FormDate("check_in_date"),
+                    FormDate("check_out_date"));
+                return JsonNet(created);
+            }
+            catch (ValidationException ex)
+            {
+                return ApiError(HttpStatusCode.BadRequest, "ValidationException", ex.Message);
+            }
+            catch (InvalidStateException ex)
+            {
+                return ApiError(HttpStatusCode.Conflict, "InvalidStateException", ex.Message);
+            }
+        }

@@ -1,0 +1,4 @@
+private string Safe(string value)
+        {
+            return value == null ? "" : value;
+        }

@@ -1,0 +1,9 @@
+private PdfPCell HeadCell(string text, Font font, int align)
+        {
+            PdfPCell cell = new PdfPCell(new Phrase(text, font));
+            cell.BackgroundColor = Navy;
+            cell.HorizontalAlignment = align;
+            cell.Padding = 7;
+            cell.Border = Rectangle.NO_BORDER;
+            return cell;
+        }

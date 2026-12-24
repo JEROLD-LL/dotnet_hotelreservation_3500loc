@@ -1,0 +1,223 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Hotel Reservation API - Admin Users",
+    "description": "Migrated API for the Hotel Reservation monolith. This document describes the admin staff user listing endpoint.\n\n**Source:** `HotelReservation.Controllers.UserAdminController.List.0` (legacy ASP.NET MVC, .NET Framework 4).\n\n**Legacy behaviour:** `UserAdminController.List()` (`[HttpGet] [Route(\"admin/users\")]`) loads every staff login through `App.Users.FindAll()` (`UserRepository.FindAll()`, i.e. `db.Users.OrderBy(u => u.Username).ToList()`), loads the role names through `System.Enum.GetNames(typeof(UserRole))`, and renders the `Views/Admin/Users.cshtml` Razor view. In the migrated API the same data is returned as JSON. No request input is accepted and the operation has no side effects.",
+    "version": "1.0.0",
+    "license": {
+      "name": "Proprietary"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000",
+      "description": "Local development server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Admin Users",
+      "description": "Admin staff user maintenance operations (ADMIN-only staff logins and their roles)."
+    }
+  ],
+  "paths": {
+    "/admin/users": {
+      "summary": "Staff users",
+      "description": "Admin resource representing the staff login accounts (ADMIN, MANAGER and USER roles).",
+      "get": {
+        "tags": [
+          "Admin Users"
+        ],
+        "summary": "List all staff users",
+        "description": "Returns every staff user account ordered by `username` ascending, together with the list of roles that can be assigned to a staff user.\n\nLegacy behaviour: `UserAdminController.List()` put the users into `ViewBag.items` (from `App.Users.FindAll()`) and the role names into `ViewBag.roles` (from `System.Enum.GetNames(typeof(UserRole))`, giving `ADMIN`, `MANAGER`, `USER`), then rendered `~/Views/Admin/Users.cshtml`. The migrated API returns the same two collections as JSON.\n\nSecurity: the caller must have an authenticated staff session (legacy `LoginGateFilter` redirected anonymous requests to `/login`). Only users with the `ADMIN` role may access `/admin/users` (legacy `LoginGateFilter.RoleAllows`; other roles were redirected to `/forbidden`).\n\nThe `passwordHash` of each user is never returned. No request input is accepted and the operation has no side effects.",
+        "operationId": "getAdminUsers(HotelReservation.Controllers.UserAdminController.List.0)",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The staff users ordered by username together with the assignable role names. An empty `items` array is returned when no staff users exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUserListResponse"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "userId": 1,
+                      "username": "admin",
+                      "displayName": "System Administrator",
+                      "userRole": "ADMIN",
+                      "active": true
+                    },
+                    {
+                      "userId": 2,
+                      "username": "frontdesk",
+                      "displayName": "Front Desk",
+                      "userRole": "USER",
+                      "active": true
+                    }
+                  ],
+                  "roles": [
+                    "ADMIN",
+                    "MANAGER",
+                    "USER"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized. No authenticated staff session exists (legacy behaviour: redirect to `/login`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "message": "Authentication is required to access this resource."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. The authenticated user does not have the `ADMIN` role (legacy behaviour: redirect to `/forbidden`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "message": "You do not have permission to access this resource."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error while reading staff users from the data store.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "message": "An unexpected error occurred while retrieving staff users."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "sessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "ASP.NET_SessionId",
+        "description": "Authenticated staff session cookie. The session holds the logged-in `User` (legacy session key `AuthService.SESSION_USER`)."
+      }
+    },
+    "schemas": {
+      "AdminUserListResponse": {
+        "type": "object",
+        "description": "Response payload mirroring the legacy view model: the staff users (`ViewBag.items`) and the assignable role names (`ViewBag.roles`).",
+        "required": [
+          "items",
+          "roles"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "description": "Staff users ordered by username ascending (legacy `UserRepository.FindAll()`).",
+            "items": {
+              "$ref": "#/components/schemas/StaffUser"
+            }
+          },
+          "roles": {
+            "type": "array",
+            "description": "Names of the values of the legacy `UserRole` enum (`System.Enum.GetNames(typeof(UserRole))`), in declaration order.",
+            "items": {
+              "type": "string",
+              "enum": [
+                "ADMIN",
+                "MANAGER",
+                "USER"
+              ]
+            },
+            "example": [
+              "ADMIN",
+              "MANAGER",
+              "USER"
+            ]
+          }
+        }
+      },
+      "StaffUser": {
+        "type": "object",
+        "description": "A staff login account (legacy domain entity `HotelReservation.Domain.User`). The `passwordHash` column is intentionally excluded from the response.",
+        "required": [
+          "userId",
+          "username",
+          "displayName",
+          "userRole",
+          "active"
+        ],
+        "properties": {
+          "userId": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true,
+            "description": "Unique identifier of the staff user (legacy column `user_id`, identity-generated).",
+            "example": 1
+          },
+          "username": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "Login name of the staff user (legacy column `username`, required).",
+            "example": "admin"
+          },
+          "displayName": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Display name of the staff user (legacy column `display_name`, required).",
+            "example": "System Administrator"
+          },
+          "userRole": {
+            "type": "string",
+            "enum": [
+              "ADMIN",
+              "MANAGER",
+              "USER"
+            ],
+            "description": "Role of the staff user (legacy `UserRole` enum, persisted as the `user_role` column code).",
+            "example": "ADMIN"
+          },
+          "active": {
+            "type": "boolean",
+            "description": "Whether the staff user may sign in. Inactive staff cannot sign in (legacy column `active`).",
+            "example": true
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "description": "Generic error payload returned for failed requests.",
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message.",
+            "example": "An unexpected error occurred."
+          }
+        }
+      }
+    }
+  }
+}

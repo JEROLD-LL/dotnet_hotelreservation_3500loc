@@ -1,0 +1,19 @@
+[HttpPost]
+        [Route("reservations")]
+        public ActionResult CreateReservation()
+        {
+            try
+            {
+                Reservation created = App.ReservationsSvc.CreateReservation(
+                    FormLong("guest_id").Value,
+                    FormLong("room_id").Value,
+                    FormLong("rate_plan_id").Value,
+                    FormDate("check_in_date"),
+                    FormDate("check_out_date"));
+                return RedirectWithSuccess("/reservations", "Reservation created PENDING id=" + created.ReservationId);
+            }
+            catch (System.Exception ex)
+            {
+                return CatchDesk(ex, "/reservations");
+            }
+        }

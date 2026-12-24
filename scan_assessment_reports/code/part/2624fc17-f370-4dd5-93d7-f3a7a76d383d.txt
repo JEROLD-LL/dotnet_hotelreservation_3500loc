@@ -1,0 +1,4 @@
+public static bool DatesOverlap(DateTime aStart, DateTime aEnd, DateTime bStart, DateTime bEnd)
+        {
+            return aStart.Date <= bEnd.Date && bStart.Date <= aEnd.Date;
+        }

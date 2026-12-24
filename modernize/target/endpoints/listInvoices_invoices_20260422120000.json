@@ -1,0 +1,260 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Hotel Reservation API - Invoices",
+    "description": "API contract migrated from the legacy ASP.NET MVC `InvoiceListController.List` action (`GET /invoices`). Returns every invoice (folio) together with its remaining unpaid balance. The legacy action rendered the `Views/Invoices/Index.cshtml` view; the modernized endpoint returns the same row data as JSON.",
+    "termsOfService": "https://example.com/hotel-reservation/terms",
+    "contact": {
+      "name": "Hotel Reservation Engineering Team",
+      "url": "https://example.com/hotel-reservation/contact",
+      "email": "engineering@example.com"
+    },
+    "license": {
+      "name": "Proprietary",
+      "url": "https://example.com/hotel-reservation/license"
+    },
+    "version": "1.0.0"
+  },
+  "externalDocs": {
+    "description": "Legacy source reference: HotelReservation/Controllers/InvoiceListController.cs",
+    "url": "https://example.com/hotel-reservation/docs/invoices"
+  },
+  "servers": [
+    {
+      "url": "https://localhost:5001/api/v1",
+      "description": "Local development server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Invoices",
+      "description": "Invoice (folio) listing and balance operations",
+      "externalDocs": {
+        "description": "Invoice folio business rules",
+        "url": "https://example.com/hotel-reservation/docs/invoices"
+      }
+    }
+  ],
+  "paths": {
+    "/invoices": {
+      "summary": "Invoice collection",
+      "description": "Collection of invoices (folios) available to authenticated staff.",
+      "get": {
+        "tags": [
+          "Invoices"
+        ],
+        "summary": "List all invoices with remaining balance",
+        "description": "Returns all invoices ordered by invoice ID descending. For each invoice, the response includes the invoice details and the `remaining` amount still due, calculated as the invoice `totalAmount` minus the sum of all SUCCESSFUL payments recorded against the invoice, rounded to 2 decimal places. Requires an authenticated staff session whose role is permitted to access `/invoices` (USER, and any role granted invoice access). Mirrors the legacy `InvoiceListController.List` action.",
+        "operationId": "listInvoices(HotelReservation.Controllers.InvoiceListController.List.0)",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Invoices retrieved successfully. The array is empty when no invoices exist (legacy view shows 'No folios yet').",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InvoiceRow"
+                  }
+                },
+                "example": [
+                  {
+                    "invoice": {
+                      "invoiceId": 2,
+                      "reservationId": 15,
+                      "invoiceDate": "2026-04-20",
+                      "subtotal": 450.00,
+                      "taxAmount": 45.00,
+                      "totalAmount": 495.00,
+                      "invoiceStatus": "PARTIALLY_PAID"
+                    },
+                    "remaining": 195.00
+                  },
+                  {
+                    "invoice": {
+                      "invoiceId": 1,
+                      "reservationId": 9,
+                      "invoiceDate": "2026-04-18",
+                      "subtotal": 300.00,
+                      "taxAmount": 30.00,
+                      "totalAmount": 330.00,
+                      "invoiceStatus": "PAID"
+                    },
+                    "remaining": 0.00
+                  }
+                ]
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized. No valid staff session cookie was supplied. The legacy login gate redirected the request to `/login`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "code": "UNAUTHORIZED",
+                  "message": "Authentication is required to access invoices."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. The authenticated user's role is not permitted to access invoices. The legacy login gate redirected the request to `/forbidden`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Your role is not permitted to access this resource."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error. An unexpected error occurred while loading invoices or calculating balances.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "code": "INTERNAL_SERVER_ERROR",
+                  "message": "An unexpected error occurred."
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "hotelStaffSessionCookie": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Invoice": {
+        "type": "object",
+        "description": "An invoice (folio) generated at guest check-out. Mirrors the legacy `HotelReservation.Domain.Invoice` entity.",
+        "required": [
+          "invoiceId",
+          "reservationId",
+          "invoiceDate",
+          "subtotal",
+          "taxAmount",
+          "totalAmount",
+          "invoiceStatus"
+        ],
+        "properties": {
+          "invoiceId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Unique identifier of the invoice (legacy column `invoice_id`).",
+            "readOnly": true,
+            "example": 2
+          },
+          "reservationId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Identifier of the reservation this invoice belongs to (legacy column `reservation_id`).",
+            "example": 15
+          },
+          "invoiceDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Date the invoice was issued (legacy column `invoice_date`).",
+            "example": "2026-04-20"
+          },
+          "subtotal": {
+            "type": "number",
+            "format": "double",
+            "description": "Subtotal amount before tax (legacy decimal `subtotal`).",
+            "example": 450.00
+          },
+          "taxAmount": {
+            "type": "number",
+            "format": "double",
+            "description": "Tax amount applied to the subtotal (legacy decimal `tax_amount`).",
+            "example": 45.00
+          },
+          "totalAmount": {
+            "type": "number",
+            "format": "double",
+            "description": "Total amount due including tax (legacy decimal `total_amount`).",
+            "example": 495.00
+          },
+          "invoiceStatus": {
+            "type": "string",
+            "description": "Current status of the invoice. Stored as a code in the legacy `invoice_status` column and parsed to the `InvoiceStatus` enum.",
+            "enum": [
+              "UNPAID",
+              "PARTIALLY_PAID",
+              "PAID",
+              "CANCELLED"
+            ],
+            "example": "PARTIALLY_PAID"
+          }
+        }
+      },
+      "InvoiceRow": {
+        "type": "object",
+        "description": "A single row of the invoice list. Mirrors the legacy `HotelReservation.Controllers.InvoiceRow` class (`Invoice` and `Remaining`).",
+        "required": [
+          "invoice",
+          "remaining"
+        ],
+        "properties": {
+          "invoice": {
+            "$ref": "#/components/schemas/Invoice"
+          },
+          "remaining": {
+            "type": "number",
+            "format": "double",
+            "description": "Amount still due on the invoice: totalAmount minus the sum of SUCCESSFUL payments, rounded to 2 decimal places. Never negative in normal use; an overpayment would show a negative value.",
+            "example": 195.00
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "description": "Standard error payload returned for failed requests.",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Machine-readable error code.",
+            "example": "UNAUTHORIZED"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error description.",
+            "example": "Authentication is required to access invoices."
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "hotelStaffSessionCookie": {
+        "type": "apiKey",
+        "description": "Session cookie issued at login. Legacy cookie name from Web.config `sessionState cookieName=\"HotelStaffSession\"`. Session timeout is 480 minutes.",
+        "name": "HotelStaffSession",
+        "in": "cookie"
+      }
+    }
+  },
+  "security": [
+    {
+      "hotelStaffSessionCookie": []
+    }
+  ]
+}

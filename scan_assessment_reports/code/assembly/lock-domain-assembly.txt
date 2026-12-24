@@ -1,0 +1,33 @@
+
+==================================================
+Part: LockOverlapping (REPO-238)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/BookingRepositories.cs
+==================================================
+public List<Reservation> LockOverlapping(long roomId, DateTime checkInDate, DateTime checkOutDate, IList<BookingStatus> statuses)
+        {
+            string inList = QuotedCodes(statuses);
+            string sql =
+                "SELECT reservation_id AS ReservationId, guest_id AS GuestId, room_id AS RoomId, rate_plan_id AS RatePlanId, " +
+                "check_in_date AS CheckInDate, check_out_date AS CheckOutDate, booking_status AS BookingStatusCode, " +
+                "nightly_rate AS NightlyRate, total_amount AS TotalAmount, version AS Version " +
+                "FROM dbo.Reservation WITH (UPDLOCK, ROWLOCK) " +
+                "WHERE room_id = @p0 " +
+                "AND booking_status IN (" + inList + ") " +
+                "AND check_in_date < @p2 " +
+                "AND check_out_date > @p1";
+            return this.db.Reservations.SqlQuery(sql, roomId, checkInDate.Date, checkOutDate.Date).ToList();
+        }
+
+==================================================
+Part: LockById (REPO-268)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/MasterRepositories.cs
+==================================================
+public Room LockById(long roomId)
+        {
+            this.db.Database.SqlQuery<long>(
+                "SELECT room_id FROM dbo.Room WITH (UPDLOCK, ROWLOCK) WHERE room_id = @p0",
+                roomId).ToList();
+            return FindById(roomId);
+        }

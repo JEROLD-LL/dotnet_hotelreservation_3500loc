@@ -1,0 +1,5 @@
+public bool Covers(DateTime night)
+        {
+            DateTime d = night.Date;
+            return this.StartDate.Date <= d && d <= this.EndDate.Date;
+        }

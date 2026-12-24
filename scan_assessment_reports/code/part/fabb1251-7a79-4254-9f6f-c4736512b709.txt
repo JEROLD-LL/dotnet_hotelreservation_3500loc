@@ -1,0 +1,21 @@
+[Test]
+        public void OccupiedRoomCanBeBookedForNonOverlappingFutureStay()
+        {
+            this.app.ReservationsSvc.CreateReservation(this.guest.GuestId, this.occupiedRoom.RoomId, this.rack.RatePlanId,
+                new DateTime(2026, 8, 10), new DateTime(2026, 8, 21));
+            List<Room> rooms = this.app.Availability.CheckAvailability(this.standard.RoomTypeId,
+                new DateTime(2026, 8, 22), new DateTime(2026, 8, 24));
+            bool found = false;
+            int i;
+            for (i = 0; i < rooms.Count; i++)
+            {
+                if (rooms[i].RoomId == this.occupiedRoom.RoomId)
+                {
+                    found = true;
+                }
+            }
+            Assert.IsTrue(found);
+            Reservation created = this.app.ReservationsSvc.CreateReservation(this.guestTwo.GuestId, this.occupiedRoom.RoomId,
+                this.rack.RatePlanId, new DateTime(2026, 8, 22), new DateTime(2026, 8, 24));
+            Assert.AreEqual(BookingStatus.PENDING, created.BookingStatus);
+        }

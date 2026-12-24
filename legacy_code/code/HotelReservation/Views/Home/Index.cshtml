@@ -1,0 +1,78 @@
+@using System.Collections.Generic
+@using HotelReservation.Domain
+@{
+    ViewBag.Title = "Front desk · Hotel Reservation";
+    IList<Guest> guests = ViewBag.guests as IList<Guest> ?? new List<Guest>();
+    IList<Reservation> reservations = ViewBag.reservations as IList<Reservation> ?? new List<Reservation>();
+}
+<header class="hero">
+    <p class="kicker">Front desk · USER</p>
+    <h1>Good to see you at the desk.</h1>
+    <p class="lede">Find a room, place a stay, then walk the guest from pending to checked out. Invoices appear only after check-out.</p>
+</header>
+<div class="row">
+    <article class="card tile">
+        <h3>Guest book</h3>
+        <p class="stat">@guests.Count</p>
+        <p>Register a guest before you assign a room.</p>
+        <a class="btn role" href="/admin/guests">Guest book</a>
+    </article>
+    <article class="card tile">
+        <h3>Open stays</h3>
+        <p class="stat">@reservations.Count</p>
+        <p>Every reservation, from pending through departure.</p>
+        <a class="btn" href="/reservations">Open stays</a>
+    </article>
+    <article class="card tile">
+        <h3>Book tonight</h3>
+        <p class="stat">→</p>
+        <p>Search dates, read the quote, then create a PENDING stay.</p>
+        <a class="btn" href="/availability">Find a room</a>
+    </article>
+    <article class="card tile">
+        <h3>Folios</h3>
+        <p>One invoice per stay, created at check-out. Collect payment here.</p>
+        <a class="btn ghost" href="/invoices">Open folios</a>
+    </article>
+</div>
+<div class="toolbar">
+    <h2>Recent stays</h2>
+    <input data-filter-table="#stay-table" placeholder="Filter guest, room, or status" />
+</div>
+@if (reservations.Count == 0)
+{
+    <div class="empty">
+        <b>No stays yet</b>
+        Start with Find a room, then create a PENDING reservation.
+    </div>
+}
+else
+{
+    <div class="table-wrap">
+        <table id="stay-table">
+            <thead>
+                <tr>
+                    <th>Stay</th>
+                    <th>Guest</th>
+                    <th>Room</th>
+                    <th>Nights</th>
+                    <th>Status</th>
+                    <th class="right">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (Reservation r in reservations)
+            {
+                <tr>
+                    <td><a href="/reservations/@r.ReservationId">#@r.ReservationId</a></td>
+                    <td>@r.Guest.FullName</td>
+                    <td>@r.Room.RoomNumber</td>
+                    <td class="nowrap">@r.CheckInDate.ToString("yyyy-MM-dd") → @r.CheckOutDate.ToString("yyyy-MM-dd")</td>
+                    <td><span class="pill st-@r.BookingStatus">@r.BookingStatus</span></td>
+                    <td class="right">@r.TotalAmount.ToString("0.00")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

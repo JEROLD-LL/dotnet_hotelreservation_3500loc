@@ -1,0 +1,4 @@
+public PricingBreakdown()
+        {
+            this.nightRates = new List<decimal>();
+        }

@@ -1,0 +1,308 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Hotel Reservation API - Database Model Mapping",
+    "description": "Read-only endpoint describing the persistence model mapping configured in the legacy Entity Framework 6 `HotelDbContext.OnModelCreating(DbModelBuilder)` method. Exposes the table-name convention override, the concurrency token, and the Invoice relationships (LineItems and Payments) with their required foreign keys. Source: `HotelReservation.Data.HotelDbContext.OnModelCreating.1.DbModelBuilder`.",
+    "version": "1.0.0",
+    "license": {
+      "name": "Proprietary",
+      "url": "https://example.com/license"
+    }
+  },
+  "externalDocs": {
+    "description": "Legacy source: HotelReservation/Data/HotelDbContext.cs",
+    "url": "https://example.com/docs/legacy/HotelDbContext"
+  },
+  "servers": [
+    {
+      "url": "https://{host}/{basePath}",
+      "description": "Hotel Reservation API server",
+      "variables": {
+        "host": {
+          "default": "localhost:5001",
+          "description": "Host name and port of the API server"
+        },
+        "basePath": {
+          "default": "api",
+          "description": "Base path of the API"
+        }
+      }
+    }
+  ],
+  "tags": [
+    {
+      "name": "Database",
+      "description": "Database persistence model mapping and configuration metadata",
+      "externalDocs": {
+        "description": "Entity Framework 6 Code First model configuration",
+        "url": "https://learn.microsoft.com/en-us/ef/ef6/modeling/code-first/fluent/types-and-properties"
+      }
+    }
+  ],
+  "paths": {
+    "/database/model-mapping": {
+      "summary": "Database model mapping",
+      "description": "Describes the EF6 model mapping configured in HotelDbContext.OnModelCreating.",
+      "get": {
+        "tags": [
+          "Database"
+        ],
+        "summary": "Get database model mapping configuration",
+        "description": "Returns the Entity Framework model mapping configuration that the legacy `HotelDbContext.OnModelCreating(DbModelBuilder)` method applies. The legacy method performs the following configuration:\n\n1. Removes the `PluralizingTableNameConvention`, so table names are not pluralized.\n2. Maps the `User` entity to the table named `User`.\n3. Marks `Reservation.Version` as a concurrency token.\n4. Configures `Invoice.LineItems` as a required one-to-many relationship to `InvoiceLineItem` via the `InvoiceId` foreign key.\n5. Configures `Invoice.Payments` as a required one-to-many relationship to `Payment` via the `InvoiceId` foreign key.\n\nThis operation is read-only and has no side effects. It does not modify the database schema or the model.",
+        "operationId": "getDatabaseModelMapping(HotelReservation.Data.HotelDbContext.OnModelCreating.1.DbModelBuilder)",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The database model mapping configuration was returned successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseModelMapping"
+                },
+                "example": {
+                  "removedConventions": [
+                    "PluralizingTableNameConvention"
+                  ],
+                  "tableNames": [
+                    {
+                      "entity": "User",
+                      "tableName": "User"
+                    }
+                  ],
+                  "concurrencyTokens": [
+                    {
+                      "entity": "Reservation",
+                      "property": "Version",
+                      "propertyType": "integer"
+                    }
+                  ],
+                  "relationships": [
+                    {
+                      "principalEntity": "Invoice",
+                      "navigationProperty": "LineItems",
+                      "dependentEntity": "InvoiceLineItem",
+                      "foreignKey": "InvoiceId",
+                      "required": true
+                    },
+                    {
+                      "principalEntity": "Invoice",
+                      "navigationProperty": "Payments",
+                      "dependentEntity": "Payment",
+                      "foreignKey": "InvoiceId",
+                      "required": true
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized. No authenticated staff session. Documented for API consistency; the legacy OnModelCreating method has no authentication logic.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "unauthorized",
+                  "message": "Authentication is required."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. The authenticated user does not have the required role. Documented for API consistency; the legacy OnModelCreating method has no authorization logic.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "forbidden",
+                  "message": "The authenticated user is not permitted to access this resource."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error. Unexpected failure while reading the model mapping configuration.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "internal_server_error",
+                  "message": "An unexpected error occurred."
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DatabaseModelMapping": {
+        "type": "object",
+        "description": "Persistence model mapping configured by HotelDbContext.OnModelCreating.",
+        "required": [
+          "removedConventions",
+          "tableNames",
+          "concurrencyTokens",
+          "relationships"
+        ],
+        "properties": {
+          "removedConventions": {
+            "type": "array",
+            "description": "Entity Framework conventions removed from the model builder.",
+            "items": {
+              "type": "string",
+              "example": "PluralizingTableNameConvention"
+            }
+          },
+          "tableNames": {
+            "type": "array",
+            "description": "Explicit entity-to-table mappings.",
+            "items": {
+              "$ref": "#/components/schemas/EntityTableMapping"
+            }
+          },
+          "concurrencyTokens": {
+            "type": "array",
+            "description": "Properties configured as concurrency tokens.",
+            "items": {
+              "$ref": "#/components/schemas/ConcurrencyTokenMapping"
+            }
+          },
+          "relationships": {
+            "type": "array",
+            "description": "Required one-to-many relationships with their foreign keys.",
+            "items": {
+              "$ref": "#/components/schemas/RelationshipMapping"
+            }
+          }
+        }
+      },
+      "EntityTableMapping": {
+        "type": "object",
+        "required": [
+          "entity",
+          "tableName"
+        ],
+        "properties": {
+          "entity": {
+            "type": "string",
+            "description": "Entity (domain class) name.",
+            "example": "User"
+          },
+          "tableName": {
+            "type": "string",
+            "description": "Database table name the entity is mapped to.",
+            "example": "User"
+          }
+        }
+      },
+      "ConcurrencyTokenMapping": {
+        "type": "object",
+        "required": [
+          "entity",
+          "property",
+          "propertyType"
+        ],
+        "properties": {
+          "entity": {
+            "type": "string",
+            "description": "Entity name that owns the concurrency token.",
+            "example": "Reservation"
+          },
+          "property": {
+            "type": "string",
+            "description": "Property configured as the concurrency token.",
+            "example": "Version"
+          },
+          "propertyType": {
+            "type": "string",
+            "description": "Data type of the concurrency token property.",
+            "example": "integer"
+          }
+        }
+      },
+      "RelationshipMapping": {
+        "type": "object",
+        "required": [
+          "principalEntity",
+          "navigationProperty",
+          "dependentEntity",
+          "foreignKey",
+          "required"
+        ],
+        "properties": {
+          "principalEntity": {
+            "type": "string",
+            "description": "Principal entity that owns the collection navigation property.",
+            "example": "Invoice"
+          },
+          "navigationProperty": {
+            "type": "string",
+            "description": "Collection navigation property on the principal entity.",
+            "example": "LineItems"
+          },
+          "dependentEntity": {
+            "type": "string",
+            "description": "Dependent entity referenced by the collection.",
+            "example": "InvoiceLineItem"
+          },
+          "foreignKey": {
+            "type": "string",
+            "description": "Foreign key property on the dependent entity.",
+            "example": "InvoiceId"
+          },
+          "required": {
+            "type": "boolean",
+            "description": "True when the dependent side is required (WithRequired).",
+            "example": true
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": [
+          "error",
+          "message"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Machine-readable error code.",
+            "example": "unauthorized"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message.",
+            "example": "Authentication is required."
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Bearer token for an authenticated staff user. Assumption: the legacy method has no auth; this scheme is documented to match the 401/403 responses."
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ]
+}

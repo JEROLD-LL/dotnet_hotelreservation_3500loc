@@ -1,0 +1,13 @@
+public Reservation Save(Reservation entity)
+        {
+            if (entity.ReservationId == 0)
+            {
+                this.db.Reservations.Add(entity);
+            }
+            else
+            {
+                entity.Version = entity.Version + 1;
+            }
+            this.db.SaveChanges();
+            return entity;
+        }

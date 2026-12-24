@@ -1,0 +1,7 @@
+public Invoice FindByReservationId(long reservationId)
+        {
+            return this.db.Invoices
+                .Include("Reservation")
+                .Include("LineItems")
+                .FirstOrDefault(i => i.ReservationId == reservationId);
+        }

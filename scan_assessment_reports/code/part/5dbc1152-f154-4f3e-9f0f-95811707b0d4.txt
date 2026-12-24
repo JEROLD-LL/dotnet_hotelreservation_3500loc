@@ -1,0 +1,10 @@
+private static string QuotedCodes(IList<BookingStatus> statuses)
+        {
+            List<string> parts = new List<string>();
+            int i;
+            for (i = 0; i < statuses.Count; i++)
+            {
+                parts.Add("'" + StatusCodec.Code(statuses[i]).Replace("'", "''") + "'");
+            }
+            return string.Join(",", parts.ToArray());
+        }

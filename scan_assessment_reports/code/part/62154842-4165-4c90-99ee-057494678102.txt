@@ -1,0 +1,4 @@
+public static void ValidateDates(DateTime checkInDate, DateTime checkOutDate)
+        {
+            CanonicalValidators.RequireStayDates(checkInDate, checkOutDate);
+        }

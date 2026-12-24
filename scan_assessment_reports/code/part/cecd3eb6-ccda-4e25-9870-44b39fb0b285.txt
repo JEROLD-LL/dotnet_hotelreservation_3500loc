@@ -1,0 +1,15 @@
+[HttpGet]
+        [Route("invoices/{invoice_id:long}")]
+        public ActionResult ShowInvoice(long invoice_id)
+        {
+            Invoice invoice = App.Invoices.FindById(invoice_id);
+            if (invoice == null)
+            {
+                throw new ValidationException("Invoice not found");
+            }
+            ViewBag.invoice = invoice;
+            ViewBag.lines = App.InvoiceLines.FindByInvoiceId(invoice_id);
+            ViewBag.payments = App.Payments.FindByInvoiceId(invoice_id);
+            ViewBag.remaining = App.Billing.RemainingBalance(invoice);
+            return View("~/Views/Invoices/Detail.cshtml");
+        }

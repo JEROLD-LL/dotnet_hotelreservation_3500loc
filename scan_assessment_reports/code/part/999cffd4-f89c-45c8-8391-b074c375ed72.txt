@@ -1,0 +1,10 @@
+public List<Reservation> FindAll()
+        {
+            return this.db.Reservations
+                .Include("Guest")
+                .Include("Room")
+                .Include("Room.RoomType")
+                .Include("RatePlan")
+                .OrderByDescending(r => r.ReservationId)
+                .ToList();
+        }

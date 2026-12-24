@@ -1,0 +1,6 @@
+public void Availability(long roomTypeId, string checkIn, string checkOut, int rooms)
+        {
+            Trace.TraceInformation(
+                "AUDIT AvailabilityService.checkAvailability room_type_id={0} check_in_date={1} check_out_date={2} rooms={3}",
+                roomTypeId, checkIn, checkOut, rooms);
+        }

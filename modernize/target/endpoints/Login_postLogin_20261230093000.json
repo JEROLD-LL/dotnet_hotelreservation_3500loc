@@ -1,0 +1,116 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Hotel Reservation API",
+    "description": "Migrated endpoint contract for the legacy ASP.NET MVC (.NET Framework 4) Hotel Reservation monolith. This document describes the staff sign-in form submission `POST /login`.\n\n**Qualified name (legacy source):** `HotelReservation.Controllers.LoginController.Login.0`\n\n**Legacy behaviour summary:**\n- Reads `username` and `password` from the submitted form fields.\n- Calls `AuthService.Login`, which trims the username and validates credentials against the stored SHA-256 password hash.\n- On success, stores the sanitized user in the session under key `currentUser` and redirects to `/`.\n- On a `ValidationException` (missing/blank credentials, unknown user, inactive user, or wrong password), sets a one-time error message and redirects back to `/login`.\n- The legacy endpoint never returns a JSON body; all outcomes are HTTP redirects.",
+    "version": "1.0.0",
+    "license": {
+      "name": "Proprietary"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost",
+      "description": "Local host for the migrated Hotel Reservation application (assumed; adjust to the deployed host)"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Authentication",
+      "description": "Staff sign-in and session establishment"
+    }
+  ],
+  "paths": {
+    "/login": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Submit staff login credentials",
+        "description": "Authenticates a hotel staff user (ADMIN, MANAGER or USER) using a form submission.\n\nBehaviour:\n1. `username` is trimmed and looked up in the User store. `username` and `password` must both be non-empty.\n2. The password is hashed with SHA-256 and compared with the stored hash.\n3. The user must be active.\n4. **Success:** the sanitized user (no password hash) is stored in the server session under `currentUser` and the client is redirected (302) to `/`.\n5. **Failure:** the request is redirected (302) back to `/login`. The failure reason (e.g. `Invalid username or password`, `User is inactive`, `username and password are required`) is delivered through a one-time temp-data error message, not in the response body.\n\nThis endpoint is public and does not require an existing session. Unauthenticated access to `/login` is permitted by the legacy login gate filter.",
+        "operationId": "postLogin(HotelReservation.Controllers.LoginController.Login.0)",
+        "parameters": [],
+        "requestBody": {
+          "description": "Staff login form fields. Submitted as an HTML form (`application/x-www-form-urlencoded`), exactly as the legacy sign-in page posts them.",
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "username",
+                  "password"
+                ],
+                "properties": {
+                  "username": {
+                    "type": "string",
+                    "description": "Staff login name. Leading and trailing whitespace is trimmed by the server before lookup. Must not be blank. Maximum 80 characters (matches the User.Username column).",
+                    "minLength": 1,
+                    "maxLength": 80,
+                    "example": "admin"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "writeOnly": true,
+                    "description": "Plain-text password. It is SHA-256 hashed on the server and compared with the stored hash. Must not be empty.",
+                    "minLength": 1,
+                    "example": "example-password"
+                  }
+                }
+              },
+              "example": {
+                "username": "admin",
+                "password": "example-password"
+              }
+            }
+          }
+        },
+        "responses": {
+          "302": {
+            "description": "Redirect outcome. Both the successful sign-in and a rejected sign-in return HTTP 302 (Found). Use the `Location` header to determine the outcome: `/` means the sign-in succeeded and a session cookie holding the authenticated user was issued; `/login` means the sign-in was rejected and a one-time error message is available to the next page render.",
+            "headers": {
+              "Location": {
+                "description": "Target URL of the redirect. `/` on successful authentication; `/login` when the credentials were rejected (missing/blank credentials, unknown user, inactive user, or wrong password).",
+                "schema": {
+                  "type": "string",
+                  "example": "/"
+                }
+              },
+              "Set-Cookie": {
+                "description": "Session cookie issued by the server on successful authentication (ASP.NET session cookie that holds the `currentUser` value). Present on success; a session cookie may still be issued on the failure path if the session already exists.",
+                "schema": {
+                  "type": "string",
+                  "example": "ASP.NET_SessionId=abc123; path=/; HttpOnly"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error. An unexpected exception (anything other than a `ValidationException`) occurred while processing the sign-in request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "An unexpected error occurred."
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    }
+  },
+  "components": {
+    "schemas": {}
+  }
+}

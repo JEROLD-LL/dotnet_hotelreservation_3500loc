@@ -1,0 +1,5 @@
+protected ActionResult RedirectWithError(string url, string message)
+        {
+            TempData["error"] = message;
+            return Redirect(url);
+        }

@@ -1,0 +1,489 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Hotel Reservation API - Front Desk Reservations",
+    "description": "OpenAPI contract for the Front Desk reservation listing, migrated from the legacy .NET 4 ASP.NET MVC action `HotelReservation.Controllers.FrontDeskController.ListReservations`.\n\nThe legacy action rendered the `Reservations/Index` view with all reservations (each including its Guest, Room, Room type and Rate plan). This endpoint returns the same data as JSON.\n\nAuthentication is session based: the caller must be logged in with the `USER` role.",
+    "termsOfService": "http://localhost:8080/help",
+    "contact": {
+      "name": "Hotel Reservation Team",
+      "url": "http://localhost:8080/help"
+    },
+    "license": {
+      "name": "Proprietary"
+    },
+    "version": "1.0.0"
+  },
+  "externalDocs": {
+    "description": "Legacy Hotel Reservation help page",
+    "url": "http://localhost:8080/help"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Local development server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Reservations",
+      "description": "Front desk reservation operations"
+    }
+  ],
+  "paths": {
+    "/reservations": {
+      "get": {
+        "tags": [
+          "Reservations"
+        ],
+        "summary": "List all reservations",
+        "description": "Returns every reservation, ordered by `reservationId` descending (newest first). Each reservation includes its guest, room (with room type) and rate plan.\n\nReturns an empty array when no reservations exist.\n\nRequires an authenticated session with the `USER` role. Unauthenticated callers receive `401`; callers with a non-permitted role receive `403`.",
+        "operationId": "listReservations(HotelReservation.Controllers.FrontDeskController.ListReservations.0)",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The list of reservations, ordered by reservationId descending. An empty array is returned when no reservations exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Reservation"
+                  }
+                },
+                "example": [
+                  {
+                    "reservationId": 2,
+                    "guestId": 1,
+                    "guest": {
+                      "guestId": 1,
+                      "firstName": "Jane",
+                      "lastName": "Doe",
+                      "fullName": "Jane Doe",
+                      "email": "jane.doe@example.com",
+                      "phone": "+1-555-0100",
+                      "address": "1 Main Street, Springfield"
+                    },
+                    "roomId": 101,
+                    "room": {
+                      "roomId": 101,
+                      "roomTypeId": 1,
+                      "roomType": {
+                        "roomTypeId": 1,
+                        "name": "Deluxe King",
+                        "description": "King bed with city view",
+                        "capacity": 2,
+                        "baseRate": 150.00
+                      },
+                      "roomNumber": "101",
+                      "floor": 1,
+                      "roomStatus": "AVAILABLE"
+                    },
+                    "ratePlanId": 1,
+                    "ratePlan": {
+                      "ratePlanId": 1,
+                      "roomTypeId": 1,
+                      "name": "Standard",
+                      "description": "Flexible standard rate",
+                      "discountPercentage": 0.00
+                    },
+                    "checkInDate": "2026-02-10",
+                    "checkOutDate": "2026-02-12",
+                    "bookingStatus": "CONFIRMED",
+                    "nightlyRate": 150.00,
+                    "totalAmount": 300.00,
+                    "version": 1
+                  }
+                ]
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized. No logged-in user session exists. The legacy application redirected to `/login`; the API returns this status instead.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "message": "Authentication is required."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. The logged-in user's role is not permitted to access reservations. The legacy application redirected to `/forbidden`; the API returns this status instead.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 403,
+                  "error": "Forbidden",
+                  "message": "Your role is not allowed to access this resource."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error while reading reservations from the data store.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 500,
+                  "error": "Internal Server Error",
+                  "message": "An unexpected error occurred."
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Guest": {
+        "type": "object",
+        "description": "A guest who holds a reservation.",
+        "required": [
+          "guestId",
+          "firstName",
+          "lastName",
+          "email",
+          "phone",
+          "address"
+        ],
+        "properties": {
+          "guestId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Unique guest identifier.",
+            "example": 1
+          },
+          "firstName": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "Guest first name.",
+            "example": "Jane"
+          },
+          "lastName": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "Guest last name.",
+            "example": "Doe"
+          },
+          "fullName": {
+            "type": "string",
+            "readOnly": true,
+            "description": "Computed full name (firstName + ' ' + lastName).",
+            "example": "Jane Doe"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 160,
+            "description": "Guest email address.",
+            "example": "jane.doe@example.com"
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Guest phone number.",
+            "example": "+1-555-0100"
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 250,
+            "description": "Guest postal address.",
+            "example": "1 Main Street, Springfield"
+          }
+        }
+      },
+      "RoomType": {
+        "type": "object",
+        "description": "A category of room (for example, Deluxe King).",
+        "required": [
+          "roomTypeId",
+          "name",
+          "description",
+          "capacity",
+          "baseRate"
+        ],
+        "properties": {
+          "roomTypeId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Unique room type identifier.",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Room type name.",
+            "example": "Deluxe King"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Room type description.",
+            "example": "King bed with city view"
+          },
+          "capacity": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Maximum number of guests.",
+            "example": 2
+          },
+          "baseRate": {
+            "type": "number",
+            "format": "double",
+            "description": "Base nightly rate.",
+            "example": 150.00
+          }
+        }
+      },
+      "Room": {
+        "type": "object",
+        "description": "A physical room in the hotel.",
+        "required": [
+          "roomId",
+          "roomTypeId",
+          "roomNumber",
+          "floor",
+          "roomStatus"
+        ],
+        "properties": {
+          "roomId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Unique room identifier.",
+            "example": 101
+          },
+          "roomTypeId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Identifier of the room type.",
+            "example": 1
+          },
+          "roomType": {
+            "$ref": "#/components/schemas/RoomType"
+          },
+          "roomNumber": {
+            "type": "string",
+            "maxLength": 20,
+            "description": "Room number as displayed to staff.",
+            "example": "101"
+          },
+          "floor": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Floor the room is located on.",
+            "example": 1
+          },
+          "roomStatus": {
+            "type": "string",
+            "enum": [
+              "AVAILABLE",
+              "OCCUPIED",
+              "MAINTENANCE",
+              "OUT_OF_SERVICE"
+            ],
+            "description": "Current status of the room.",
+            "example": "AVAILABLE"
+          }
+        }
+      },
+      "RatePlan": {
+        "type": "object",
+        "description": "A pricing plan that applies to a room type.",
+        "required": [
+          "ratePlanId",
+          "roomTypeId",
+          "name",
+          "description",
+          "discountPercentage"
+        ],
+        "properties": {
+          "ratePlanId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Unique rate plan identifier.",
+            "example": 1
+          },
+          "roomTypeId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Identifier of the room type this rate plan applies to.",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Rate plan name.",
+            "example": "Standard"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Rate plan description.",
+            "example": "Flexible standard rate"
+          },
+          "discountPercentage": {
+            "type": "number",
+            "format": "double",
+            "description": "Discount percentage applied by this rate plan.",
+            "example": 0.00
+          }
+        }
+      },
+      "Reservation": {
+        "type": "object",
+        "description": "A guest reservation for a room over a date range.",
+        "required": [
+          "reservationId",
+          "guestId",
+          "guest",
+          "roomId",
+          "room",
+          "ratePlanId",
+          "ratePlan",
+          "checkInDate",
+          "checkOutDate",
+          "bookingStatus",
+          "nightlyRate",
+          "totalAmount",
+          "version"
+        ],
+        "properties": {
+          "reservationId": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true,
+            "description": "Unique reservation identifier.",
+            "example": 2
+          },
+          "guestId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Identifier of the guest.",
+            "example": 1
+          },
+          "guest": {
+            "$ref": "#/components/schemas/Guest"
+          },
+          "roomId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Identifier of the reserved room.",
+            "example": 101
+          },
+          "room": {
+            "$ref": "#/components/schemas/Room"
+          },
+          "ratePlanId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Identifier of the rate plan used for pricing.",
+            "example": 1
+          },
+          "ratePlan": {
+            "$ref": "#/components/schemas/RatePlan"
+          },
+          "checkInDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Expected check-in date (yyyy-MM-dd).",
+            "example": "2026-02-10"
+          },
+          "checkOutDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Expected check-out date (yyyy-MM-dd).",
+            "example": "2026-02-12"
+          },
+          "bookingStatus": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "CONFIRMED",
+              "CHECKED_IN",
+              "CHECKED_OUT",
+              "CANCELLED"
+            ],
+            "description": "Current booking status of the reservation.",
+            "example": "CONFIRMED"
+          },
+          "nightlyRate": {
+            "type": "number",
+            "format": "double",
+            "description": "Nightly rate locked in at reservation time.",
+            "example": 150.00
+          },
+          "totalAmount": {
+            "type": "number",
+            "format": "double",
+            "description": "Total reservation amount.",
+            "example": 300.00
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Optimistic concurrency version number.",
+            "example": 1
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "description": "Standard error response body.",
+        "required": [
+          "status",
+          "error",
+          "message"
+        ],
+        "properties": {
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "description": "HTTP status code.",
+            "example": 401
+          },
+          "error": {
+            "type": "string",
+            "description": "HTTP reason phrase.",
+            "example": "Unauthorized"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message.",
+            "example": "Authentication is required."
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "cookieAuth": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "ASP.NET_SessionId",
+        "description": "Session cookie issued after a successful login. The session must hold a user with the USER role."
+      }
+    }
+  },
+  "security": [
+    {
+      "cookieAuth": []
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+public void SetNightRates(IList<decimal> values)
+        {
+            this.nightRates = new List<decimal>();
+            if (values == null)
+            {
+                return;
+            }
+            int i;
+            for (i = 0; i < values.Count; i++)
+            {
+                this.nightRates.Add(values[i]);
+            }
+        }

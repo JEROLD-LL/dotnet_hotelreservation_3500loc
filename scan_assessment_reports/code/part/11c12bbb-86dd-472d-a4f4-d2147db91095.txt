@@ -1,0 +1,7 @@
+public List<Payment> FindByInvoiceId(long invoiceId)
+        {
+            return this.db.Payments
+                .Where(p => p.InvoiceId == invoiceId)
+                .OrderBy(p => p.PaymentId)
+                .ToList();
+        }

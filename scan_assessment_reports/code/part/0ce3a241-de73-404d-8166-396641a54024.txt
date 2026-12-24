@@ -1,0 +1,8 @@
+public static DbContextTransaction Begin(HotelDbContext db)
+        {
+            if (db.Database.CurrentTransaction != null)
+            {
+                return null;
+            }
+            return db.Database.BeginTransaction();
+        }

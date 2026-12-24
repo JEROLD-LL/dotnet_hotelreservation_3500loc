@@ -1,0 +1,8 @@
+[Test]
+        public void CrossRolePrefixesAreForbidden()
+        {
+            Assert.IsFalse(HotelReservation.Web.LoginGateFilter.RoleAllows("/admin/rooms", UserRole.USER));
+            Assert.IsFalse(HotelReservation.Web.LoginGateFilter.RoleAllows("/reservations", UserRole.MANAGER));
+            Assert.IsFalse(HotelReservation.Web.LoginGateFilter.RoleAllows("/availability", UserRole.ADMIN));
+            Assert.IsTrue(HotelReservation.Web.LoginGateFilter.RoleAllows("/forbidden", UserRole.ADMIN));
+        }

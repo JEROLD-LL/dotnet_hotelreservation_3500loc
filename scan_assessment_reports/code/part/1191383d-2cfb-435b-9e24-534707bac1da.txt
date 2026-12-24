@@ -1,0 +1,4 @@
+public List<Room> ListRooms()
+        {
+            return this.roomRepository.FindAll();
+        }

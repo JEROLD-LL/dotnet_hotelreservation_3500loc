@@ -1,0 +1,12 @@
+public decimal RemainingBalance(Invoice invoice)
+        {
+            List<Payment> successful = this.paymentRepository.FindByInvoiceIdAndPaymentStatus(
+                invoice.InvoiceId, PaymentStatus.SUCCESSFUL);
+            decimal paid = 0m;
+            int i;
+            for (i = 0; i < successful.Count; i++)
+            {
+                paid = paid + successful[i].Amount;
+            }
+            return PricingBreakdown.Round2(invoice.TotalAmount - paid);
+        }

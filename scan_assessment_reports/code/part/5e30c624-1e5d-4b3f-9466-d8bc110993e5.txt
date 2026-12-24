@@ -1,0 +1,7 @@
+public static void RequireNonNegativeMoney(decimal? value, string field)
+        {
+            if (!value.HasValue || value.Value < 0m)
+            {
+                throw new ValidationException(field + " must be >= 0");
+            }
+        }

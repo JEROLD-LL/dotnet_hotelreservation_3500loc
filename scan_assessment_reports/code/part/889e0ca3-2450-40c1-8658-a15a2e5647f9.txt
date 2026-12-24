@@ -1,0 +1,9 @@
+public Reservation FindById(long reservationId)
+        {
+            return this.db.Reservations
+                .Include("Guest")
+                .Include("Room")
+                .Include("Room.RoomType")
+                .Include("RatePlan")
+                .FirstOrDefault(r => r.ReservationId == reservationId);
+        }

@@ -1,0 +1,6 @@
+[HttpGet]
+        [Route("forbidden")]
+        public ActionResult Forbidden()
+        {
+            return View("Forbidden");
+        }

@@ -1,0 +1,385 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Hotel Reservation API - Admin Seasonal Rates Save",
+    "description": "OpenAPI definition migrated from the legacy ASP.NET MVC action `HotelReservation.Controllers.AdminController.SaveSeasonal.0`.\n\nThe legacy action read the form fields `seasonal_rate_id`, `room_type_id`, `start_date`, `end_date` and `rate_multiplier`, loaded or created a `SeasonalRate` entity, validated it through `App.MasterData.SaveSeasonalRate(...)` and then redirected to `/admin/seasonal-rates` with the success message `SeasonalRate saved`. Validation failures (`ValidationException`, `InvalidStateException`) redirected back to the same page with an error message. In the migrated API the form is accepted as a JSON body and the result is returned as JSON.\n\n**Behaviour summary:**\n- When `seasonalRateId` is supplied and matches an existing seasonal rate, that rate is updated (`200`).\n- When `seasonalRateId` is omitted, null or does not match an existing rate, a new seasonal rate is created (`201`).\n- The referenced room type must exist.\n- `endDate` must be on or after `startDate`.\n- `rateMultiplier` must be greater than 0.\n- The date window must not overlap another seasonal rate window of the same room type (the rate being updated is excluded from this check).\n\n**Access:** Requires an authenticated session. The existing `GET /admin/seasonal-rates` contract restricts this area to users with the `MANAGER` role; the same restriction is applied here for consistency (see the summary for the open review point).",
+    "version": "1.0.0",
+    "license": {
+      "name": "Proprietary"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000",
+      "description": "Local development server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Admin",
+      "description": "Administrative endpoints for hotel master data such as room types, rate plans and seasonal rates"
+    }
+  ],
+  "paths": {
+    "/admin/seasonal-rates": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Create or update a seasonal rate",
+        "description": "Creates a new seasonal rate window for a room type, or updates an existing one when `seasonalRateId` identifies an existing seasonal rate.\n\nValidation rules (applied in this order):\n1. `roomTypeId` must reference an existing room type (`400` otherwise).\n2. `endDate` must be on or after `startDate` (`400` otherwise).\n3. `rateMultiplier` must be greater than 0 (`400` otherwise).\n4. The window `startDate`..`endDate` must not overlap any other seasonal rate window for the same room type (`400` otherwise).\n\nDates are interpreted as calendar dates (time component is ignored). Unexpected server-side failures are returned as `500`.\n\nRequires an authenticated session whose user has the `MANAGER` role.",
+        "operationId": "saveSeasonalRate(HotelReservation.Controllers.AdminController.SaveSeasonal.0)",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "description": "Seasonal rate data to create or update. Equivalent to the legacy form fields `seasonal_rate_id`, `room_type_id`, `start_date`, `end_date` and `rate_multiplier`.",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveSeasonalRateRequest"
+              },
+              "example": {
+                "seasonalRateId": null,
+                "roomTypeId": 2,
+                "startDate": "2026-06-01",
+                "endDate": "2026-08-31",
+                "rateMultiplier": 1.2
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The existing seasonal rate was updated and saved successfully. The legacy success message `SeasonalRate saved` is returned in `message`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaveSeasonalRateResponse"
+                },
+                "example": {
+                  "message": "SeasonalRate saved",
+                  "seasonalRate": {
+                    "seasonalRateId": 1,
+                    "roomTypeId": 2,
+                    "roomType": {
+                      "roomTypeId": 2,
+                      "name": "Deluxe King",
+                      "description": "King bed with city view",
+                      "capacity": 2,
+                      "baseRate": 180.0
+                    },
+                    "startDate": "2026-06-01",
+                    "endDate": "2026-08-31",
+                    "rateMultiplier": 1.2
+                  }
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "A new seasonal rate was created and saved successfully. The legacy success message `SeasonalRate saved` is returned in `message`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaveSeasonalRateResponse"
+                },
+                "example": {
+                  "message": "SeasonalRate saved",
+                  "seasonalRate": {
+                    "seasonalRateId": 3,
+                    "roomTypeId": 2,
+                    "roomType": {
+                      "roomTypeId": 2,
+                      "name": "Deluxe King",
+                      "description": "King bed with city view",
+                      "capacity": 2,
+                      "baseRate": 180.0
+                    },
+                    "startDate": "2026-06-01",
+                    "endDate": "2026-08-31",
+                    "rateMultiplier": 1.2
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failure. Covers a missing or unparseable required field, an unknown room type (`RoomType not found`), `end_date must be on or after start_date`, `rate_multiplier must be > 0`, and `SeasonalRate windows for the same room_type_id must not overlap`. The legacy application redirected back to `/admin/seasonal-rates` with the error message.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "roomTypeNotFound": {
+                    "value": {
+                      "statusCode": 400,
+                      "message": "RoomType not found"
+                    }
+                  },
+                  "endBeforeStart": {
+                    "value": {
+                      "statusCode": 400,
+                      "message": "end_date must be on or after start_date"
+                    }
+                  },
+                  "invalidMultiplier": {
+                    "value": {
+                      "statusCode": 400,
+                      "message": "rate_multiplier must be > 0"
+                    }
+                  },
+                  "overlappingWindow": {
+                    "value": {
+                      "statusCode": 400,
+                      "message": "SeasonalRate windows for the same room_type_id must not overlap"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No authenticated user session exists. The legacy application redirected the caller to `/login`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "statusCode": 401,
+                  "message": "Authentication is required to access this resource."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated user does not have the `MANAGER` role required for `/admin/seasonal-rates`. The legacy application redirected the caller to `/forbidden`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "statusCode": 403,
+                  "message": "The current user is not allowed to access this resource."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected internal error while saving the seasonal rate (for example a data store failure). Legacy behaviour: non-validation exceptions were rethrown by `CatchDesk`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "statusCode": 500,
+                  "message": "An unexpected error occurred while saving the seasonal rate."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "sessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "ASP.NET_SessionId",
+        "description": "Session cookie that carries the authenticated user (legacy session key `currentUser`). The user must have the MANAGER role."
+      }
+    },
+    "schemas": {
+      "SaveSeasonalRateRequest": {
+        "type": "object",
+        "description": "Request body for creating or updating a seasonal rate. Maps to the legacy form fields of `AdminController.SaveSeasonal`.",
+        "required": [
+          "roomTypeId",
+          "startDate",
+          "endDate",
+          "rateMultiplier"
+        ],
+        "properties": {
+          "seasonalRateId": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "description": "Identifier of the seasonal rate to update. Omit, or send null, to create a new seasonal rate. Legacy form field: `seasonal_rate_id`. If the value does not match an existing seasonal rate a new one is created.",
+            "example": 1
+          },
+          "roomTypeId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Identifier of the room type the seasonal rate applies to. Must reference an existing room type. Legacy form field: `room_type_id`.",
+            "example": 2
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date",
+            "description": "First night (inclusive) the multiplier applies. Legacy form field: `start_date`.",
+            "example": "2026-06-01"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Last night (inclusive) the multiplier applies. Must be on or after `startDate`. Legacy form field: `end_date`.",
+            "example": "2026-08-31"
+          },
+          "rateMultiplier": {
+            "type": "number",
+            "format": "double",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "description": "Multiplier applied to the room type's base rate. Must be greater than 0. Legacy form field: `rate_multiplier`.",
+            "example": 1.2
+          }
+        }
+      },
+      "SaveSeasonalRateResponse": {
+        "type": "object",
+        "description": "Result of a successful save. Mirrors the legacy redirect success message and the saved entity.",
+        "required": [
+          "message",
+          "seasonalRate"
+        ],
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Success message. Legacy value: `SeasonalRate saved`.",
+            "example": "SeasonalRate saved"
+          },
+          "seasonalRate": {
+            "$ref": "#/components/schemas/SeasonalRate"
+          }
+        }
+      },
+      "SeasonalRate": {
+        "type": "object",
+        "description": "A date window during which a rate multiplier applies to each night of a room type.",
+        "required": [
+          "seasonalRateId",
+          "roomTypeId",
+          "startDate",
+          "endDate",
+          "rateMultiplier"
+        ],
+        "properties": {
+          "seasonalRateId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Unique identifier of the seasonal rate.",
+            "readOnly": true,
+            "example": 1
+          },
+          "roomTypeId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Identifier of the room type this window applies to.",
+            "example": 2
+          },
+          "roomType": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RoomType"
+              }
+            ],
+            "description": "The related room type. Null when the relation is not loaded."
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date",
+            "description": "First night (inclusive) the multiplier applies.",
+            "example": "2026-06-01"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Last night (inclusive) the multiplier applies.",
+            "example": "2026-08-31"
+          },
+          "rateMultiplier": {
+            "type": "number",
+            "format": "double",
+            "description": "Multiplier applied to the room type's base rate. 1.00 equals the rack rate.",
+            "example": 1.2
+          }
+        }
+      },
+      "RoomType": {
+        "type": "object",
+        "description": "A category of room offered by the hotel.",
+        "required": [
+          "roomTypeId",
+          "name",
+          "capacity",
+          "baseRate"
+        ],
+        "properties": {
+          "roomTypeId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Unique identifier of the room type.",
+            "readOnly": true,
+            "example": 2
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Display name of the room type.",
+            "example": "Deluxe King"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500,
+            "description": "Optional description of the room type.",
+            "example": "King bed with city view"
+          },
+          "capacity": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Maximum number of guests.",
+            "example": 2
+          },
+          "baseRate": {
+            "type": "number",
+            "format": "double",
+            "description": "Base nightly rate before seasonal multipliers.",
+            "example": 180.0
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "description": "Standard error payload.",
+        "required": [
+          "statusCode",
+          "message"
+        ],
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "format": "int32",
+            "description": "HTTP status code of the error.",
+            "example": 400
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message.",
+            "example": "RoomType not found"
+          }
+        }
+      }
+    }
+  }
+}

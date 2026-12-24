@@ -1,0 +1,99 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "HotelReservation API",
+    "description": "Migrated API contracts for the HotelReservation monolith (legacy ASP.NET MVC / .NET 4 to .NET 9 Clean Architecture). This document describes the authentication endpoint `POST /logout`.",
+    "termsOfService": "https://example.com/terms",
+    "contact": {
+      "name": "HotelReservation Modernization Team",
+      "url": "https://example.com/contact",
+      "email": "dev@example.com"
+    },
+    "license": {
+      "name": "Proprietary",
+      "url": "https://example.com/license"
+    },
+    "version": "1.0.0"
+  },
+  "externalDocs": {
+    "description": "Legacy source reference: HotelReservation.Controllers.LoginController.Logout",
+    "url": "https://swagger.io/specification/"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000",
+      "description": "Local development server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Authentication",
+      "description": "Login and session management operations",
+      "externalDocs": {
+        "description": "OpenAPI 3.0.3 specification",
+        "url": "https://spec.openapis.org/oas/v3.0.3"
+      }
+    }
+  ],
+  "paths": {
+    "/logout": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Log out the current user",
+        "description": "Logs the current user out of the application. The authentication service's logout step is executed (it currently performs no additional work), the server-side session is cleared and abandoned, and the client is redirected to the login page.\n\nThis endpoint takes no request parameters or body. It is publicly accessible and does not require an authenticated session, so it can be called even when no user is logged in.\n\nLegacy behavior: `[HttpPost] [Route(\"logout\")] public ActionResult Logout()`.",
+        "operationId": "logout(HotelReservation.Controllers.LoginController.Logout.0)",
+        "security": [],
+        "responses": {
+          "302": {
+            "description": "The session was cleared and abandoned. The client must follow the redirect to `/login`.",
+            "headers": {
+              "Location": {
+                "description": "The URL the client is redirected to after logout",
+                "schema": {
+                  "type": "string",
+                  "example": "/login"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error occurred while logging out or clearing the session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "An unexpected error occurred while processing the request."
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ]
+                },
+                "example": {
+                  "message": "An unexpected error occurred while processing the request."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {},
+    "responses": {},
+    "parameters": {},
+    "examples": {},
+    "requestBodies": {},
+    "headers": {},
+    "securitySchemes": {},
+    "links": {},
+    "callbacks": {}
+  },
+  "security": []
+}

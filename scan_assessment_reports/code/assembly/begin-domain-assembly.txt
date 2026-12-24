@@ -1,0 +1,14 @@
+
+==================================================
+Part: Begin (SVC-124)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/ReservationService.cs
+==================================================
+public static DbContextTransaction Begin(HotelDbContext db)
+        {
+            if (db.Database.CurrentTransaction != null)
+            {
+                return null;
+            }
+            return db.Database.BeginTransaction();
+        }

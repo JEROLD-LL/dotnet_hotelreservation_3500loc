@@ -1,0 +1,4 @@
+public Room FindById(long roomId)
+        {
+            return this.db.Rooms.Include("RoomType").FirstOrDefault(r => r.RoomId == roomId);
+        }

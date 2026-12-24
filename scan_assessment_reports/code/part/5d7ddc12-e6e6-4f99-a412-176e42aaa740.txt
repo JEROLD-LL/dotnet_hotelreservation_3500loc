@@ -1,0 +1,6 @@
+[HttpPost]
+        [Route("api/reservations/{reservation_id:long}/confirm")]
+        public ActionResult Confirm(long reservation_id)
+        {
+            return ApiState(delegate { return App.ReservationsSvc.ConfirmReservation(reservation_id); });
+        }

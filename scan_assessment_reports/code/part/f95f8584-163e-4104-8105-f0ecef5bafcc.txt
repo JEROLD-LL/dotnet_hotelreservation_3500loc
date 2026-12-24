@@ -1,0 +1,10 @@
+public Payment PayExactRemaining(long invoiceId, string method)
+        {
+            Invoice invoice = this.invoiceRepository.FindById(invoiceId);
+            if (invoice == null)
+            {
+                throw new ValidationException("Invoice not found: " + invoiceId);
+            }
+            decimal remaining = this.billingService.RemainingBalance(invoice);
+            return this.billingService.RecordPayment(invoiceId, remaining, method);
+        }

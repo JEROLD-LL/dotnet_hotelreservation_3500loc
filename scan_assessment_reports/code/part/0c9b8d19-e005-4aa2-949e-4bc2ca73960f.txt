@@ -1,0 +1,9 @@
+public BusinessDateService(string windowsTimeZoneId)
+        {
+            string id = windowsTimeZoneId;
+            if (string.IsNullOrEmpty(id))
+            {
+                id = "India Standard Time";
+            }
+            this.zone = TimeZoneInfo.FindSystemTimeZoneById(id);
+        }

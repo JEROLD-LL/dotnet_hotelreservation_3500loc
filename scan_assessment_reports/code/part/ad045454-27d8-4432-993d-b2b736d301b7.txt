@@ -1,0 +1,10 @@
+[Test]
+        public void ManagerSeesPricingMasterDataOnly()
+        {
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/admin/room-types", UserRole.MANAGER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/admin/seasonal-rates", UserRole.MANAGER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/admin/rate-plans", UserRole.MANAGER));
+            Assert.IsFalse(LoginGateFilter.RoleAllows("/admin/rooms", UserRole.MANAGER));
+            Assert.IsFalse(LoginGateFilter.RoleAllows("/reservations", UserRole.MANAGER));
+            Assert.IsFalse(LoginGateFilter.RoleAllows("/api/availability", UserRole.MANAGER));
+        }

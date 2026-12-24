@@ -1,0 +1,7 @@
+public static void RequireEmail(string email)
+        {
+            if (string.IsNullOrEmpty(email) || email.Trim().Length == 0 || email.IndexOf('@') < 1)
+            {
+                throw new ValidationException("email is required");
+            }
+        }

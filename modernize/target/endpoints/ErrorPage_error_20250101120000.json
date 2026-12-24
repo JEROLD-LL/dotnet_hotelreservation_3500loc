@@ -1,0 +1,68 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Hotel Reservation API - Error Page",
+    "description": "Public error page endpoint migrated from the legacy ASP.NET MVC `HomeController.ErrorPage` action (`[HttpGet]`, `[Route(\"error\")]`). Returns the rendered HTML error page used when a request fails. The page is public (no authentication required) and takes no input parameters.",
+    "contact": {
+      "name": "Hotel Reservation Team"
+    },
+    "license": {
+      "name": "Proprietary",
+      "url": "https://example.com/license"
+    },
+    "version": "1.0.0"
+  },
+  "externalDocs": {
+    "description": "Legacy source reference: HotelReservation.Controllers.HomeController.ErrorPage",
+    "url": "https://example.com/docs/hotel-reservation/home-controller"
+  },
+  "servers": [
+    {
+      "url": "https://localhost:5001",
+      "description": "Local development server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Home",
+      "description": "Home and general site pages (landing, forbidden, and error pages)"
+    }
+  ],
+  "paths": {
+    "/error": {
+      "get": {
+        "tags": [
+          "Home"
+        ],
+        "summary": "Get the generic error page",
+        "description": "Returns the HTML error page (legacy view `Home/Error`). The page displays the error message stored for the current user when available (legacy `ViewBag.error`, populated from TempData), otherwise a default message. The page includes a link back to the home page (`/`). This path is public and does not require authentication or a specific role.",
+        "operationId": "errorPage(HotelReservation.Controllers.HomeController.ErrorPage.0)",
+        "responses": {
+          "200": {
+            "description": "The error page was rendered successfully.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string",
+                  "description": "Rendered HTML error page"
+                },
+                "example": "<header class=\"hero\"><p class=\"kicker\">The desk paused</p><h1>We could not finish that step.</h1><p class=\"lede\">Check the message, then return home and try the legal next action.</p></header><a class=\"btn role\" href=\"/\">Return home</a>"
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected server error occurred while rendering the error page.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string",
+                  "description": "Generic server error HTML page"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

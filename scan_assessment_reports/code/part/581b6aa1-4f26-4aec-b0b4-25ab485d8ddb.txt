@@ -1,0 +1,16 @@
+[Test]
+        public void CheckInRequiresAvailableRoomAndBusinessDateWindow()
+        {
+            Reservation reservation = this.app.ReservationsSvc.CreateReservation(this.guest.GuestId, this.availableRoom.RoomId,
+                this.rack.RatePlanId, new DateTime(2026, 8, 22), new DateTime(2026, 8, 24));
+            this.app.ReservationsSvc.ConfirmReservation(reservation.ReservationId);
+            this.app.BusinessDate.SetClock(new DateTime(2026, 8, 21, 10, 0, 0, DateTimeKind.Utc));
+            Assert.Throws<InvalidStateException>(delegate
+            {
+                this.app.CheckIn.ProcessCheckIn(reservation.ReservationId);
+            });
+            this.app.BusinessDate.SetClock(new DateTime(2026, 8, 22, 10, 0, 0, DateTimeKind.Utc));
+            Reservation inHouse = this.app.CheckIn.ProcessCheckIn(reservation.ReservationId);
+            Assert.AreEqual(BookingStatus.CHECKED_IN, inHouse.BookingStatus);
+            Assert.AreEqual(RoomStatus.OCCUPIED, this.app.Rooms.FindById(this.availableRoom.RoomId).RoomStatus);
+        }

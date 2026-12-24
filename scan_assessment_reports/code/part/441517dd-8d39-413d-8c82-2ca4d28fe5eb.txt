@@ -1,0 +1,18 @@
+[HttpPost]
+        [Route("reservations/{reservation_id:long}/check-out")]
+        public ActionResult CheckOut(long reservation_id)
+        {
+            try
+            {
+                Invoice invoice = App.CheckIn.ProcessCheckOut(reservation_id);
+                return RedirectWithSuccess("/invoices/" + invoice.InvoiceId, "Checked out. invoice_id=" + invoice.InvoiceId);
+            }
+            catch (InvalidStateException ex)
+            {
+                return RedirectWithError("/reservations/" + reservation_id, ex.Message);
+            }
+            catch (ValidationException ex)
+            {
+                return RedirectWithError("/reservations/" + reservation_id, ex.Message);
+            }
+        }

@@ -1,0 +1,17 @@
+private static void TryEnsureDatabase(string connectionString)
+        {
+            SqlConnectionStringBuilder builder = new SqlConnectionStringBuilder(connectionString);
+            string catalog = builder.InitialCatalog;
+            builder.InitialCatalog = "master";
+            using (SqlConnection conn = new SqlConnection(builder.ConnectionString))
+            {
+                conn.Open();
+                using (SqlCommand cmd = conn.CreateCommand())
+                {
+                    cmd.CommandText =
+                        "IF DB_ID(@name) IS NULL CREATE DATABASE [" + catalog.Replace("]", "]]") + "]";
+                    cmd.Parameters.AddWithValue("@name", catalog);
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }

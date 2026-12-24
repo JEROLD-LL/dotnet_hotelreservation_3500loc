@@ -1,0 +1,6 @@
+public void CreateReservation(long reservationId, long roomId)
+        {
+            Trace.TraceInformation(
+                "AUDIT ReservationService.createReservation reservation_id={0} room_id={1} booking_status=PENDING",
+                reservationId, roomId);
+        }

@@ -1,0 +1,54 @@
+
+==================================================
+Part: PayExactRemaining (SVC-084)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/FrontDeskWorkflowFacade.cs
+==================================================
+public Payment PayExactRemaining(long invoiceId, string method)
+        {
+            Invoice invoice = this.invoiceRepository.FindById(invoiceId);
+            if (invoice == null)
+            {
+                throw new ValidationException("Invoice not found: " + invoiceId);
+            }
+            decimal remaining = this.billingService.RemainingBalance(invoice);
+            return this.billingService.RecordPayment(invoiceId, remaining, method);
+        }
+
+==================================================
+Part: RemainingBalance (SVC-100)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/BillingService.cs
+==================================================
+public decimal RemainingBalance(Invoice invoice)
+        {
+            List<Payment> successful = this.paymentRepository.FindByInvoiceIdAndPaymentStatus(
+                invoice.InvoiceId, PaymentStatus.SUCCESSFUL);
+            decimal paid = 0m;
+            int i;
+            for (i = 0; i < successful.Count; i++)
+            {
+                paid = paid + successful[i].Amount;
+            }
+            return PricingBreakdown.Round2(invoice.TotalAmount - paid);
+        }
+
+==================================================
+Part: Remaining (UTIL-306)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Pdf/InvoicePdfGenerator.cs
+==================================================
+private decimal Remaining(Invoice invoice, IList<Payment> payments)
+        {
+            decimal paid = 0m;
+            int i;
+            for (i = 0; i < payments.Count; i++)
+            {
+                Payment payment = payments[i];
+                if (payment.PaymentStatus == PaymentStatus.SUCCESSFUL)
+                {
+                    paid = paid + payment.Amount;
+                }
+            }
+            return PricingBreakdown.Round2(invoice.TotalAmount - paid);
+        }

@@ -1,0 +1,4 @@
+public bool OverlapsWindow(DateTime otherStart, DateTime otherEnd)
+        {
+            return this.StartDate.Date <= otherEnd.Date && otherStart.Date <= this.EndDate.Date;
+        }

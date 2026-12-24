@@ -1,0 +1,29 @@
+[HttpPost]
+        [Route("admin/guests")]
+        public ActionResult SaveGuest()
+        {
+            try
+            {
+                long? id = FormLong("guest_id");
+                Guest entity = new Guest();
+                if (id.HasValue)
+                {
+                    Guest existing = App.Guests.FindById(id.Value);
+                    if (existing != null)
+                    {
+                        entity = existing;
+                    }
+                }
+                entity.FirstName = Form("first_name");
+                entity.LastName = Form("last_name");
+                entity.Email = Form("email");
+                entity.Phone = Form("phone");
+                entity.Address = Form("address");
+                App.MasterData.SaveGuest(entity);
+                return RedirectWithSuccess("/admin/guests", "Guest saved");
+            }
+            catch (System.Exception ex)
+            {
+                return CatchDesk(ex, "/admin/guests");
+            }
+        }

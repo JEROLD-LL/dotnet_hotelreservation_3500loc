@@ -1,0 +1,9 @@
+private Reservation Load(long reservationId)
+        {
+            Reservation reservation = this.reservationRepository.FindById(reservationId);
+            if (reservation == null)
+            {
+                throw new ValidationException("Reservation not found: " + reservationId);
+            }
+            return reservation;
+        }

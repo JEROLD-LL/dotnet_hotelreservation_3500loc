@@ -1,0 +1,8 @@
+public static BookingStatus CheckOut(BookingStatus current)
+        {
+            if (current != BookingStatus.CHECKED_IN)
+            {
+                throw new InvalidStateException("processCheckOut requires booking_status CHECKED_IN, found " + current);
+            }
+            return BookingStatus.CHECKED_OUT;
+        }

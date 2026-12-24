@@ -1,0 +1,47 @@
+
+==================================================
+Part: ActiveOverlapStatusesMatchFr008 (TEST-043)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/ReservationStateMachineTest.cs
+==================================================
+[Test]
+        public void ActiveOverlapStatusesMatchFr008()
+        {
+            Assert.IsTrue(ReservationStateMachine.IsActiveOverlapStatus(BookingStatus.PENDING));
+            Assert.IsTrue(ReservationStateMachine.IsActiveOverlapStatus(BookingStatus.CONFIRMED));
+            Assert.IsTrue(ReservationStateMachine.IsActiveOverlapStatus(BookingStatus.CHECKED_IN));
+            Assert.IsFalse(ReservationStateMachine.IsActiveOverlapStatus(BookingStatus.CHECKED_OUT));
+            Assert.IsFalse(ReservationStateMachine.IsActiveOverlapStatus(BookingStatus.CANCELLED));
+        }
+
+==================================================
+Part: IsActiveOverlapStatus (SVC-081)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/ReservationStateMachine.cs
+==================================================
+public static bool IsActiveOverlapStatus(BookingStatus status)
+        {
+            return status == BookingStatus.PENDING
+                || status == BookingStatus.CONFIRMED
+                || status == BookingStatus.CHECKED_IN;
+        }
+
+==================================================
+Part: OverlapsWindow (UI-328)
+Type: ui_screen
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Domain/SeasonalRate.cs
+==================================================
+public bool OverlapsWindow(DateTime otherStart, DateTime otherEnd)
+        {
+            return this.StartDate.Date <= otherEnd.Date && otherStart.Date <= this.EndDate.Date;
+        }
+
+==================================================
+Part: Overlaps (UTIL-330)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Domain/Reservation.cs
+==================================================
+public bool Overlaps(DateTime requestedIn, DateTime requestedOut)
+        {
+            return this.CheckInDate.Date < requestedOut.Date && this.CheckOutDate.Date > requestedIn.Date;
+        }

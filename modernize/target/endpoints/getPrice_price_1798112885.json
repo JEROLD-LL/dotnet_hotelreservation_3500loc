@@ -1,0 +1,217 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Hotel Reservation API - Pricing",
+    "description": "OpenAPI definition for the Hotel Reservation pricing endpoint migrated from the legacy ASP.NET MVC (.NET Framework 4) `HotelApiController.Price` action to .NET 9.\n\nThe endpoint calculates the full price breakdown (nightly rates, subtotal, tax and total) for a room type and rate plan over a stay window. Dates are treated at day granularity; check-out must be after check-in.",
+    "version": "1.0.0",
+    "license": {
+      "name": "Proprietary"
+    }
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Relative server root for the Hotel Reservation API"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Pricing",
+      "description": "Reservation pricing calculations"
+    }
+  ],
+  "paths": {
+    "/api/price": {
+      "get": {
+        "tags": [
+          "Pricing"
+        ],
+        "summary": "Calculate reservation price breakdown",
+        "description": "Calculates the reservation price for the given room type and rate plan between `check_in_date` (inclusive) and `check_out_date` (exclusive).\n\nBehaviour carried over from the legacy action:\n- Both dates are validated first: `check_in_date` and `check_out_date` are required, and `check_out_date` must be after `check_in_date`.\n- The room type and rate plan must exist, and the rate plan must belong to the requested room type.\n- The number of nights must be at least 1.\n- The rate plan discount percentage must be between 0 and 100.\n- Each night's rate is the room type base rate multiplied by any matching seasonal rate multiplier (only one seasonal window may cover a night) and by the rate plan discount factor, rounded to 2 decimals.\n- Tax is 10% of the subtotal. Total is subtotal plus tax.\n\nAny business rule violation is returned as HTTP 400 with an `ErrorResponse` body. This endpoint does not require authentication in the legacy application.",
+        "operationId": "getPrice(HotelReservation.Controllers.HotelApiController.Price.0)",
+        "parameters": [
+          {
+            "name": "room_type_id",
+            "in": "query",
+            "description": "Identifier of the room type to price.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "example": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "rate_plan_id",
+            "in": "query",
+            "description": "Identifier of the rate plan to apply. Must belong to the requested room type.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "example": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "check_in_date",
+            "in": "query",
+            "description": "Check-in date (inclusive). Only the date part is used.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2025-07-01"
+            },
+            "example": "2025-07-01"
+          },
+          {
+            "name": "check_out_date",
+            "in": "query",
+            "description": "Check-out date (exclusive). Must be after `check_in_date`. Only the date part is used.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2025-07-03"
+            },
+            "example": "2025-07-03"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Price breakdown calculated successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PricingBreakdown"
+                },
+                "example": {
+                  "nightlyRate": 100.00,
+                  "nights": 2,
+                  "subtotal": 200.00,
+                  "taxAmount": 20.00,
+                  "totalAmount": 220.00,
+                  "nightRates": [
+                    100.00,
+                    100.00
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failure, such as an unknown room type or rate plan, a rate plan that does not belong to the room type, a stay shorter than one night, an invalid discount percentage, or overlapping seasonal rate windows.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "ValidationException",
+                  "message": "nights must be at least 1"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error. In the legacy application a missing or unparseable `room_type_id`, `rate_plan_id`, `check_in_date` or `check_out_date` is not caught by the action and results in a server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "InternalServerError",
+                  "message": "An unexpected error occurred while calculating the reservation price."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "PricingBreakdown": {
+        "type": "object",
+        "description": "Price breakdown for a reservation stay. Monetary values are decimals rounded to 2 places.",
+        "required": [
+          "nightlyRate",
+          "nights",
+          "subtotal",
+          "taxAmount",
+          "totalAmount",
+          "nightRates"
+        ],
+        "properties": {
+          "nightlyRate": {
+            "type": "number",
+            "format": "double",
+            "description": "Average nightly rate (subtotal divided by nights, rounded to 2 places).",
+            "example": 100.00
+          },
+          "nights": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "description": "Number of nights in the stay.",
+            "example": 2
+          },
+          "subtotal": {
+            "type": "number",
+            "format": "double",
+            "description": "Sum of the nightly rates before tax.",
+            "example": 200.00
+          },
+          "taxAmount": {
+            "type": "number",
+            "format": "double",
+            "description": "Tax amount, 10% of the subtotal.",
+            "example": 20.00
+          },
+          "totalAmount": {
+            "type": "number",
+            "format": "double",
+            "description": "Subtotal plus tax amount.",
+            "example": 220.00
+          },
+          "nightRates": {
+            "type": "array",
+            "description": "Discounted and seasonally adjusted rate for each night of the stay, in date order.",
+            "items": {
+              "type": "number",
+              "format": "double"
+            },
+            "example": [
+              100.00,
+              100.00
+            ]
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "description": "Error payload returned by the API.",
+        "required": [
+          "error",
+          "message"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Error type name, for example `ValidationException`.",
+            "example": "ValidationException"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message.",
+            "example": "nights must be at least 1"
+          }
+        }
+      }
+    }
+  }
+}

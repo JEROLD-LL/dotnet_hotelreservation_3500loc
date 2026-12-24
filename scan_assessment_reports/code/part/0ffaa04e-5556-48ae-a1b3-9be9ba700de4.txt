@@ -1,0 +1,21 @@
+[Test]
+        public void SeasonalWindowsMustNotOverlapOnPersist()
+        {
+            SeasonalRate a = new SeasonalRate();
+            a.RoomType = this.standard;
+            a.RoomTypeId = this.standard.RoomTypeId;
+            a.StartDate = new DateTime(2026, 12, 20);
+            a.EndDate = new DateTime(2026, 12, 31);
+            a.RateMultiplier = 1.25m;
+            this.app.MasterData.SaveSeasonalRate(a);
+            SeasonalRate b = new SeasonalRate();
+            b.RoomType = this.standard;
+            b.RoomTypeId = this.standard.RoomTypeId;
+            b.StartDate = new DateTime(2026, 12, 25);
+            b.EndDate = new DateTime(2027, 1, 2);
+            b.RateMultiplier = 1.40m;
+            Assert.Throws<ValidationException>(delegate
+            {
+                this.app.MasterData.SaveSeasonalRate(b);
+            });
+        }

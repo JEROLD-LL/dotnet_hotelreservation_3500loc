@@ -1,0 +1,13 @@
+[HttpGet]
+        [Route("reservations/{reservation_id:long}")]
+        public ActionResult ShowReservation(long reservation_id)
+        {
+            Reservation reservation = App.Reservations.FindById(reservation_id);
+            if (reservation == null)
+            {
+                throw new ValidationException("Reservation not found");
+            }
+            ViewBag.reservation = reservation;
+            ViewBag.invoice = App.Invoices.FindByReservationId(reservation_id);
+            return View("~/Views/Reservations/Detail.cshtml");
+        }

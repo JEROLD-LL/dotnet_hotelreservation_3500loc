@@ -1,0 +1,5 @@
+public Guest SaveGuest(Guest entity)
+        {
+            CanonicalValidators.RequireEmail(entity.Email);
+            return this.guestRepository.Save(entity);
+        }

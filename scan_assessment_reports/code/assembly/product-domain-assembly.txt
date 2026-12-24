@@ -1,0 +1,79 @@
+
+==================================================
+Part: InvoiceLineItemRepository (REPO-250)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/BookingRepositories.cs
+==================================================
+public class InvoiceLineItemRepository
+    {
+        private readonly HotelDbContext db;
+
+        public InvoiceLineItemRepository(HotelDbContext db)
+        {
+            this.db = db;
+        }
+
+        public List<InvoiceLineItem> FindByInvoiceId(long invoiceId)
+        {
+            return this.db.InvoiceLineItems
+                .Where(l => l.InvoiceId == invoiceId)
+                .OrderBy(l => l.InvoiceLineItemId)
+                .ToList();
+        }
+    }
+
+==================================================
+Part: InvoiceLineItemRepository (REPO-252)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/BookingRepositories.cs
+==================================================
+public InvoiceLineItemRepository(HotelDbContext db)
+        {
+            this.db = db;
+        }
+
+==================================================
+Part: InvoiceLineItem (PRT-320)
+Type: model
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Domain/InvoiceLineItem.cs
+==================================================
+[Table("InvoiceLineItem")]
+    public class InvoiceLineItem
+    {
+        [Key]
+        [Column("invoice_line_item_id")]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public long InvoiceLineItemId { get; set; }
+
+        [Column("invoice_id")]
+        public long InvoiceId { get; set; }
+
+        [JsonIgnore]
+        [ForeignKey("InvoiceId")]
+        public virtual Invoice Invoice { get; set; }
+
+        [Column("description")]
+        [Required]
+        [MaxLength(250)]
+        public string Description { get; set; }
+
+        [Column("quantity")]
+        public int Quantity { get; set; }
+
+        [Column("unit_price")]
+        public decimal UnitPrice { get; set; }
+
+        [Column("amount")]
+        public decimal Amount { get; set; }
+    }
+
+==================================================
+Part: AddLineItem (UTIL-324)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Domain/Invoice.cs
+==================================================
+public void AddLineItem(InvoiceLineItem item)
+        {
+            this.LineItems.Add(item);
+            item.Invoice = this;
+        }

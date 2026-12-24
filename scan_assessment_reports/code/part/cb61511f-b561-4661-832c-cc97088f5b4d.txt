@@ -1,0 +1,9 @@
+[Test]
+        public void ConfirmRequiresPending()
+        {
+            Assert.AreEqual(BookingStatus.CONFIRMED, ReservationStateMachine.Confirm(BookingStatus.PENDING));
+            Assert.Throws<InvalidStateException>(delegate
+            {
+                ReservationStateMachine.Confirm(BookingStatus.CONFIRMED);
+            });
+        }

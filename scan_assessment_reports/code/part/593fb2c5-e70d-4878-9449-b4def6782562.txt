@@ -1,0 +1,10 @@
+private Room Room(string number, RoomStatus status)
+        {
+            Room room = new Room();
+            room.RoomType = this.standard;
+            room.RoomTypeId = this.standard.RoomTypeId;
+            room.RoomNumber = number;
+            room.Floor = 1;
+            room.RoomStatus = status;
+            return this.app.MasterData.SaveRoom(room);
+        }

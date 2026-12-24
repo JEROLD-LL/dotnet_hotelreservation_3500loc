@@ -1,0 +1,53 @@
+public Invoice GenerateInvoice(long reservationId)
+        {
+            Reservation reservation = this.reservationRepository.FindById(reservationId);
+            if (reservation == null)
+            {
+                throw new ValidationException("Reservation not found: " + reservationId);
+            }
+            BookingStatus status = reservation.BookingStatus;
+            if (status != BookingStatus.CHECKED_IN && status != BookingStatus.CHECKED_OUT)
+            {
+                throw new InvalidStateException("generateInvoice requires CHECKED_IN or CHECKED_OUT, found " + status);
+            }
+            if (this.invoiceRepository.ExistsByReservationId(reservationId))
+            {
+                throw new InvalidStateException("Invoice already exists for reservation_id " + reservationId);
+            }
+            PricingBreakdown breakdown = this.pricingEngine.CalculateReservationPrice(
+                reservation.Room.RoomTypeId,
+                reservation.RatePlanId,
+                reservation.CheckInDate,
+                reservation.CheckOutDate);
+            Invoice invoice = new Invoice();
+            invoice.Reservation = reservation;
+            invoice.ReservationId = reservation.ReservationId;
+            invoice.InvoiceDate = this.businessDateService.Today();
+            invoice.Subtotal = breakdown.Subtotal;
+            invoice.TaxAmount = breakdown.TaxAmount;
+            invoice.TotalAmount = breakdown.TotalAmount;
+            invoice.InvoiceStatus = InvoiceStatus.UNPAID;
+            IList<decimal> nights = breakdown.NightRates;
+            DateTime nightDate = reservation.CheckInDate;
+            int i;
+            for (i = 0; i < nights.Count; i++)
+            {
+                decimal unit = nights[i];
+                InvoiceLineItem line = new InvoiceLineItem();
+                line.Description = "Night " + nightDate.ToString("yyyy-MM-dd");
+                line.Quantity = 1;
+                line.UnitPrice = unit;
+                line.Amount = unit;
+                invoice.AddLineItem(line);
+                nightDate = nightDate.AddDays(1);
+            }
+            InvoiceLineItem taxLine = new InvoiceLineItem();
+            taxLine.Description = "Tax";
+            taxLine.Quantity = 1;
+            taxLine.UnitPrice = breakdown.TaxAmount;
+            taxLine.Amount = breakdown.TaxAmount;
+            invoice.AddLineItem(taxLine);
+            Invoice saved = this.invoiceRepository.Save(invoice);
+            this.auditLog.Invoice(reservationId, saved.InvoiceId);
+            return saved;
+        }

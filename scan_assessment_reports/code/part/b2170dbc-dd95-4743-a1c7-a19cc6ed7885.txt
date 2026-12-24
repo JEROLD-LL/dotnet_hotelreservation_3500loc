@@ -1,0 +1,4 @@
+public List<SeasonalRate> FindAll()
+        {
+            return this.db.SeasonalRates.Include("RoomType").OrderBy(s => s.StartDate).ToList();
+        }

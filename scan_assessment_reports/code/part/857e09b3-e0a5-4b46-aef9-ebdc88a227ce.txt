@@ -1,0 +1,8 @@
+public static void EnsureCreatedAndSeeded()
+        {
+            string cs = ConnectionSettings.Resolve();
+            EnsureDatabase(cs);
+            string sqlRoot = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Sql");
+            ExecuteFile(cs, Path.Combine(sqlRoot, "schema.sql"));
+            ExecuteFile(cs, Path.Combine(sqlRoot, "seed.sql"));
+        }

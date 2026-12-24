@@ -1,0 +1,100 @@
+@using System.Collections.Generic
+@using HotelReservation.Domain
+@{
+    ViewBag.Title = "Invoice · Hotel Reservation";
+    Invoice invoice = ViewBag.invoice as Invoice;
+    IList<InvoiceLineItem> lines = ViewBag.lines as IList<InvoiceLineItem> ?? new List<InvoiceLineItem>();
+    IList<Payment> payments = ViewBag.payments as IList<Payment> ?? new List<Payment>();
+    decimal remaining = ViewBag.remaining != null ? (decimal)ViewBag.remaining : 0m;
+}
+<header class="hero">
+    <p class="kicker">Invoice #@invoice.InvoiceId</p>
+    <h1>Settle the folio.</h1>
+    <p class="lede">Take a payment only when the amount is greater than zero and not more than remaining. Overpay is rejected and leaves no payment row.</p>
+</header>
+<dl class="facts">
+    <div><dt>Status</dt><dd><span class="pill st-@invoice.InvoiceStatus">@invoice.InvoiceStatus</span></dd></div>
+    <div><dt>Stay</dt><dd>#@invoice.ReservationId</dd></div>
+    <div><dt>Subtotal / tax / total</dt><dd>@invoice.Subtotal.ToString("0.00") / @invoice.TaxAmount.ToString("0.00") / @invoice.TotalAmount.ToString("0.00")</dd></div>
+    <div><dt>Still due</dt><dd>@remaining.ToString("0.00")</dd></div>
+</dl>
+<p>
+    <a class="btn role" href="/invoices/@invoice.InvoiceId/pdf">Download PDF</a>
+    <a class="btn ghost" href="/invoices/@invoice.InvoiceId/print">Print view</a>
+</p>
+<h2>Line items</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Description</th>
+                <th>Qty</th>
+                <th class="right">Unit</th>
+                <th class="right">Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (InvoiceLineItem line in lines)
+        {
+            <tr>
+                <td>@line.Description</td>
+                <td>@line.Quantity</td>
+                <td class="right">@line.UnitPrice.ToString("0.00")</td>
+                <td class="right">@line.Amount.ToString("0.00")</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+<h2>Payments</h2>
+@if (payments.Count == 0)
+{
+    <div class="empty">
+        <b>No payments yet</b>
+        Record cash or card below.
+    </div>
+}
+else
+{
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Payment</th>
+                    <th class="right">Amount</th>
+                    <th>Method</th>
+                    <th>Status</th>
+                    <th>When</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (Payment p in payments)
+            {
+                <tr>
+                    <td>#@p.PaymentId</td>
+                    <td class="right">@p.Amount.ToString("0.00")</td>
+                    <td>@p.PaymentMethod</td>
+                    <td><span class="pill st-@p.PaymentStatus">@p.PaymentStatus</span></td>
+                    <td>@p.PaymentDate.ToString("yyyy-MM-dd HH:mm")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
+<form class="card grid-form" method="post" action="/invoices/@invoice.InvoiceId/payments">
+    <div>
+        <label>Amount <span class="hint">must be ≤ remaining</span></label>
+        <input name="amount" required="required" placeholder="0.00" />
+    </div>
+    <div>
+        <label>Method <span class="hint">payment_method</span></label>
+        <select name="payment_method">
+            <option>CASH</option>
+            <option>CARD</option>
+        </select>
+    </div>
+    <div class="full">
+        <button class="role" type="submit">Record payment</button>
+    </div>
+</form>

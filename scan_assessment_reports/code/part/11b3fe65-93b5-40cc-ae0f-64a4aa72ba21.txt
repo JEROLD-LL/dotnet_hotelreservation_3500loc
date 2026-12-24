@@ -1,0 +1,4 @@
+public AuthService(UserRepository userRepository)
+        {
+            this.userRepository = userRepository;
+        }

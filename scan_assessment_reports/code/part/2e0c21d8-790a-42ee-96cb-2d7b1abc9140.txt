@@ -1,0 +1,9 @@
+public RatePlan Save(RatePlan entity)
+        {
+            if (entity.RatePlanId == 0)
+            {
+                this.db.RatePlans.Add(entity);
+            }
+            this.db.SaveChanges();
+            return entity;
+        }

@@ -1,0 +1,17 @@
+public BillingService(
+            HotelDbContext db,
+            ReservationRepository reservationRepository,
+            InvoiceRepository invoiceRepository,
+            PaymentRepository paymentRepository,
+            PricingEngine pricingEngine,
+            BusinessDateService businessDateService,
+            OperationAuditLog auditLog)
+        {
+            this.db = db;
+            this.reservationRepository = reservationRepository;
+            this.invoiceRepository = invoiceRepository;
+            this.paymentRepository = paymentRepository;
+            this.pricingEngine = pricingEngine;
+            this.businessDateService = businessDateService;
+            this.auditLog = auditLog;
+        }

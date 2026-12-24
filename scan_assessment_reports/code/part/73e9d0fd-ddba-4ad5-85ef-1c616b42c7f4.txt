@@ -1,0 +1,6 @@
+public static bool IsActiveOverlapStatus(BookingStatus status)
+        {
+            return status == BookingStatus.PENDING
+                || status == BookingStatus.CONFIRMED
+                || status == BookingStatus.CHECKED_IN;
+        }

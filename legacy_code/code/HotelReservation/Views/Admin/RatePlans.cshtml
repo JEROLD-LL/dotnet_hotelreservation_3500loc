@@ -1,0 +1,55 @@
+@using System.Collections.Generic
+@using HotelReservation.Domain
+@{
+    ViewBag.Title = "Rate plans · Hotel Reservation";
+    IList<RatePlan> items = ViewBag.items as IList<RatePlan> ?? new List<RatePlan>();
+    IList<RoomType> roomTypes = ViewBag.roomTypes as IList<RoomType> ?? new List<RoomType>();
+}
+<header class="hero">
+    <p class="kicker">FR-003 · RatePlan</p>
+    <h1>Discounts off the night rate.</h1>
+    <p class="lede">Each plan belongs to a room type. discount_percentage is percent-off, not a new base price.</p>
+</header>
+<div class="split">
+    <form class="panel grid-form" method="post" action="/admin/rate-plans">
+        <div class="full"><h3>Add a plan</h3></div>
+        <div class="full">
+            <label>Room type</label>
+            <select name="room_type_id">
+                @foreach (RoomType t in roomTypes)
+                {
+                    <option value="@t.RoomTypeId">@t.Name</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label>Name</label>
+            <input name="name" required="required" placeholder="Member" />
+        </div>
+        <div>
+            <label>Discount % <span class="hint">0–100</span></label>
+            <input name="discount_percentage" value="0" />
+        </div>
+        <div class="full">
+            <label>Description</label>
+            <input name="description" required="required" placeholder="Ten percent off" />
+        </div>
+        <div class="full"><button class="role" type="submit">Save plan</button></div>
+    </form>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Id</th><th>Name</th><th>Type</th><th class="right">Discount %</th></tr></thead>
+            <tbody>
+            @foreach (RatePlan i in items)
+            {
+                <tr>
+                    <td>@i.RatePlanId</td>
+                    <td>@i.Name</td>
+                    <td>@(i.RoomType != null ? i.RoomType.Name : "")</td>
+                    <td class="right">@i.DiscountPercentage.ToString("0.00")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

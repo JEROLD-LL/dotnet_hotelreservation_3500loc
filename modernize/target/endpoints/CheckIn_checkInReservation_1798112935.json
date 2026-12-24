@@ -1,0 +1,440 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Hotel Reservation API - Check-In",
+    "description": "OpenAPI 3.0.3 contract for the check-in endpoint migrated from the legacy ASP.NET MVC `HotelApiController.CheckIn` action (Dot Net 4). The endpoint transitions a CONFIRMED reservation to CHECKED_IN, marks the assigned room as OCCUPIED, and returns the saved reservation. Legacy source: `HotelReservation.Controllers.HotelApiController.CheckIn.1.long`.",
+    "termsOfService": "https://example.com/terms",
+    "contact": {
+      "name": "Hotel Reservation Engineering Team",
+      "url": "https://example.com/contact",
+      "email": "engineering@example.com"
+    },
+    "license": {
+      "name": "Proprietary",
+      "url": "https://example.com/license"
+    },
+    "version": "1.0.0"
+  },
+  "externalDocs": {
+    "description": "Legacy Dot Net 4 source reference for the check-in operation",
+    "url": "https://example.com/docs/legacy/hotel-reservation/check-in"
+  },
+  "servers": [
+    {
+      "url": "https://api.example.com/{basePath}",
+      "description": "Hotel Reservation API server",
+      "variables": {
+        "basePath": {
+          "enum": [
+            "v1"
+          ],
+          "default": "v1",
+          "description": "API base path version"
+        }
+      }
+    }
+  ],
+  "tags": [
+    {
+      "name": "Reservations",
+      "description": "Operations that manage the lifecycle of hotel reservations",
+      "externalDocs": {
+        "description": "Reservation lifecycle documentation",
+        "url": "https://example.com/docs/reservations"
+      }
+    }
+  ],
+  "paths": {
+    "/api/reservations/{reservation_id}/check-in": {
+      "summary": "Check in a reservation",
+      "description": "Operations for checking a guest into a reservation.",
+      "post": {
+        "tags": [
+          "Reservations"
+        ],
+        "summary": "Check in a confirmed reservation",
+        "description": "Transitions the reservation identified by `reservation_id` from `CONFIRMED` to `CHECKED_IN` and sets the assigned room's status to `OCCUPIED`. The operation runs inside a single transaction and writes an audit log entry. It requires:\n\n- The reservation exists (otherwise **400** is returned).\n- `bookingStatus` is `CONFIRMED`.\n- The assigned room's `roomStatus` is `AVAILABLE`.\n- The business date is within `[checkInDate, checkOutDate)`.\n\nWhen any state rule fails, the response is **409 Conflict** with an `ApiError` body. The request has no body.",
+        "externalDocs": {
+          "description": "Legacy implementation: CheckInService.ProcessCheckIn",
+          "url": "https://example.com/docs/legacy/hotel-reservation/check-in"
+        },
+        "operationId": "checkInReservation(HotelReservation.Controllers.HotelApiController.CheckIn.1.long)",
+        "parameters": [
+          {
+            "name": "reservation_id",
+            "in": "path",
+            "description": "Unique identifier of the reservation to check in. Maps to the legacy `long reservation_id` route value.",
+            "required": true,
+            "deprecated": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "example": 1001
+            },
+            "example": 1001
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reservation checked in successfully. Returns the saved reservation with `bookingStatus` set to `CHECKED_IN`.",
+            "headers": {
+              "Content-Type": {
+                "description": "Response media type",
+                "schema": {
+                  "type": "string",
+                  "example": "application/json"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reservation"
+                },
+                "example": {
+                  "reservationId": 1001,
+                  "guestId": 12,
+                  "roomId": 205,
+                  "ratePlanId": 3,
+                  "checkInDate": "2025-06-10",
+                  "checkOutDate": "2025-06-13",
+                  "bookingStatusCode": "CHECKED_IN",
+                  "bookingStatus": "CHECKED_IN",
+                  "nightlyRate": 150.00,
+                  "totalAmount": 450.00,
+                  "version": 2,
+                  "room": {
+                    "roomId": 205,
+                    "roomTypeId": 2,
+                    "roomType": null,
+                    "roomNumber": "205",
+                    "floor": 2,
+                    "roomStatusCode": "OCCUPIED",
+                    "roomStatus": "OCCUPIED"
+                  },
+                  "guest": null,
+                  "ratePlan": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ValidationException - the reservation does not exist (legacy message: `Reservation not found: {reservation_id}`).",
+            "headers": {
+              "Content-Type": {
+                "description": "Response media type",
+                "schema": {
+                  "type": "string",
+                  "example": "application/json"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "ValidationException",
+                  "message": "Reservation not found: 9999"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - no authenticated session. Documented for the API target to match the existing contracts; the legacy check-in action declares no authentication attribute.",
+            "headers": {
+              "Content-Type": {
+                "description": "Response media type",
+                "schema": {
+                  "type": "string",
+                  "example": "application/json"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "Unauthorized",
+                  "message": "Authentication is required"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - the authenticated principal is not allowed to check in reservations. Documented for the API target to match the existing contracts; the legacy action declares no role restriction.",
+            "headers": {
+              "Content-Type": {
+                "description": "Response media type",
+                "schema": {
+                  "type": "string",
+                  "example": "application/json"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "Forbidden",
+                  "message": "Role not allowed to check in reservations"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "InvalidStateException - the reservation cannot be checked in. Raised when `bookingStatus` is not `CONFIRMED` (for example `PENDING`, `CHECKED_IN`, `CHECKED_OUT`, or `CANCELLED`), when the room's `roomStatus` is not `AVAILABLE`, or when the business date is outside `[checkInDate, checkOutDate)`.",
+            "headers": {
+              "Content-Type": {
+                "description": "Response media type",
+                "schema": {
+                  "type": "string",
+                  "example": "application/json"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "InvalidStateException",
+                  "message": "processCheckIn requires booking_status CONFIRMED, found CHECKED_IN"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error (for example a database failure or an unhandled exception in the check-in transaction).",
+            "headers": {
+              "Content-Type": {
+                "description": "Response media type",
+                "schema": {
+                  "type": "string",
+                  "example": "application/json"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "InternalServerError",
+                  "message": "An unexpected error occurred"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BookingStatus": {
+        "type": "string",
+        "description": "Booking lifecycle status of a reservation (legacy enum `BookingStatus`).",
+        "enum": [
+          "PENDING",
+          "CONFIRMED",
+          "CHECKED_IN",
+          "CHECKED_OUT",
+          "CANCELLED"
+        ],
+        "example": "CHECKED_IN"
+      },
+      "RoomStatus": {
+        "type": "string",
+        "description": "Physical status of a room (legacy enum `RoomStatus`).",
+        "enum": [
+          "AVAILABLE",
+          "OCCUPIED",
+          "MAINTENANCE",
+          "OUT_OF_SERVICE"
+        ],
+        "example": "OCCUPIED"
+      },
+      "Room": {
+        "type": "object",
+        "description": "Room assigned to the reservation (legacy entity `Room`).",
+        "required": [
+          "roomId",
+          "roomTypeId",
+          "roomNumber",
+          "floor",
+          "roomStatusCode",
+          "roomStatus"
+        ],
+        "properties": {
+          "roomId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 205
+          },
+          "roomTypeId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 2
+          },
+          "roomType": {
+            "type": "object",
+            "nullable": true,
+            "description": "Room type navigation property. Null unless loaded by the server."
+          },
+          "roomNumber": {
+            "type": "string",
+            "maxLength": 20,
+            "example": "205"
+          },
+          "floor": {
+            "type": "integer",
+            "format": "int32",
+            "example": 2
+          },
+          "roomStatusCode": {
+            "type": "string",
+            "maxLength": 32,
+            "description": "Persisted room status code.",
+            "example": "OCCUPIED"
+          },
+          "roomStatus": {
+            "$ref": "#/components/schemas/RoomStatus"
+          }
+        }
+      },
+      "Reservation": {
+        "type": "object",
+        "description": "Reservation returned after a successful check-in (legacy entity `Reservation`, serialized with camelCase names, enum strings, and `yyyy-MM-dd` dates).",
+        "required": [
+          "reservationId",
+          "guestId",
+          "roomId",
+          "ratePlanId",
+          "checkInDate",
+          "checkOutDate",
+          "bookingStatusCode",
+          "bookingStatus",
+          "nightlyRate",
+          "totalAmount",
+          "version"
+        ],
+        "properties": {
+          "reservationId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1001
+          },
+          "guestId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 12
+          },
+          "roomId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 205
+          },
+          "ratePlanId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 3
+          },
+          "checkInDate": {
+            "type": "string",
+            "format": "date",
+            "example": "2025-06-10"
+          },
+          "checkOutDate": {
+            "type": "string",
+            "format": "date",
+            "example": "2025-06-13"
+          },
+          "bookingStatusCode": {
+            "type": "string",
+            "maxLength": 32,
+            "description": "Persisted booking status code.",
+            "example": "CHECKED_IN"
+          },
+          "bookingStatus": {
+            "$ref": "#/components/schemas/BookingStatus"
+          },
+          "nightlyRate": {
+            "type": "number",
+            "format": "decimal",
+            "example": 150.00
+          },
+          "totalAmount": {
+            "type": "number",
+            "format": "decimal",
+            "example": 450.00
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Optimistic concurrency version, incremented on each save.",
+            "example": 2
+          },
+          "room": {
+            "$ref": "#/components/schemas/Room"
+          },
+          "guest": {
+            "type": "object",
+            "nullable": true,
+            "description": "Guest navigation property. Null unless loaded by the server."
+          },
+          "ratePlan": {
+            "type": "object",
+            "nullable": true,
+            "description": "Rate plan navigation property. Null unless loaded by the server."
+          }
+        }
+      },
+      "ApiError": {
+        "type": "object",
+        "description": "Error body returned by the legacy `ApiError` helper (`{ error, message }`).",
+        "required": [
+          "error",
+          "message"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Error type name, for example `ValidationException` or `InvalidStateException`.",
+            "example": "ValidationException"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message.",
+            "example": "Reservation not found: 9999"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Documented for the API target to match the existing contracts. The legacy check-in action declares no authentication."
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ]
+}

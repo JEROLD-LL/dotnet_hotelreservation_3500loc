@@ -1,0 +1,231 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Hotel Reservation API - Front Desk Payments",
+    "description": "OpenAPI definition migrated from the legacy ASP.NET MVC `FrontDeskController.Pay` action. Records a payment against an invoice using a form submission and redirects back to the invoice page with a flash message.\n\nLegacy qualified name: `HotelReservation.Controllers.FrontDeskController.Pay.1.long`",
+    "termsOfService": "https://example.com/terms",
+    "contact": {
+      "name": "Hotel Reservation Engineering Team",
+      "url": "https://example.com/contact",
+      "email": "engineering@example.com"
+    },
+    "license": {
+      "name": "Proprietary",
+      "url": "https://example.com/license"
+    },
+    "version": "1.0.0"
+  },
+  "externalDocs": {
+    "description": "Legacy Dot Net 4 source reference for FrontDeskController.Pay",
+    "url": "https://example.com/docs/legacy/front-desk-controller"
+  },
+  "servers": [
+    {
+      "url": "https://{host}/{basePath}",
+      "description": "Hotel Reservation target server",
+      "variables": {
+        "host": {
+          "default": "localhost:5001",
+          "description": "Host name and port of the Hotel Reservation service"
+        },
+        "basePath": {
+          "default": "",
+          "description": "Optional base path prefix of the application"
+        }
+      }
+    }
+  ],
+  "tags": [
+    {
+      "name": "Payments",
+      "description": "Operations for recording and managing invoice payments",
+      "externalDocs": {
+        "description": "Front desk payment workflow",
+        "url": "https://example.com/docs/payments"
+      }
+    }
+  ],
+  "paths": {
+    "/invoices/{invoice_id}/payments": {
+      "post": {
+        "tags": [
+          "Payments"
+        ],
+        "summary": "Record a payment for an invoice (front desk)",
+        "description": "Records a payment against the invoice identified by `invoice_id`.\n\nBehavior carried over from the legacy action:\n- `amount` is parsed as a decimal and must be greater than 0 and must not exceed the remaining invoice balance.\n- `payment_method` is trimmed; when empty or missing it defaults to `CASH`. Typical values are `CASH` and `CARD`.\n- The invoice must be in status `UNPAID` or `PARTIALLY_PAID`.\n- On success the payment is recorded with status `SUCCESSFUL` and the client is redirected to `/invoices/{invoice_id}` with the flash message `Payment recorded SUCCESSFUL`.\n- Validation failures (invoice not found, invalid invoice status, non-positive amount, amount above remaining balance, invalid payment method) are reported back to the invoice page with an error message.\n- Any other unhandled error (for example, a missing or non-numeric `amount`) is rethrown and results in a server error.\n\nRequires an authenticated session whose user role is `USER`.",
+        "operationId": "payInvoice(HotelReservation.Controllers.FrontDeskController.Pay.1.long)",
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "invoice_id",
+            "in": "path",
+            "description": "Identifier of the invoice to pay (legacy route parameter `invoice_id` of type long)",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "example": 1001
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Payment form fields submitted by the front desk invoice page",
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "amount"
+                ],
+                "properties": {
+                  "amount": {
+                    "type": "number",
+                    "format": "double",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "description": "Payment amount. Must be greater than 0 and not exceed the remaining invoice balance. Legacy parses it with decimal.Parse.",
+                    "example": 150.00
+                  },
+                  "payment_method": {
+                    "type": "string",
+                    "description": "Payment method. Trimmed by the server; defaults to CASH when empty or omitted.",
+                    "default": "CASH",
+                    "example": "CARD"
+                  }
+                }
+              },
+              "example": {
+                "amount": 150.00,
+                "payment_method": "CARD"
+              }
+            }
+          }
+        },
+        "responses": {
+          "302": {
+            "description": "Payment recorded successfully. The client is redirected to `/invoices/{invoice_id}` (legacy behavior) with the flash message `Payment recorded SUCCESSFUL`.",
+            "headers": {
+              "Location": {
+                "description": "Redirect target, always `/invoices/{invoice_id}`",
+                "schema": {
+                  "type": "string",
+                  "format": "uri",
+                  "example": "/invoices/1001"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failure from the billing rules (ValidationException / InvalidStateException): invoice not found, invoice not UNPAID or PARTIALLY_PAID, amount must be greater than 0, amount exceeds remaining balance, or invalid payment method. Legacy redirects to `/invoices/{invoice_id}` with an error flash message.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 400,
+                  "error": "ValidationException",
+                  "message": "amount exceeds remaining balance 75.00"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated: no session user is present. Legacy redirects to `/login`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "message": "Authentication is required"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: the authenticated user's role is not allowed to access `/invoices`. Legacy redirects to `/forbidden`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 403,
+                  "error": "Forbidden",
+                  "message": "Role is not allowed to access this resource"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unhandled server error, for example a missing or non-numeric `amount` value or an unexpected failure while saving the payment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 500,
+                  "error": "InternalServerError",
+                  "message": "An unexpected error occurred"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ErrorResponse": {
+        "type": "object",
+        "description": "Standard error payload",
+        "required": [
+          "status",
+          "error",
+          "message"
+        ],
+        "properties": {
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "description": "HTTP status code",
+            "example": 400
+          },
+          "error": {
+            "type": "string",
+            "description": "Error type or name",
+            "example": "ValidationException"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message",
+            "example": "amount must be greater than 0"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "cookieAuth": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "SESSION",
+        "description": "Session cookie identifying an authenticated user with the USER role. The cookie name is an assumption based on the legacy ASP.NET session."
+      }
+    }
+  },
+  "security": [
+    {
+      "cookieAuth": []
+    }
+  ]
+}

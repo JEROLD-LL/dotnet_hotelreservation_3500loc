@@ -1,0 +1,72 @@
+
+==================================================
+Part: RouteConfig (CFG-062)
+Type: configuration
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/App_Start/RouteConfig.cs
+==================================================
+public class RouteConfig
+    {
+        public static void RegisterRoutes(RouteCollection routes)
+        {
+            routes.IgnoreRoute("{resource}.axd/{*pathInfo}");
+            routes.IgnoreRoute("css/{*pathInfo}");
+            routes.IgnoreRoute("js/{*pathInfo}");
+            routes.MapMvcAttributeRoutes();
+        }
+    }
+
+==================================================
+Part: FilterConfig (CFG-064)
+Type: configuration
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/App_Start/RouteConfig.cs
+==================================================
+public class FilterConfig
+    {
+        public static void RegisterGlobalFilters(GlobalFilterCollection filters)
+        {
+            filters.Add(new HandleErrorAttribute());
+            filters.Add(new HotelReservation.Web.LoginGateFilter());
+            filters.Add(new HotelReservation.Web.CurrentUserFilter());
+            filters.Add(new HotelReservation.Web.DeskExceptionFilter());
+        }
+    }
+
+==================================================
+Part: CreateSettings (CFG-161)
+Type: configuration
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/HotelApiController.cs
+==================================================
+private static JsonSerializerSettings CreateSettings()
+        {
+            JsonSerializerSettings settings = new JsonSerializerSettings();
+            settings.ContractResolver = new CamelCasePropertyNamesContractResolver();
+            settings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore;
+            settings.Converters.Add(new StringEnumConverter());
+            settings.DateFormatString = "yyyy-MM-dd";
+            return settings;
+        }
+
+==================================================
+Part: ConnectionSettings (CFG-218)
+Type: configuration
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Data/ConnectionSettings.cs
+==================================================
+public static class ConnectionSettings
+    {
+        public const string EnvVar = "HOTEL_DB";
+
+        public static string Resolve()
+        {
+            string env = Environment.GetEnvironmentVariable(EnvVar);
+            if (!string.IsNullOrEmpty(env))
+            {
+                return env;
+            }
+            ConnectionStringSettings setting = ConfigurationManager.ConnectionStrings["HotelDbContext"];
+            if (setting == null || string.IsNullOrEmpty(setting.ConnectionString))
+            {
+                throw new InvalidOperationException("HotelDbContext connection string is missing.");
+            }
+            return setting.ConnectionString;
+        }
+    }

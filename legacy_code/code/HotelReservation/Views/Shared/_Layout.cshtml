@@ -1,0 +1,25 @@
+@using HotelReservation.Domain
+@{
+    User currentUser = ViewBag.currentUser as User;
+    string role = currentUser != null ? currentUser.UserRole.ToString() : "USER";
+    string bodyClass = "app role-" + role;
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@(ViewBag.Title ?? "Hotel Reservation")</title>
+    <link rel="stylesheet" href="/css/app.css?v=6" />
+    <script src="/js/app.js?v=6" defer="defer"></script>
+</head>
+<body class="@bodyClass">
+    @Html.Partial("_Rail")
+    <div class="workspace">
+        @Html.Partial("_Mast")
+        <main>
+            @RenderBody()
+        </main>
+    </div>
+</body>
+</html>

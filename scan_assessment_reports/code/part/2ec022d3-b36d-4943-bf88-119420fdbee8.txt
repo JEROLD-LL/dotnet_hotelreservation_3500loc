@@ -1,0 +1,4 @@
+public Guest FindById(long guestId)
+        {
+            return this.db.Guests.Find(guestId);
+        }

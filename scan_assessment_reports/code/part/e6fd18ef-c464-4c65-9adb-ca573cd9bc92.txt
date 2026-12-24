@@ -1,0 +1,8 @@
+public static BookingStatus ParseBooking(string value)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                throw new ArgumentException("booking_status is required");
+            }
+            return (BookingStatus)Enum.Parse(typeof(BookingStatus), value);
+        }

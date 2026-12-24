@@ -1,0 +1,13 @@
+public static bool HasOverlap(IList<Reservation> existing, DateTime requestedIn, DateTime requestedOut)
+        {
+            int i;
+            for (i = 0; i < existing.Count; i++)
+            {
+                Reservation row = existing[i];
+                if (row.CheckInDate < requestedOut.Date && row.CheckOutDate > requestedIn.Date)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }

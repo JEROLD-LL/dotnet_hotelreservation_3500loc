@@ -1,0 +1,4 @@
+public bool Overlaps(DateTime requestedIn, DateTime requestedOut)
+        {
+            return this.CheckInDate.Date < requestedOut.Date && this.CheckOutDate.Date > requestedIn.Date;
+        }

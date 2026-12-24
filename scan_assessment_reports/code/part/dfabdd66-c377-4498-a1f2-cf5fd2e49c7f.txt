@@ -1,0 +1,9 @@
+[HttpPost]
+        [Route("reservations/{reservation_id:long}/confirm")]
+        public ActionResult Confirm(long reservation_id)
+        {
+            return RunState(reservation_id, delegate
+            {
+                App.ReservationsSvc.ConfirmReservation(reservation_id);
+            }, "Confirmed");
+        }

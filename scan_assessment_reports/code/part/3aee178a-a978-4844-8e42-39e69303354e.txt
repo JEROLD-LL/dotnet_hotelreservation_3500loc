@@ -1,0 +1,4 @@
+public InvalidStateException(string message)
+            : base(message)
+        {
+        }

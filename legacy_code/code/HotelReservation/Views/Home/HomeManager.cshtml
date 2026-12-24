@@ -1,0 +1,25 @@
+@{
+    ViewBag.Title = "Revenue · Hotel Reservation";
+}
+<header class="hero">
+    <p class="kicker">Revenue office · MANAGER</p>
+    <h1>Set what a night is worth.</h1>
+    <p class="lede">Room types, discounts, and seasonal multipliers live here. You do not book stays or change physical rooms from this desk.</p>
+</header>
+<div class="row">
+    <article class="card tile">
+        <h3>Room types</h3>
+        <p>Name, capacity, and the base rate every quote starts from.</p>
+        <a class="btn role" href="/admin/room-types">Edit types</a>
+    </article>
+    <article class="card tile">
+        <h3>Rate plans</h3>
+        <p>Discount percentage off the night rate, per room type (rack, member, …).</p>
+        <a class="btn" href="/admin/rate-plans">Edit plans</a>
+    </article>
+    <article class="card tile">
+        <h3>Seasonal windows</h3>
+        <p>Multipliers for date ranges. Windows for the same type must not overlap.</p>
+        <a class="btn ghost" href="/admin/seasonal-rates">Edit seasons</a>
+    </article>
+</div>

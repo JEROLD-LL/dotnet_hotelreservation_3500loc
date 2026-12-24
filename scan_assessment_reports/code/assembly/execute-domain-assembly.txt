@@ -1,0 +1,24 @@
+
+==================================================
+Part: ExecuteFile (REPO-224)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Data/SchemaBootstrap.cs
+==================================================
+public static void ExecuteFile(string connectionString, string path)
+        {
+            if (!File.Exists(path))
+            {
+                throw new FileNotFoundException("SQL file missing: " + path);
+            }
+            string sql = File.ReadAllText(path, Encoding.UTF8);
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            {
+                conn.Open();
+                using (SqlCommand cmd = conn.CreateCommand())
+                {
+                    cmd.CommandTimeout = 120;
+                    cmd.CommandText = sql;
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }

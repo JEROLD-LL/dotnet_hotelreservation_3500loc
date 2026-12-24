@@ -1,0 +1,9 @@
+public Invoice Save(Invoice entity)
+        {
+            if (entity.InvoiceId == 0)
+            {
+                this.db.Invoices.Add(entity);
+            }
+            this.db.SaveChanges();
+            return entity;
+        }

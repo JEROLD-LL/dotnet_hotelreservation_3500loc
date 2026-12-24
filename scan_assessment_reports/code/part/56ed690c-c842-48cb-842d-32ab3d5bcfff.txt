@@ -1,0 +1,10 @@
+[Test]
+        public void DiscountAndCapacityAndEmail()
+        {
+            CanonicalValidators.RequireDiscountPercent(10m);
+            Assert.Throws<ValidationException>(delegate { CanonicalValidators.RequireDiscountPercent(101m); });
+            CanonicalValidators.RequirePositiveCapacity(1);
+            Assert.Throws<ValidationException>(delegate { CanonicalValidators.RequirePositiveCapacity(0); });
+            CanonicalValidators.RequireEmail("ada@example.com");
+            Assert.Throws<ValidationException>(delegate { CanonicalValidators.RequireEmail("no-at"); });
+        }

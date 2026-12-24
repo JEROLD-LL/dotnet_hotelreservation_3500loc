@@ -1,0 +1,89 @@
+
+==================================================
+Part: CheckInRequiresAvailableRoomAndBusinessDateWindow (UI-021)
+Type: ui_screen
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/CanonicalWorkflowTest.cs
+==================================================
+[Test]
+        public void CheckInRequiresAvailableRoomAndBusinessDateWindow()
+        {
+            Reservation reservation = this.app.ReservationsSvc.CreateReservation(this.guest.GuestId, this.availableRoom.RoomId,
+                this.rack.RatePlanId, new DateTime(2026, 8, 22), new DateTime(2026, 8, 24));
+            this.app.ReservationsSvc.ConfirmReservation(reservation.ReservationId);
+            this.app.BusinessDate.SetClock(new DateTime(2026, 8, 21, 10, 0, 0, DateTimeKind.Utc));
+            Assert.Throws<InvalidStateException>(delegate
+            {
+                this.app.CheckIn.ProcessCheckIn(reservation.ReservationId);
+            });
+            this.app.BusinessDate.SetClock(new DateTime(2026, 8, 22, 10, 0, 0, DateTimeKind.Utc));
+            Reservation inHouse = this.app.CheckIn.ProcessCheckIn(reservation.ReservationId);
+            Assert.AreEqual(BookingStatus.CHECKED_IN, inHouse.BookingStatus);
+            Assert.AreEqual(RoomStatus.OCCUPIED, this.app.Rooms.FindById(this.availableRoom.RoomId).RoomStatus);
+        }
+
+==================================================
+Part: BusinessDateService (SVC-111)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/BusinessDateService.cs
+==================================================
+public class BusinessDateService
+    {
+        private readonly TimeZoneInfo zone;
+        private DateTime? fixedUtc;
+
+        public BusinessDateService()
+            : this(ConfigurationManager.AppSettings["hotel.business-timezone"])
+        {
+        }
+
+        public BusinessDateService(string windowsTimeZoneId)
+        {
+            string id = windowsTimeZoneId;
+            if (string.IsNullOrEmpty(id))
+            {
+                id = "India Standard Time";
+            }
+            this.zone = TimeZoneInfo.FindSystemTimeZoneById(id);
+        }
+
+        public DateTime Today()
+        {
+            DateTime utc = this.fixedUtc.HasValue ? this.fixedUtc.Value : DateTime.UtcNow;
+            return TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), this.zone).Date;
+        }
+
+        public void SetClock(DateTime utcInstant)
+        {
+            this.fixedUtc = DateTime.SpecifyKind(utcInstant, DateTimeKind.Utc);
+        }
+
+        public TimeZoneInfo GetZone()
+        {
+            return this.zone;
+        }
+    }
+
+==================================================
+Part: BusinessDateService (SVC-115)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/BusinessDateService.cs
+==================================================
+public BusinessDateService()
+            : this(ConfigurationManager.AppSettings["hotel.business-timezone"])
+        {
+        }
+
+==================================================
+Part: BusinessDateService (SVC-116)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/BusinessDateService.cs
+==================================================
+public BusinessDateService(string windowsTimeZoneId)
+        {
+            string id = windowsTimeZoneId;
+            if (string.IsNullOrEmpty(id))
+            {
+                id = "India Standard Time";
+            }
+            this.zone = TimeZoneInfo.FindSystemTimeZoneById(id);
+        }

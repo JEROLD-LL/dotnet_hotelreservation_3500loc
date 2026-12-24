@@ -1,0 +1,9 @@
+[HttpPost]
+        [Route("logout")]
+        public ActionResult Logout()
+        {
+            App.Auth.Logout();
+            Session.Clear();
+            Session.Abandon();
+            return Redirect("/login");
+        }

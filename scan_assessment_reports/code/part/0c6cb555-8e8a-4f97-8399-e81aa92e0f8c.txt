@@ -1,0 +1,15 @@
+public CheckInService(
+            HotelDbContext db,
+            ReservationRepository reservationRepository,
+            RoomRepository roomRepository,
+            BillingService billingService,
+            BusinessDateService businessDateService,
+            OperationAuditLog auditLog)
+        {
+            this.db = db;
+            this.reservationRepository = reservationRepository;
+            this.roomRepository = roomRepository;
+            this.billingService = billingService;
+            this.businessDateService = businessDateService;
+            this.auditLog = auditLog;
+        }

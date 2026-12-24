@@ -1,0 +1,46 @@
+@{
+    ViewBag.Title = "How it works · Hotel Reservation";
+}
+<header class="hero">
+    <p class="kicker">Operator map</p>
+    <h1>One desk, one path, no surprises.</h1>
+    <p class="lede">Every button calls a named in-process service. There is no second app and no guest portal. Use this page when you forget what happens next.</p>
+</header>
+<div class="help-grid">
+    <article class="card">
+        <h3>Who sits where</h3>
+        <ul>
+            <li><strong>Admin</strong> — rooms and staff logins.</li>
+            <li><strong>Manager</strong> — room types, rate plans, seasonal windows.</li>
+            <li><strong>User</strong> — guests, availability, stays, check-in/out, folios.</li>
+            <li>Hotel <strong>guests</strong> never sign in.</li>
+        </ul>
+    </article>
+    <article class="card">
+        <h3>The stay path</h3>
+        <ol>
+            <li>Find a room (FR-006).</li>
+            <li>Hold it as PENDING (FR-008).</li>
+            <li>Confirm (FR-009) or cancel (FR-010).</li>
+            <li>Check in on/after arrival, room must be AVAILABLE (FR-011).</li>
+            <li>Check out — this mints the only invoice (FR-012 / FR-013).</li>
+            <li>Take payment ≤ remaining (FR-014). PDF reprints, never recreates (FR-015).</li>
+        </ol>
+    </article>
+    <article class="card">
+        <h3>What “available” means</h3>
+        <p>A room can be OCCUPIED tonight and still bookable next week, as long as dates do not overlap an active stay (PENDING, CONFIRMED, CHECKED_IN).</p>
+        <pre>(existing.check_in &lt; requested.check_out)
+AND (existing.check_out &gt; requested.check_in)</pre>
+    </article>
+    <article class="card">
+        <h3>Seed walkthrough</h3>
+        <ol>
+            <li>User desk → Find a room → Standard, 2026-08-22 to 24. Room 104 must not appear.</li>
+            <li>Hold 101 for Ada with Rack Standard → PENDING.</li>
+            <li>Confirm, then check in when business date is inside the stay.</li>
+            <li>Check out. One invoice, night lines plus tax.</li>
+            <li>Pay part, then the rest. Overpay 9999 — no extra payment row.</li>
+        </ol>
+    </article>
+</div>

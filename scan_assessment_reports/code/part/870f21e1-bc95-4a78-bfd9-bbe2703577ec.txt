@@ -1,0 +1,18 @@
+public static void ExecuteFile(string connectionString, string path)
+        {
+            if (!File.Exists(path))
+            {
+                throw new FileNotFoundException("SQL file missing: " + path);
+            }
+            string sql = File.ReadAllText(path, Encoding.UTF8);
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            {
+                conn.Open();
+                using (SqlCommand cmd = conn.CreateCommand())
+                {
+                    cmd.CommandTimeout = 120;
+                    cmd.CommandText = sql;
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }

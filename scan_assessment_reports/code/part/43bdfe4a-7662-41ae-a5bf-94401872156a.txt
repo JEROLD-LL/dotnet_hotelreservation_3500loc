@@ -1,0 +1,9 @@
+public SeasonalRate Save(SeasonalRate entity)
+        {
+            if (entity.SeasonalRateId == 0)
+            {
+                this.db.SeasonalRates.Add(entity);
+            }
+            this.db.SaveChanges();
+            return entity;
+        }

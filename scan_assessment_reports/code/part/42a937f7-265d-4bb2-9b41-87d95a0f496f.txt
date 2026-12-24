@@ -1,0 +1,8 @@
+public static BookingStatus CheckIn(BookingStatus current)
+        {
+            if (current != BookingStatus.CONFIRMED)
+            {
+                throw new InvalidStateException("processCheckIn requires booking_status CONFIRMED, found " + current);
+            }
+            return BookingStatus.CHECKED_IN;
+        }

@@ -1,0 +1,14 @@
+public Invoice BookConfirmStayAndInvoice(long guestId, long roomTypeId, long ratePlanId, DateTime checkInDate, DateTime checkOutDate)
+        {
+            List<Room> rooms = this.availabilityService.CheckAvailability(roomTypeId, checkInDate, checkOutDate);
+            if (rooms.Count == 0)
+            {
+                throw new ValidationException("No rooms available");
+            }
+            this.pricingEngine.CalculateReservationPrice(roomTypeId, ratePlanId, checkInDate, checkOutDate);
+            Reservation pending = this.reservationService.CreateReservation(
+                guestId, rooms[0].RoomId, ratePlanId, checkInDate, checkOutDate);
+            this.reservationService.ConfirmReservation(pending.ReservationId);
+            this.checkInService.ProcessCheckIn(pending.ReservationId);
+            return this.checkInService.ProcessCheckOut(pending.ReservationId);
+        }

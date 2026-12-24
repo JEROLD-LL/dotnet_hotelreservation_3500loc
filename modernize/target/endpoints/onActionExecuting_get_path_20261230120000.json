@@ -1,0 +1,189 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Hotel Reservation API - Login Gate (OnActionExecuting Access Control)",
+    "description": "OpenAPI definition migrated from the legacy ASP.NET MVC (.NET Framework 4) action filter `HotelReservation.Web.LoginGateFilter.OnActionExecuting`.\n\nThe legacy `LoginGateFilter` is a global `ActionFilterAttribute` (registered in `RouteConfig.RegisterGlobalFilters`) that runs before every controller action. It decides, from the requested path and the session user, whether the request may continue or must be redirected to `/login` or `/forbidden`.\n\n**Qualified name (legacy):** `HotelReservation.Web.LoginGateFilter.OnActionExecuting.1.ActionExecutingContext`",
+    "termsOfService": "https://example.com/terms",
+    "contact": {
+      "name": "Hotel Reservation Engineering Team",
+      "url": "https://example.com/contact",
+      "email": "engineering@example.com"
+    },
+    "license": {
+      "name": "MIT",
+      "url": "https://opensource.org/licenses/MIT"
+    },
+    "version": "1.0.0"
+  },
+  "externalDocs": {
+    "description": "Legacy source: HotelReservation/Web/LoginGateFilter.cs (OnActionExecuting, IsPublic, RoleAllows, AppendContext) and HotelReservation/App_Start/RouteConfig.cs (global filter registration)",
+    "url": "https://example.com/docs/hotel-reservation-migration"
+  },
+  "servers": [
+    {
+      "url": "https://{host}",
+      "description": "Hotel Reservation application server",
+      "variables": {
+        "host": {
+          "default": "localhost:5001",
+          "description": "Host name and port of the application server"
+        }
+      }
+    }
+  ],
+  "tags": [
+    {
+      "name": "Authentication",
+      "description": "Login, logout and access control of the staff portal",
+      "externalDocs": {
+        "description": "Legacy LoginGateFilter documentation",
+        "url": "https://example.com/docs/hotel-reservation-migration/login-gate-filter"
+      }
+    }
+  ],
+  "paths": {
+    "/{path}": {
+      "summary": "Login gate access check for a requested application path",
+      "description": "Evaluates whether the caller may access the requested path. Applies to every request that reaches an action; the outcome is either pass-through (200) or a redirect to `/login` or `/forbidden` (302).",
+      "get": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Check login gate access for a path",
+        "description": "Applies the legacy `LoginGateFilter.OnActionExecuting` decision to the requested path.\n\n**Decision order (legacy behaviour):**\n1. If the application setting `hotel.auth.enabled` is `false` (case-insensitive), the gate is disabled and the request continues (200).\n2. The request path is normalised: the application context prefix (`ApplicationPath`) is removed when it is not `/`, everything from the first `;` is removed (session/path parameters), and an empty path becomes `/`.\n3. **Public paths** (`LoginGateFilter.IsPublic`) continue without a session: `/login`, `/logout`, `/error`, any path starting with `/css/`, `/js/`, or `/h2-console`.\n4. If there is no session user, or the user has an empty role code, the request is redirected (302) to `{context}/login`.\n5. **Role check** (`LoginGateFilter.RoleAllows`) for the session user's role:\n   - Always allowed for every role: `/`, `/logout`, `/forbidden`, `/help`.\n   - `ADMIN`: `/admin/rooms*`, `/admin/users*`.\n   - `MANAGER`: `/admin/room-types*`, `/admin/rate-plans*`, `/admin/seasonal-rates*`.\n   - `USER`: `/availability*`, `/reservations*`, `/admin/guests*`, `/invoices*`, `/api/*`.\n   - Any other path is denied for that role.\n   - A denied request is redirected (302) to `{context}/forbidden`.\n6. Otherwise the request continues (200).\n\n**Redirect target:** `AppendContext` prefixes the application context to the target path (the context is not added when it is empty or `/`).\n\n**Errors:** the stored role code is parsed with `StatusCodec.ParseRole` (`Enum.Parse` of `ADMIN`, `MANAGER` or `USER`). An unknown code throws an unhandled `ArgumentException`, which surfaces as `500`.\n\n**Authentication:** the session cookie `ASP.NET_SessionId` is optional. Anonymous callers are not rejected with 401; they are redirected to `/login` as the legacy filter did. This operation accepts no request body and has no side effects on the data store.",
+        "externalDocs": {
+          "description": "Legacy LoginGateFilter.OnActionExecuting",
+          "url": "https://example.com/docs/hotel-reservation-migration/login-gate-filter#onactionexecuting"
+        },
+        "operationId": "checkLoginGate(HotelReservation.Web.LoginGateFilter.OnActionExecuting.1.ActionExecutingContext)",
+        "parameters": [
+          {
+            "name": "path",
+            "in": "path",
+            "description": "Requested application path relative to the application root, without the query string, e.g. `reservations` for `/reservations`. The legacy filter normalises the value: a `;` suffix is removed and an empty value is treated as `/`. Use the root path `/` (not this operation) for the home page. Multi-segment paths must be percent-encoded (e.g. `admin%2Frooms`).",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "example": "reservations"
+            },
+            "example": "reservations"
+          }
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {}
+        ],
+        "responses": {
+          "200": {
+            "description": "The request passes the login gate. This happens when the gate is disabled by `hotel.auth.enabled=false`, the path is public (`/login`, `/logout`, `/error`, `/css/*`, `/js/*`, `/h2-console*`), or the session user's role is allowed to access the path. The gate writes no body; the response is produced by the target action.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "description": "Empty. The gate does not write a response body when the request is allowed."
+                }
+              }
+            }
+          },
+          "302": {
+            "description": "Found. The request is redirected by the login gate. The `Location` header points to `{context}/login` when the caller has no authenticated session (or the session user has an empty role code), and to `{context}/forbidden` when the authenticated user's role is not permitted to access the requested path.",
+            "headers": {
+              "Location": {
+                "description": "Redirect target: `{context}/login` for unauthenticated callers, or `{context}/forbidden` for callers whose role is not allowed. `{context}` is the application context path and is empty when the application runs at `/`.",
+                "schema": {
+                  "type": "string",
+                  "example": "/login"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized. Not returned by the legacy filter, which redirects unauthenticated callers to `/login` (302). Documented for API consistency and for clients that call the endpoint as a JSON API.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "message": "Authentication is required to access this resource."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. Not returned by the legacy filter, which redirects callers whose role is not permitted to `/forbidden` (302). Documented for API consistency and for clients that call the endpoint as a JSON API.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 403,
+                  "error": "Forbidden",
+                  "message": "Access to this resource is not permitted for the current user role."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error. Returned when the session user's stored role code is not a valid `UserRole` (`ADMIN`, `MANAGER`, `USER`), because `StatusCodec.ParseRole` throws an `ArgumentException` that the legacy filter does not handle.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 500,
+                  "error": "Internal Server Error",
+                  "message": "An unexpected error occurred."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ErrorResponse": {
+        "type": "object",
+        "description": "Standard error payload returned by the migrated API.",
+        "required": [
+          "status",
+          "error",
+          "message"
+        ],
+        "properties": {
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "example": 500
+          },
+          "error": {
+            "type": "string",
+            "example": "Internal Server Error"
+          },
+          "message": {
+            "type": "string",
+            "example": "An unexpected error occurred."
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "sessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "ASP.NET_SessionId",
+        "description": "Session cookie of the logged-in staff user. The legacy LoginGateFilter reads the `currentUser` value from this session. Optional: without it the caller is treated as anonymous."
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+[Test]
+        public void PdfDoesNotInsertASecondInvoice()
+        {
+            Invoice invoice = this.app.CheckIn.ProcessCheckOut(StayCheckedIn().ReservationId);
+            int before = this.app.Invoices.FindAll().Count;
+            byte[] pdf = this.app.Pdf.Generate(
+                this.app.Invoices.FindById(invoice.InvoiceId),
+                this.app.InvoiceLines.FindByInvoiceId(invoice.InvoiceId),
+                this.app.Payments.FindByInvoiceId(invoice.InvoiceId));
+            Assert.IsTrue(pdf.Length > 100);
+            Assert.AreEqual(before, this.app.Invoices.FindAll().Count);
+        }

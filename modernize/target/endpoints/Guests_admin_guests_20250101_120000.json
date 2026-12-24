@@ -1,0 +1,242 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Hotel Reservation API - Admin Guests",
+    "description": "Endpoint contract migrated from the legacy ASP.NET MVC (.NET Framework 4) action `HotelReservation.Controllers.AdminController.Guests()`.\n\nThe legacy action loads the guest directory through `MasterDataService.ListGuests()` (ordered by last name, then first name) and renders the `Guests` view. In the migrated API the same guest directory is returned as a JSON array.\n\n**Access:** requires an authenticated staff session with the `USER` role (see `LoginGateFilter.RoleAllows`).",
+    "termsOfService": "https://example.com/hotel-reservation/terms",
+    "contact": {
+      "name": "Hotel Reservation Platform Team",
+      "url": "https://example.com/hotel-reservation/contact",
+      "email": "platform-team@example.com"
+    },
+    "license": {
+      "name": "Proprietary",
+      "url": "https://example.com/hotel-reservation/license"
+    },
+    "version": "1.0.0"
+  },
+  "externalDocs": {
+    "description": "Migration reference for the legacy HotelReservation monolith",
+    "url": "https://example.com/hotel-reservation/docs/migration"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000",
+      "description": "Local development server",
+      "variables": {
+        "scheme": {
+          "enum": [
+            "http",
+            "https"
+          ],
+          "default": "http",
+          "description": "Protocol used to reach the API"
+        }
+      }
+    }
+  ],
+  "tags": [
+    {
+      "name": "Guests",
+      "description": "Guest book operations for the hotel staff application. Hotel guests do not log in; staff register and look up guests.",
+      "externalDocs": {
+        "description": "Legacy guest book screen (Views/Admin/Guests.cshtml)",
+        "url": "https://example.com/hotel-reservation/docs/guests"
+      }
+    }
+  ],
+  "paths": {
+    "/admin/guests": {
+      "summary": "Admin guest directory",
+      "description": "Staff-facing guest directory.",
+      "get": {
+        "tags": [
+          "Guests"
+        ],
+        "summary": "List all guests",
+        "description": "Returns the full guest directory ordered by `lastName`, then `firstName`. Mirrors the legacy `AdminController.Guests()` action, which populated `ViewBag.items` with `MasterDataService.ListGuests()` and rendered the `Guests` view.\n\nAn empty array is returned when no guests are registered.\n\nAccess is limited to authenticated staff sessions with the `USER` role. Unauthenticated requests and requests from other roles are rejected (the legacy filter redirects to `/login` and `/forbidden` respectively).",
+        "operationId": "getAdminGuests(HotelReservation.Controllers.AdminController.Guests.0)",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The guest directory, ordered by lastName then firstName. An empty array is returned when no guests exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Guest"
+                  }
+                },
+                "example": [
+                  {
+                    "guestId": 1,
+                    "firstName": "Ada",
+                    "lastName": "Lovelace",
+                    "fullName": "Ada Lovelace",
+                    "email": "ada.lovelace@example.com",
+                    "phone": "+1-555-0100",
+                    "address": "1 Analytical Way, London"
+                  },
+                  {
+                    "guestId": 2,
+                    "firstName": "Alan",
+                    "lastName": "Turing",
+                    "fullName": "Alan Turing",
+                    "email": "alan.turing@example.com",
+                    "phone": "+1-555-0101",
+                    "address": "2 Bletchley Road, Milton Keynes"
+                  }
+                ]
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized. No authenticated staff session was found (legacy behaviour: redirect to `/login`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "message": "Authentication is required to access this resource.",
+                  "status": 401
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. The authenticated user's role is not allowed to access the admin guest directory (legacy behaviour: redirect to `/forbidden`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "message": "Your role is not permitted to access this resource.",
+                  "status": 403
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error while reading guests from the data store.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "message": "An unexpected error occurred while retrieving guests.",
+                  "status": 500
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Guest": {
+        "type": "object",
+        "description": "A hotel guest. Guests do not have login accounts.",
+        "required": [
+          "guestId",
+          "firstName",
+          "lastName",
+          "email",
+          "phone",
+          "address"
+        ],
+        "properties": {
+          "guestId": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true,
+            "description": "Unique identifier of the guest (legacy column `guest_id`).",
+            "example": 1
+          },
+          "firstName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "Guest first name (legacy column `first_name`).",
+            "example": "Ada"
+          },
+          "lastName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "Guest last name (legacy column `last_name`).",
+            "example": "Lovelace"
+          },
+          "fullName": {
+            "type": "string",
+            "readOnly": true,
+            "description": "Derived display name: `firstName` + space + `lastName` (legacy computed property `FullName`).",
+            "example": "Ada Lovelace"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 160,
+            "description": "Guest e-mail address (legacy column `email`).",
+            "example": "ada.lovelace@example.com"
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Guest phone number (legacy column `phone`).",
+            "example": "+1-555-0100"
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 250,
+            "description": "Guest postal address (legacy column `address`).",
+            "example": "1 Analytical Way, London"
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "description": "Standard error payload returned for failed requests.",
+        "required": [
+          "message",
+          "status"
+        ],
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message.",
+            "example": "Authentication is required to access this resource."
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "description": "HTTP status code of the error.",
+            "example": 401
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "SessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "HotelStaffSession",
+        "description": "Staff session cookie issued at login (legacy `sessionState cookieName=\"HotelStaffSession\"`). The session must hold an authenticated user with the `USER` role."
+      }
+    }
+  },
+  "security": [
+    {
+      "SessionCookie": []
+    }
+  ]
+}

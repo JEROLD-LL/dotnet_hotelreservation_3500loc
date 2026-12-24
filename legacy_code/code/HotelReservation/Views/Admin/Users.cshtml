@@ -1,0 +1,57 @@
+@using System.Collections.Generic
+@using HotelReservation.Domain
+@{
+    ViewBag.Title = "Staff · Hotel Reservation";
+    IList<User> items = ViewBag.items as IList<User> ?? new List<User>();
+    string[] roles = ViewBag.roles as string[] ?? new string[0];
+}
+<header class="hero">
+    <p class="kicker">FR-018 · Staff User</p>
+    <h1>Who may open which desk.</h1>
+    <p class="lede">ADMIN sees rooms and staff. MANAGER sees rates. USER runs the front desk. Leave password blank only when you are not creating a new person.</p>
+</header>
+<div class="split">
+    <form class="panel grid-form" method="post" action="/admin/users">
+        <div class="full"><h3>New staff login</h3></div>
+        <div>
+            <label>Username</label>
+            <input name="username" required="required" />
+        </div>
+        <div>
+            <label>Password</label>
+            <input name="password" type="password" />
+        </div>
+        <div class="full">
+            <label>Display name</label>
+            <input name="display_name" required="required" placeholder="Front Desk" />
+        </div>
+        <div class="full">
+            <label>Role <span class="hint">user_role</span></label>
+            <select name="user_role">
+                @foreach (string r in roles)
+                {
+                    <option value="@r">@r</option>
+                }
+            </select>
+        </div>
+        <label class="check full"><input type="checkbox" name="active" checked="checked" /> Active — inactive staff cannot sign in</label>
+        <div class="full"><button class="role" type="submit">Save staff</button></div>
+    </form>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Id</th><th>Username</th><th>Name</th><th>Role</th><th>Active</th></tr></thead>
+            <tbody>
+            @foreach (User i in items)
+            {
+                <tr>
+                    <td>@i.UserId</td>
+                    <td>@i.Username</td>
+                    <td>@i.DisplayName</td>
+                    <td><span class="pill st-@i.UserRole">@i.UserRole</span></td>
+                    <td>@(i.Active ? "Yes" : "No")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

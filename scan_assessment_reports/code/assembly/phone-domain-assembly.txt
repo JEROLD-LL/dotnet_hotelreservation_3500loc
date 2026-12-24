@@ -1,0 +1,15 @@
+
+==================================================
+Part: PhoneLine (UTIL-304)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Pdf/InvoicePdfGenerator.cs
+==================================================
+private string PhoneLine(Reservation stay)
+        {
+            string phone = stay.Guest.Phone;
+            if (string.IsNullOrEmpty(phone) || phone.Trim().Length == 0)
+            {
+                return "";
+            }
+            return phone;
+        }

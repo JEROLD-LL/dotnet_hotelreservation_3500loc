@@ -1,0 +1,4 @@
+private string Percent(decimal rate)
+        {
+            return (rate * 100m).ToString("0.##") + "%";
+        }

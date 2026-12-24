@@ -1,0 +1,48 @@
+
+==================================================
+Part: ResolveMultiplier (SVC-109)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/PricingEngine.cs
+==================================================
+private decimal ResolveMultiplier(List<SeasonalRate> windows, DateTime night)
+        {
+            List<SeasonalRate> hits = new List<SeasonalRate>();
+            int i;
+            for (i = 0; i < windows.Count; i++)
+            {
+                SeasonalRate window = windows[i];
+                if (window.Covers(night))
+                {
+                    hits.Add(window);
+                }
+            }
+            if (hits.Count > 1)
+            {
+                throw new ValidationException("Overlapping SeasonalRate windows for night " + night.ToString("yyyy-MM-dd"));
+            }
+            if (hits.Count == 0)
+            {
+                return 1m;
+            }
+            return hits[0].RateMultiplier;
+        }
+
+==================================================
+Part: Resolve (REPO-219)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Data/ConnectionSettings.cs
+==================================================
+public static string Resolve()
+        {
+            string env = Environment.GetEnvironmentVariable(EnvVar);
+            if (!string.IsNullOrEmpty(env))
+            {
+                return env;
+            }
+            ConnectionStringSettings setting = ConfigurationManager.ConnectionStrings["HotelDbContext"];
+            if (setting == null || string.IsNullOrEmpty(setting.ConnectionString))
+            {
+                throw new InvalidOperationException("HotelDbContext connection string is missing.");
+            }
+            return setting.ConnectionString;
+        }

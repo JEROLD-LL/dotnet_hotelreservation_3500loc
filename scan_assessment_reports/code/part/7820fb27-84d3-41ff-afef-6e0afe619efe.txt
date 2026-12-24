@@ -1,0 +1,7 @@
+public static void RequirePositiveAmount(decimal? amount)
+        {
+            if (!amount.HasValue || amount.Value <= 0m)
+            {
+                throw new ValidationException("amount must be greater than 0");
+            }
+        }

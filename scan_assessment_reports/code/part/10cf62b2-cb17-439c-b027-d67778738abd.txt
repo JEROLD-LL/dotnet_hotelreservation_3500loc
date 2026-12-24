@@ -1,0 +1,5 @@
+public DateTime Today()
+        {
+            DateTime utc = this.fixedUtc.HasValue ? this.fixedUtc.Value : DateTime.UtcNow;
+            return TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), this.zone).Date;
+        }

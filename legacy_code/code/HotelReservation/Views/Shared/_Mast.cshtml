@@ -1,0 +1,36 @@
+@using HotelReservation.Domain
+@{
+    User currentUser = ViewBag.currentUser as User;
+}
+<div>
+    <div class="topbar">
+        @if (currentUser != null)
+        {
+            <p class="muted">
+                Signed in as <strong>@currentUser.DisplayName</strong>
+                <span>(@currentUser.UserRole)</span>
+            </p>
+        }
+        else
+        {
+            <p class="muted">Staff workspace</p>
+        }
+        <div class="topbar-actions">
+            <span class="clock" data-clock="">desk time</span>
+            @if (currentUser != null)
+            {
+                <form method="post" action="/logout">
+                    <button type="submit" class="btn-signout">Sign out</button>
+                </form>
+            }
+        </div>
+    </div>
+    @if (ViewBag.success != null)
+    {
+        <div class="flash ok">@ViewBag.success</div>
+    }
+    @if (ViewBag.error != null)
+    {
+        <div class="flash err">@ViewBag.error</div>
+    }
+</div>

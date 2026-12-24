@@ -1,0 +1,243 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Hotel Reservation API - Admin Rate Plans",
+    "description": "OpenAPI definition migrated from the legacy ASP.NET MVC (.NET 4) action `HotelReservation.Controllers.AdminController.RatePlans`.\n\nThe legacy action renders the **Rate plans** admin page (`Views/Admin/RatePlans.cshtml`). It loads all rate plans and all room types through `App.MasterData` and passes them to the view via `ViewBag`. The action accepts no input.\n\n**Access:** only users with the `MANAGER` role may call this endpoint (see `LoginGateFilter.RoleAllows`).",
+    "version": "1.0.0",
+    "license": {
+      "name": "Proprietary",
+      "url": "https://example.com/license"
+    }
+  },
+  "externalDocs": {
+    "description": "Legacy source: AdminController.RatePlans (HotelReservation/Controllers/AdminController.cs)",
+    "url": "https://example.com/docs/hotel-reservation/admin-rate-plans"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Local development server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Admin",
+      "description": "Administrative master-data endpoints (room types, rate plans, seasonal rates, rooms, guests)",
+      "externalDocs": {
+        "description": "Legacy AdminController",
+        "url": "https://example.com/docs/hotel-reservation/admin"
+      }
+    }
+  ],
+  "paths": {
+    "/admin/rate-plans": {
+      "summary": "Rate plans admin page",
+      "description": "Lists all rate plans together with the available room types.",
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Get rate plans admin page data",
+        "description": "Returns the Rate plans admin page. The legacy action loads every rate plan (`ListRatePlans`, ordered by `ratePlanId`, with the related room type included) and every room type (`ListRoomTypes`, ordered by `roomTypeId`), then renders the `RatePlans` view.\n\nThe response is the rendered HTML page (`text/html`). The same data is also available as JSON (`application/json`) for API consumers.\n\n**Authentication:** a logged-in session is required. **Authorization:** the user role must be `MANAGER`.",
+        "operationId": "getAdminRatePlans(HotelReservation.Controllers.AdminController.RatePlans.0)",
+        "security": [
+          {
+            "sessionCookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rate plans page loaded successfully.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string",
+                  "description": "Rendered RatePlans.cshtml page"
+                },
+                "example": "<header class=\"hero\"><p class=\"kicker\">FR-003 · RatePlan</p><h1>Discounts off the night rate.</h1></header>"
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RatePlansPage"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "ratePlanId": 1,
+                      "roomTypeId": 1,
+                      "roomType": {
+                        "roomTypeId": 1,
+                        "name": "Standard Double",
+                        "description": "Double bed, city view",
+                        "capacity": 2,
+                        "baseRate": 120.00
+                      },
+                      "name": "Member",
+                      "description": "Ten percent off",
+                      "discountPercentage": 10.00
+                    }
+                  ],
+                  "roomTypes": [
+                    {
+                      "roomTypeId": 1,
+                      "name": "Standard Double",
+                      "description": "Double bed, city view",
+                      "capacity": 2,
+                      "baseRate": 120.00
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized. No logged-in user in the session. The legacy application redirects to `/login` instead."
+          },
+          "403": {
+            "description": "Forbidden. The logged-in user does not have the `MANAGER` role. The legacy application redirects to `/forbidden` instead."
+          },
+          "500": {
+            "description": "Internal server error. An unexpected failure occurred while loading rate plans or room types."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "RoomType": {
+        "type": "object",
+        "description": "A room type (legacy domain `RoomType`, table `RoomType`).",
+        "required": [
+          "roomTypeId",
+          "name",
+          "description",
+          "capacity",
+          "baseRate"
+        ],
+        "properties": {
+          "roomTypeId": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true,
+            "description": "Primary key (legacy `room_type_id`)",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Room type name (legacy `name`, required)",
+            "example": "Standard Double"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Room type description (legacy `description`, required)",
+            "example": "Double bed, city view"
+          },
+          "capacity": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "description": "Maximum number of guests (legacy `capacity`)",
+            "example": 2
+          },
+          "baseRate": {
+            "type": "number",
+            "format": "double",
+            "minimum": 0,
+            "description": "Base nightly rate (legacy `base_rate`, decimal, non-negative)",
+            "example": 120.00
+          }
+        }
+      },
+      "RatePlan": {
+        "type": "object",
+        "description": "A rate plan (legacy domain `RatePlan`, table `RatePlan`). A plan belongs to one room type and gives a percent-off discount on the night rate.",
+        "required": [
+          "ratePlanId",
+          "roomTypeId",
+          "name",
+          "description",
+          "discountPercentage"
+        ],
+        "properties": {
+          "ratePlanId": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true,
+            "description": "Primary key (legacy `rate_plan_id`)",
+            "example": 1
+          },
+          "roomTypeId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Foreign key to the room type (legacy `room_type_id`)",
+            "example": 1
+          },
+          "roomType": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RoomType"
+              }
+            ],
+            "description": "Related room type. Included by the legacy repository when listing rate plans; may be null."
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Rate plan name (legacy `name`, required)",
+            "example": "Member"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Rate plan description (legacy `description`, required)",
+            "example": "Ten percent off"
+          },
+          "discountPercentage": {
+            "type": "number",
+            "format": "double",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Percent-off discount applied to the night rate (legacy `discount_percentage`, 0-100)",
+            "example": 10.00
+          }
+        }
+      },
+      "RatePlansPage": {
+        "type": "object",
+        "description": "Data model behind the legacy Rate plans page. Mirrors the legacy `ViewBag.items` (rate plans) and `ViewBag.roomTypes` (room types).",
+        "required": [
+          "items",
+          "roomTypes"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "description": "All rate plans, ordered by ratePlanId (legacy `ViewBag.items`)",
+            "items": {
+              "$ref": "#/components/schemas/RatePlan"
+            }
+          },
+          "roomTypes": {
+            "type": "array",
+            "description": "All room types, ordered by roomTypeId (legacy `ViewBag.roomTypes`)",
+            "items": {
+              "$ref": "#/components/schemas/RoomType"
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "sessionCookieAuth": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "ASP.NET_SessionId",
+        "description": "Session cookie of the logged-in user. The legacy LoginGateFilter reads the authenticated User from the session and requires the MANAGER role for /admin/rate-plans."
+      }
+    }
+  }
+}

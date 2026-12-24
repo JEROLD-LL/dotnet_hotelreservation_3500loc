@@ -1,0 +1,311 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Hotel Reservation API",
+    "description": "OpenAPI contract for the Hotel Reservation API migrated from the legacy ASP.NET MVC (.NET Framework 4) `HotelApiController`.\n\n### Endpoint: Check Out Reservation\n\n- Legacy source: `HotelReservation.Controllers.HotelApiController.CheckOut.1.long`\n- Checks out a reservation that is currently `CHECKED_IN`. The booking status moves to `CHECKED_OUT`, the room status is set to `AVAILABLE`, and one invoice is generated for the stay (`UNPAID`) inside a single transaction.\n- The reservation id is taken from the route only. No request body or query parameters are used.\n- Successful responses return the generated `Invoice` entity. Validation failures (for example, reservation not found) return HTTP 400 and state failures (for example, wrong booking status or an invoice already exists) return HTTP 409. Both return an `ApiError` object.",
+    "termsOfService": "https://example.com/terms",
+    "contact": {
+      "name": "Hotel Reservation Engineering Team",
+      "url": "https://example.com/contact",
+      "email": "support@example.com"
+    },
+    "license": {
+      "name": "Proprietary",
+      "url": "https://example.com/license"
+    },
+    "version": "1.0.0"
+  },
+  "externalDocs": {
+    "description": "Legacy API documentation and migration notes for the Hotel Reservation application",
+    "url": "https://example.com/docs/hotel-reservation"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Local development server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Reservations",
+      "description": "Operations for creating and managing hotel reservations",
+      "externalDocs": {
+        "description": "Reservation lifecycle and booking status reference",
+        "url": "https://example.com/docs/hotel-reservation/reservations"
+      }
+    }
+  ],
+  "paths": {
+    "/api/reservations/{reservation_id}/check-out": {
+      "summary": "Reservation check-out",
+      "description": "Action resource that checks out a checked-in reservation and produces its invoice.",
+      "post": {
+        "tags": [
+          "Reservations"
+        ],
+        "summary": "Check out a reservation",
+        "description": "Checks out a reservation whose `booking_status` is `CHECKED_IN`.\n\nProcessing steps (single transaction, legacy `CheckInService.ProcessCheckOut`):\n1. Loads the reservation. If it does not exist, a `ValidationException` is raised (HTTP 400).\n2. Validates the status transition: the reservation must be `CHECKED_IN`, otherwise an `InvalidStateException` is raised (HTTP 409).\n3. Sets `booking_status` to `CHECKED_OUT` and sets the room status to `AVAILABLE`.\n4. Generates one invoice for the stay with status `UNPAID`, one line item per night plus a tax line. If an invoice already exists for the reservation, an `InvalidStateException` is raised (HTTP 409).\n5. Writes an audit entry and returns the invoice.\n\nNo request body is accepted.",
+        "operationId": "checkOut(HotelReservation.Controllers.HotelApiController.CheckOut.1.long)",
+        "parameters": [
+          {
+            "name": "reservation_id",
+            "in": "path",
+            "description": "Identifier of the reservation to check out. Must reference a reservation in `CHECKED_IN` status.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "example": 1001
+            },
+            "example": 1001
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reservation checked out. The generated invoice is returned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Invoice"
+                },
+                "example": {
+                  "invoiceId": 501,
+                  "reservationId": 1001,
+                  "invoiceDate": "2026-05-02",
+                  "subtotal": 300.00,
+                  "taxAmount": 30.00,
+                  "totalAmount": 330.00,
+                  "invoiceStatus": "UNPAID",
+                  "lineItems": [
+                    {
+                      "description": "Night 2026-04-30",
+                      "quantity": 1,
+                      "unitPrice": 150.00,
+                      "amount": 150.00
+                    },
+                    {
+                      "description": "Night 2026-05-01",
+                      "quantity": 1,
+                      "unitPrice": 150.00,
+                      "amount": 150.00
+                    },
+                    {
+                      "description": "Tax",
+                      "quantity": 1,
+                      "unitPrice": 30.00,
+                      "amount": 30.00
+                    }
+                  ],
+                  "payments": [],
+                  "reservation": {
+                    "reservationId": 1001,
+                    "bookingStatus": "CHECKED_OUT",
+                    "checkInDate": "2026-04-30",
+                    "checkOutDate": "2026-05-02"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failure, such as a reservation that does not exist (`ValidationException`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "ValidationException",
+                  "message": "Reservation not found: 9999"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "State conflict (`InvalidStateException`). Raised when the reservation is not `CHECKED_IN`, or when an invoice already exists for the reservation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "InvalidStateException",
+                  "message": "processCheckOut requires booking_status CHECKED_IN, found CONFIRMED"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unhandled server error. The legacy action does not catch other exceptions, so the framework default error response applies.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServerError"
+                },
+                "example": {
+                  "message": "An error has occurred."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Invoice": {
+        "type": "object",
+        "description": "Invoice generated for a reservation at check-out. Exactly one invoice is created per stay.",
+        "required": [
+          "invoiceId",
+          "reservationId",
+          "invoiceDate",
+          "subtotal",
+          "taxAmount",
+          "totalAmount",
+          "invoiceStatus",
+          "lineItems",
+          "payments"
+        ],
+        "properties": {
+          "invoiceId": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true,
+            "description": "Unique invoice identifier.",
+            "example": 501
+          },
+          "reservationId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Identifier of the reservation this invoice belongs to.",
+            "example": 1001
+          },
+          "invoiceDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Business date the invoice was created (serialized as yyyy-MM-dd).",
+            "example": "2026-05-02"
+          },
+          "subtotal": {
+            "type": "number",
+            "format": "double",
+            "description": "Sum of nightly rates before tax.",
+            "example": 300.00
+          },
+          "taxAmount": {
+            "type": "number",
+            "format": "double",
+            "description": "Tax amount calculated by the pricing engine.",
+            "example": 30.00
+          },
+          "totalAmount": {
+            "type": "number",
+            "format": "double",
+            "description": "Subtotal plus tax.",
+            "example": 330.00
+          },
+          "invoiceStatus": {
+            "type": "string",
+            "description": "Invoice payment status. A newly checked-out invoice is always `UNPAID`.",
+            "enum": [
+              "UNPAID",
+              "PARTIALLY_PAID",
+              "PAID",
+              "CANCELLED"
+            ],
+            "example": "UNPAID"
+          },
+          "lineItems": {
+            "type": "array",
+            "description": "One line per night of the stay, followed by a tax line.",
+            "items": {
+              "$ref": "#/components/schemas/InvoiceLineItem"
+            }
+          },
+          "payments": {
+            "type": "array",
+            "description": "Payments recorded against the invoice. Always empty at check-out.",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "reservation": {
+            "type": "object",
+            "description": "Serialized reservation navigation property attached during invoice generation. Its exact shape follows the legacy `Reservation` entity.",
+            "additionalProperties": true
+          }
+        }
+      },
+      "InvoiceLineItem": {
+        "type": "object",
+        "description": "A single charge on an invoice.",
+        "required": [
+          "description",
+          "quantity",
+          "unitPrice",
+          "amount"
+        ],
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "Line description. Nights use `Night yyyy-MM-dd`; the tax line uses `Tax`.",
+            "example": "Night 2026-04-30"
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Quantity charged. Always 1 for generated lines.",
+            "example": 1
+          },
+          "unitPrice": {
+            "type": "number",
+            "format": "double",
+            "example": 150.00
+          },
+          "amount": {
+            "type": "number",
+            "format": "double",
+            "example": 150.00
+          }
+        }
+      },
+      "ApiError": {
+        "type": "object",
+        "description": "Error body returned by the legacy `ApiError` helper for validation (400) and state (409) failures.",
+        "required": [
+          "error",
+          "message"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Exception type name, either `ValidationException` or `InvalidStateException`.",
+            "enum": [
+              "ValidationException",
+              "InvalidStateException"
+            ],
+            "example": "ValidationException"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable failure message.",
+            "example": "Reservation not found: 9999"
+          }
+        }
+      },
+      "ServerError": {
+        "type": "object",
+        "description": "Generic framework error body for unhandled exceptions.",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "An error has occurred."
+          }
+        }
+      }
+    }
+  }
+}

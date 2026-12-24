@@ -1,0 +1,530 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Hotel Reservation API",
+    "description": "OpenAPI contract for the Hotel Reservation API migrated from the legacy ASP.NET MVC (.NET Framework 4) `HotelApiController`.\n\n### Endpoint: Create Reservation\n\n- Legacy source: `HotelReservation.Controllers.HotelApiController.Create.0`\n- Creates a new reservation in `PENDING` status after validating the guest, rate plan, room and stay dates, and checking for overlapping active reservations on the room.\n- Input is read from form fields (`guest_id`, `room_id`, `rate_plan_id`, `check_in_date`, `check_out_date`).\n- Successful responses return the created `Reservation` entity. Business validation failures return an `ApiError` object.",
+    "termsOfService": "https://example.com/terms",
+    "contact": {
+      "name": "Hotel Reservation Engineering Team",
+      "url": "https://example.com/contact",
+      "email": "support@example.com"
+    },
+    "license": {
+      "name": "Proprietary",
+      "url": "https://example.com/license"
+    },
+    "version": "1.0.0"
+  },
+  "externalDocs": {
+    "description": "Legacy API documentation and migration notes for the Hotel Reservation application",
+    "url": "https://example.com/docs/hotel-reservation"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Local development server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Reservations",
+      "description": "Operations for creating and managing hotel reservations",
+      "externalDocs": {
+        "description": "Reservation lifecycle and booking status reference",
+        "url": "https://example.com/docs/hotel-reservation/reservations"
+      }
+    }
+  ],
+  "paths": {
+    "/api/reservations": {
+      "summary": "Reservation collection",
+      "description": "Collection resource for hotel reservations.",
+      "post": {
+        "tags": [
+          "Reservations"
+        ],
+        "summary": "Create a reservation",
+        "description": "Creates a new hotel reservation for a guest in a specific room using a rate plan for the given stay dates.\n\n**Validation rules (from legacy behavior):**\n- `check_in_date` and `check_out_date` are required and parsed as dates. `check_out_date` must be strictly after `check_in_date`.\n- The guest, rate plan and room must exist.\n- The room must not be in `MAINTENANCE` or `OUT_OF_SERVICE` status.\n- The rate plan must apply to the room's room type.\n- The room must not have an overlapping reservation in `PENDING`, `CONFIRMED` or `CHECKED_IN` status for the requested dates.\n\n**Side effects:** The reservation is saved with `bookingStatus` = `PENDING`, `version` = 1, nightly rate and total amount computed by the pricing engine, and an audit log entry is written. The operation runs in a database transaction.",
+        "operationId": "createReservation(HotelReservation.Controllers.HotelApiController.Create.0)",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "description": "Reservation details sent as form fields (`application/x-www-form-urlencoded`), matching the legacy `Request[...]` form parameters.",
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "guest_id",
+                  "room_id",
+                  "rate_plan_id",
+                  "check_in_date",
+                  "check_out_date"
+                ],
+                "properties": {
+                  "guest_id": {
+                    "type": "integer",
+                    "format": "int64",
+                    "description": "Identifier of an existing guest. Must be a valid 64-bit integer.",
+                    "example": 1
+                  },
+                  "room_id": {
+                    "type": "integer",
+                    "format": "int64",
+                    "description": "Identifier of an existing room to reserve. Must be a valid 64-bit integer.",
+                    "example": 3
+                  },
+                  "rate_plan_id": {
+                    "type": "integer",
+                    "format": "int64",
+                    "description": "Identifier of an existing rate plan. Must belong to the room's room type.",
+                    "example": 1
+                  },
+                  "check_in_date": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "Check-in date (time portion is ignored).",
+                    "example": "2025-07-01"
+                  },
+                  "check_out_date": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "Check-out date. Must be after `check_in_date`.",
+                    "example": "2025-07-03"
+                  }
+                }
+              },
+              "example": {
+                "guest_id": 1,
+                "room_id": 3,
+                "rate_plan_id": 1,
+                "check_in_date": "2025-07-01",
+                "check_out_date": "2025-07-03"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Reservation created successfully. The reservation is returned in `PENDING` status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reservation"
+                },
+                "example": {
+                  "reservationId": 1,
+                  "guestId": 1,
+                  "guest": {
+                    "guestId": 1,
+                    "firstName": "Jane",
+                    "lastName": "Doe",
+                    "fullName": "Jane Doe",
+                    "email": "jane.doe@example.com",
+                    "phone": "555-0100",
+                    "address": "123 Main Street"
+                  },
+                  "roomId": 3,
+                  "room": {
+                    "roomId": 3,
+                    "roomTypeId": 1,
+                    "roomType": null,
+                    "roomNumber": "101",
+                    "floor": 1,
+                    "roomStatusCode": "AVAILABLE",
+                    "roomStatus": "AVAILABLE"
+                  },
+                  "ratePlanId": 1,
+                  "ratePlan": {
+                    "ratePlanId": 1,
+                    "roomTypeId": 1,
+                    "roomType": null,
+                    "name": "Standard Rate",
+                    "description": "Flexible standard rate",
+                    "discountPercentage": 0
+                  },
+                  "checkInDate": "2025-07-01",
+                  "checkOutDate": "2025-07-03",
+                  "bookingStatusCode": "PENDING",
+                  "bookingStatus": "PENDING",
+                  "nightlyRate": 120.00,
+                  "totalAmount": 240.00,
+                  "version": 1
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failure. Raised when a business rule is violated, for example: the stay dates are invalid, the guest/rate plan/room is not found, the room is under maintenance or out of service, the rate plan does not apply to the room, or the room has a double booking.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalidStayDates": {
+                    "summary": "Check-out not after check-in",
+                    "value": {
+                      "error": "ValidationException",
+                      "message": "check_out_date must be after check_in_date"
+                    }
+                  },
+                  "guestNotFound": {
+                    "summary": "Guest does not exist",
+                    "value": {
+                      "error": "ValidationException",
+                      "message": "Guest not found: 999"
+                    }
+                  },
+                  "roomUnavailable": {
+                    "summary": "Room under maintenance",
+                    "value": {
+                      "error": "ValidationException",
+                      "message": "Room is MAINTENANCE and cannot be booked"
+                    }
+                  },
+                  "doubleBooking": {
+                    "summary": "Overlapping active reservation",
+                    "value": {
+                      "error": "ValidationException",
+                      "message": "DoubleBooking: overlapping active Reservation for room_id 3"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized. The request has no authenticated session user. (Legacy application redirects unauthenticated requests to `/login`; the API contract returns 401 for API clients.)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "Unauthorized",
+                  "message": "Authentication is required to access this resource."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. The authenticated user's role is not allowed to access `/api/` resources. (Legacy application redirects to `/forbidden`; the API contract returns 403 for API clients.)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "Forbidden",
+                  "message": "You do not have permission to access this resource."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict. Raised when an `InvalidStateException` occurs during reservation creation. The legacy controller declares this mapping; it is not raised directly by the create service path in the current code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "InvalidStateException",
+                  "message": "Reservation is in an invalid state for this operation."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error. Returned for unexpected failures, including missing or unparseable `guest_id`, `room_id`, `rate_plan_id`, or missing or unparseable `check_in_date`/`check_out_date` (these are not handled as validation errors in the legacy code).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "InternalServerError",
+                  "message": "An unexpected error occurred."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApiError": {
+        "type": "object",
+        "description": "Standard error body returned by the API (legacy `ApiError` helper).",
+        "required": [
+          "error",
+          "message"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Error type or category name (e.g. `ValidationException`, `InvalidStateException`).",
+            "example": "ValidationException"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message.",
+            "example": "check_out_date must be after check_in_date"
+          }
+        }
+      },
+      "Guest": {
+        "type": "object",
+        "description": "Guest associated with the reservation.",
+        "nullable": true,
+        "required": [
+          "guestId",
+          "firstName",
+          "lastName",
+          "email",
+          "phone",
+          "address"
+        ],
+        "properties": {
+          "guestId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1
+          },
+          "firstName": {
+            "type": "string",
+            "maxLength": 80,
+            "example": "Jane"
+          },
+          "lastName": {
+            "type": "string",
+            "maxLength": 80,
+            "example": "Doe"
+          },
+          "fullName": {
+            "type": "string",
+            "readOnly": true,
+            "description": "Computed as firstName + ' ' + lastName.",
+            "example": "Jane Doe"
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 160,
+            "example": "jane.doe@example.com"
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 40,
+            "example": "555-0100"
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 250,
+            "example": "123 Main Street"
+          }
+        }
+      },
+      "RoomType": {
+        "type": "object",
+        "nullable": true,
+        "description": "Room type navigation property. Typically not populated in the create response; serialized as null when not loaded.",
+        "additionalProperties": true
+      },
+      "Room": {
+        "type": "object",
+        "description": "Room reserved by the booking.",
+        "nullable": true,
+        "properties": {
+          "roomId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 3
+          },
+          "roomTypeId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1
+          },
+          "roomType": {
+            "$ref": "#/components/schemas/RoomType"
+          },
+          "roomNumber": {
+            "type": "string",
+            "maxLength": 20,
+            "example": "101"
+          },
+          "floor": {
+            "type": "integer",
+            "format": "int32",
+            "example": 1
+          },
+          "roomStatusCode": {
+            "type": "string",
+            "maxLength": 32,
+            "example": "AVAILABLE"
+          },
+          "roomStatus": {
+            "type": "string",
+            "enum": [
+              "AVAILABLE",
+              "OCCUPIED",
+              "MAINTENANCE",
+              "OUT_OF_SERVICE"
+            ],
+            "example": "AVAILABLE"
+          }
+        }
+      },
+      "RatePlan": {
+        "type": "object",
+        "description": "Rate plan applied to the reservation.",
+        "nullable": true,
+        "properties": {
+          "ratePlanId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1
+          },
+          "roomTypeId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1
+          },
+          "roomType": {
+            "$ref": "#/components/schemas/RoomType"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "example": "Standard Rate"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "example": "Flexible standard rate"
+          },
+          "discountPercentage": {
+            "type": "number",
+            "format": "double",
+            "example": 0
+          }
+        }
+      },
+      "Reservation": {
+        "type": "object",
+        "description": "Reservation entity returned by the create operation.",
+        "required": [
+          "reservationId",
+          "guestId",
+          "roomId",
+          "ratePlanId",
+          "checkInDate",
+          "checkOutDate",
+          "bookingStatusCode",
+          "bookingStatus",
+          "nightlyRate",
+          "totalAmount",
+          "version"
+        ],
+        "properties": {
+          "reservationId": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true,
+            "example": 1
+          },
+          "guestId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1
+          },
+          "guest": {
+            "$ref": "#/components/schemas/Guest"
+          },
+          "roomId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 3
+          },
+          "room": {
+            "$ref": "#/components/schemas/Room"
+          },
+          "ratePlanId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1
+          },
+          "ratePlan": {
+            "$ref": "#/components/schemas/RatePlan"
+          },
+          "checkInDate": {
+            "type": "string",
+            "format": "date",
+            "example": "2025-07-01"
+          },
+          "checkOutDate": {
+            "type": "string",
+            "format": "date",
+            "example": "2025-07-03"
+          },
+          "bookingStatusCode": {
+            "type": "string",
+            "maxLength": 32,
+            "description": "Stored booking status code. Same value as `bookingStatus`.",
+            "example": "PENDING"
+          },
+          "bookingStatus": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "CONFIRMED",
+              "CHECKED_IN",
+              "CHECKED_OUT",
+              "CANCELLED"
+            ],
+            "description": "Booking status. Always `PENDING` for a newly created reservation.",
+            "example": "PENDING"
+          },
+          "nightlyRate": {
+            "type": "number",
+            "format": "decimal",
+            "description": "Nightly rate calculated by the pricing engine.",
+            "example": 120.00
+          },
+          "totalAmount": {
+            "type": "number",
+            "format": "decimal",
+            "description": "Total amount for the stay calculated by the pricing engine.",
+            "example": 240.00
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Optimistic concurrency version. Set to 1 on creation.",
+            "example": 1
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "sessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "ASP.NET_SessionId",
+        "description": "Authenticated session cookie issued after login. The session must contain a user with the USER role to access `/api/` endpoints."
+      }
+    }
+  },
+  "security": [
+    {
+      "sessionCookie": []
+    }
+  ]
+}

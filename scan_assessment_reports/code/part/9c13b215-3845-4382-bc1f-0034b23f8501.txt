@@ -1,0 +1,4 @@
+public void Confirm(long reservationId)
+        {
+            Trace.TraceInformation("AUDIT ReservationService.confirmReservation reservation_id={0}", reservationId);
+        }

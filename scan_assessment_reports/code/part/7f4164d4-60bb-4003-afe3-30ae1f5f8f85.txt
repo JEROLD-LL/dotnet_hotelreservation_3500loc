@@ -1,0 +1,4 @@
+public void Cancel(long reservationId)
+        {
+            Trace.TraceInformation("AUDIT ReservationService.cancelReservation reservation_id={0}", reservationId);
+        }

@@ -1,0 +1,10 @@
+private Guest Guest(string first, string last)
+        {
+            Guest g = new Guest();
+            g.FirstName = first;
+            g.LastName = last;
+            g.Email = first.ToLowerInvariant() + "@example.com";
+            g.Phone = "555";
+            g.Address = "1 Main";
+            return this.app.MasterData.SaveGuest(g);
+        }

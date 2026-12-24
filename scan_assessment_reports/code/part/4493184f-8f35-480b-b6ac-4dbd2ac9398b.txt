@@ -1,0 +1,4 @@
+public void AddNightRate(decimal nightRate)
+        {
+            this.nightRates.Add(nightRate);
+        }

@@ -1,0 +1,101 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Hotel Reservation API - Help",
+    "description": "OpenAPI definition for the Help endpoint migrated from the legacy ASP.NET MVC HelpController (HotelReservation.Controllers.HelpController.Index.0). The legacy action returns the static 'Ops' help view and accepts no input.",
+    "termsOfService": "https://example.com/terms",
+    "contact": {
+      "name": "Hotel Reservation Team",
+      "url": "https://example.com/contact",
+      "email": "support@example.com"
+    },
+    "license": {
+      "name": "Proprietary",
+      "url": "https://example.com/license"
+    },
+    "version": "1.0.0"
+  },
+  "externalDocs": {
+    "description": "Hotel Reservation modernization documentation",
+    "url": "https://example.com/docs/hotel-reservation"
+  },
+  "servers": [
+    {
+      "url": "https://{host}/{basePath}",
+      "description": "Hotel Reservation API server",
+      "variables": {
+        "host": {
+          "default": "localhost:5001",
+          "description": "Host name and port of the API server"
+        },
+        "basePath": {
+          "default": "",
+          "description": "Optional base path prefix of the application"
+        }
+      }
+    }
+  ],
+  "tags": [
+    {
+      "name": "Help",
+      "description": "Help and operations documentation pages",
+      "externalDocs": {
+        "description": "Help section documentation",
+        "url": "https://example.com/docs/hotel-reservation/help"
+      }
+    }
+  ],
+  "paths": {
+    "/help": {
+      "summary": "Help page",
+      "description": "Returns the help (operations) page of the Hotel Reservation application.",
+      "get": {
+        "tags": [
+          "Help"
+        ],
+        "summary": "Get the help page",
+        "description": "Returns the static HTML help view named 'Ops' that was rendered by the legacy HelpController.Index action (View(\"Ops\")). The endpoint takes no parameters and has no request body. No authentication is required, because the legacy action carries no authorization attribute.",
+        "operationId": "getHelp(HotelReservation.Controllers.HelpController.Index.0)",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The help (Ops) page was rendered successfully.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string",
+                  "description": "HTML markup of the Ops help view"
+                },
+                "example": "<!DOCTYPE html><html><head><title>Operations Help</title></head><body><h1>Operations Help</h1></body></html>"
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error while rendering the help view.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string",
+                  "description": "HTML error page returned by the server"
+                },
+                "example": "<!DOCTYPE html><html><head><title>Error</title></head><body><h1>An error occurred while processing your request.</h1></body></html>"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {},
+    "responses": {},
+    "parameters": {},
+    "examples": {},
+    "requestBodies": {},
+    "headers": {},
+    "securitySchemes": {},
+    "links": {},
+    "callbacks": {}
+  },
+  "security": []
+}

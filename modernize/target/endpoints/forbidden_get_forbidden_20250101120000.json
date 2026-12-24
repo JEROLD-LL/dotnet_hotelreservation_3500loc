@@ -1,0 +1,182 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Hotel Reservation API - Forbidden Page",
+    "description": "OpenAPI definition for the `GET /forbidden` endpoint migrated from the legacy ASP.NET MVC (.NET 4) `HomeController.Forbidden` action.\n\nThe legacy action takes no input and renders the `Forbidden` view (\"That screen belongs to another role.\"). The `LoginGateFilter` treats `/forbidden` as a non-public path: unauthenticated callers are redirected to `/login`, while authenticated users of any role are allowed.\n\n**Qualified name (legacy):** `HotelReservation.Controllers.HomeController.Forbidden.0`",
+    "termsOfService": "https://example.com/terms",
+    "contact": {
+      "name": "Hotel Reservation Engineering Team",
+      "url": "https://example.com/contact",
+      "email": "engineering@example.com"
+    },
+    "license": {
+      "name": "MIT",
+      "url": "https://opensource.org/licenses/MIT"
+    },
+    "version": "1.0.0"
+  },
+  "externalDocs": {
+    "description": "Legacy source: HotelReservation/Controllers/HomeController.cs (Forbidden action) and HotelReservation/Web/LoginGateFilter.cs",
+    "url": "https://example.com/docs/hotel-reservation-migration"
+  },
+  "servers": [
+    {
+      "url": "https://{host}",
+      "description": "Hotel Reservation application server",
+      "variables": {
+        "host": {
+          "default": "localhost:5001",
+          "description": "Host name and port of the application server"
+        }
+      }
+    }
+  ],
+  "tags": [
+    {
+      "name": "Home",
+      "description": "Home and general web pages of the Hotel Reservation application",
+      "externalDocs": {
+        "description": "Legacy HomeController documentation",
+        "url": "https://example.com/docs/hotel-reservation-migration/home-controller"
+      }
+    }
+  ],
+  "paths": {
+    "/forbidden": {
+      "summary": "Access-denied page",
+      "description": "Informational page shown when an authenticated user requests a screen that belongs to another role.",
+      "get": {
+        "tags": [
+          "Home"
+        ],
+        "summary": "Get the forbidden (wrong role) page",
+        "description": "Returns the 'Forbidden' page that tells the user the requested screen belongs to another role and offers a link back to the home page (`/`).\n\nLegacy behavior (`HomeController.Forbidden`):\n- Takes no parameters and no request body.\n- Returns `View(\"Forbidden\")`, an HTML page.\n\nAuthorization behavior (`LoginGateFilter`):\n- `/forbidden` is not a public path, so a request without a logged-in session is redirected to `/login`.\n- `RoleAllows` permits `/forbidden` for every role, so any authenticated user (ADMIN, MANAGER, USER) receives the page.\n\nThe page itself does not expose any data.",
+        "externalDocs": {
+          "description": "Legacy HomeController.Forbidden action",
+          "url": "https://example.com/docs/hotel-reservation-migration/home-controller#forbidden"
+        },
+        "operationId": "getForbidden(HotelReservation.Controllers.HomeController.Forbidden.0)",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The forbidden page was rendered successfully.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string",
+                  "description": "HTML page titled 'Not allowed · Hotel Reservation' with the heading 'That screen belongs to another role.' and a 'Back to my desk' link to '/'."
+                },
+                "example": "<!DOCTYPE html><html><head><title>Not allowed · Hotel Reservation</title></head><body><header class=\"hero\"><p class=\"kicker\">Wrong desk</p><h1>That screen belongs to another role.</h1><p class=\"lede\">Your login only opens the menus in the left rail. Go home and pick a card there — or sign in as the role that owns the page.</p></header><a class=\"btn role\" href=\"/\">Back to my desk</a></body></html>"
+              }
+            }
+          },
+          "302": {
+            "description": "The caller is not authenticated. The legacy LoginGateFilter redirects the request to `/login` (the redirect target is preserved in the request context).",
+            "headers": {
+              "Location": {
+                "description": "URL of the login page the caller is redirected to, e.g. `/login`.",
+                "schema": {
+                  "type": "string",
+                  "example": "/login"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized. Not used by the legacy action, which redirects unauthenticated callers to `/login` (302). Documented for API consistency and for clients that call the endpoint as a JSON API.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "message": "Authentication is required to access this resource."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. Not returned for this path in the legacy application, because `RoleAllows` permits `/forbidden` for all roles. Documented for API consistency.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 403,
+                  "error": "Forbidden",
+                  "message": "Access to this resource is not permitted for the current user role."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error while rendering the forbidden page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 500,
+                  "error": "Internal Server Error",
+                  "message": "An unexpected error occurred."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ErrorResponse": {
+        "type": "object",
+        "description": "Standard error payload returned for failed requests.",
+        "required": [
+          "status",
+          "error",
+          "message"
+        ],
+        "properties": {
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "description": "HTTP status code.",
+            "example": 403
+          },
+          "error": {
+            "type": "string",
+            "description": "HTTP reason phrase.",
+            "example": "Forbidden"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error description.",
+            "example": "Access to this resource is not permitted for the current user role."
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "sessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "ASP.NET_SessionId",
+        "description": "Session cookie issued at login. The legacy application stores the authenticated user in the server-side session (AuthService.SESSION_USER). The default ASP.NET session cookie name is assumed."
+      }
+    }
+  },
+  "security": [
+    {
+      "sessionCookie": []
+    }
+  ]
+}

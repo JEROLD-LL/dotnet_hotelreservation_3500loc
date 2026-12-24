@@ -1,0 +1,14 @@
+[Test]
+        public void CancelAllowsPendingAndConfirmedOnly()
+        {
+            Assert.AreEqual(BookingStatus.CANCELLED, ReservationStateMachine.Cancel(BookingStatus.PENDING));
+            Assert.AreEqual(BookingStatus.CANCELLED, ReservationStateMachine.Cancel(BookingStatus.CONFIRMED));
+            Assert.Throws<InvalidStateException>(delegate
+            {
+                ReservationStateMachine.Cancel(BookingStatus.CHECKED_IN);
+            });
+            Assert.Throws<InvalidStateException>(delegate
+            {
+                ReservationStateMachine.Cancel(BookingStatus.CANCELLED);
+            });
+        }

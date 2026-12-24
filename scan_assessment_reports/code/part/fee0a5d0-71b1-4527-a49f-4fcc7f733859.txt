@@ -1,0 +1,7 @@
+public static void RequireDiscountPercent(decimal? discount)
+        {
+            if (!discount.HasValue || discount.Value < 0m || discount.Value > 100m)
+            {
+                throw new ValidationException("discount_percentage must be 0-100");
+            }
+        }

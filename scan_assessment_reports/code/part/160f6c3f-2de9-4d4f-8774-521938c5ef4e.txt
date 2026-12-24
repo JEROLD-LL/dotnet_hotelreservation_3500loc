@@ -1,0 +1,9 @@
+[Test]
+        public void ActiveOverlapStatusesMatchFr008()
+        {
+            Assert.IsTrue(ReservationStateMachine.IsActiveOverlapStatus(BookingStatus.PENDING));
+            Assert.IsTrue(ReservationStateMachine.IsActiveOverlapStatus(BookingStatus.CONFIRMED));
+            Assert.IsTrue(ReservationStateMachine.IsActiveOverlapStatus(BookingStatus.CHECKED_IN));
+            Assert.IsFalse(ReservationStateMachine.IsActiveOverlapStatus(BookingStatus.CHECKED_OUT));
+            Assert.IsFalse(ReservationStateMachine.IsActiveOverlapStatus(BookingStatus.CANCELLED));
+        }

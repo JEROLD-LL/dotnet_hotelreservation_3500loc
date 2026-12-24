@@ -1,0 +1,6 @@
+public AvailabilityService(RoomRepository roomRepository, ReservationRepository reservationRepository, OperationAuditLog auditLog)
+        {
+            this.roomRepository = roomRepository;
+            this.reservationRepository = reservationRepository;
+            this.auditLog = auditLog;
+        }

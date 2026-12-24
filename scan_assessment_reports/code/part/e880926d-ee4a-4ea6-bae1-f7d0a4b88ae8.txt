@@ -1,0 +1,17 @@
+public ReservationService(
+            HotelDbContext db,
+            GuestRepository guestRepository,
+            RoomRepository roomRepository,
+            RatePlanRepository ratePlanRepository,
+            ReservationRepository reservationRepository,
+            PricingEngine pricingEngine,
+            OperationAuditLog auditLog)
+        {
+            this.db = db;
+            this.guestRepository = guestRepository;
+            this.roomRepository = roomRepository;
+            this.ratePlanRepository = ratePlanRepository;
+            this.reservationRepository = reservationRepository;
+            this.pricingEngine = pricingEngine;
+            this.auditLog = auditLog;
+        }

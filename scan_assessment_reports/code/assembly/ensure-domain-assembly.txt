@@ -1,0 +1,78 @@
+
+==================================================
+Part: EnsureSchema (TEST-010)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/TestHarness.cs
+==================================================
+public static void EnsureSchema()
+        {
+            string cs = ConnectionString();
+            SchemaBootstrap.EnsureDatabase(cs);
+            SchemaBootstrap.ExecuteFile(cs, Path.Combine(SqlFolder(), "schema.sql"));
+            SchemaBootstrap.ExecuteFile(cs, Path.Combine(SqlFolder(), "seed.sql"));
+        }
+
+==================================================
+Part: EnsureCreatedAndSeeded (REPO-221)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Data/SchemaBootstrap.cs
+==================================================
+public static void EnsureCreatedAndSeeded()
+        {
+            string cs = ConnectionSettings.Resolve();
+            EnsureDatabase(cs);
+            string sqlRoot = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Sql");
+            ExecuteFile(cs, Path.Combine(sqlRoot, "schema.sql"));
+            ExecuteFile(cs, Path.Combine(sqlRoot, "seed.sql"));
+        }
+
+==================================================
+Part: EnsureDatabase (REPO-222)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Data/SchemaBootstrap.cs
+==================================================
+public static void EnsureDatabase(string connectionString)
+        {
+            SqlException last = null;
+            int attempt;
+            for (attempt = 0; attempt < 20; attempt++)
+            {
+                try
+                {
+                    TryEnsureDatabase(connectionString);
+                    return;
+                }
+                catch (SqlException ex)
+                {
+                    last = ex;
+                    Thread.Sleep(2000);
+                }
+            }
+            if (last != null)
+            {
+                throw last;
+            }
+        }
+
+==================================================
+Part: TryEnsureDatabase (REPO-223)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Data/SchemaBootstrap.cs
+==================================================
+private static void TryEnsureDatabase(string connectionString)
+        {
+            SqlConnectionStringBuilder builder = new SqlConnectionStringBuilder(connectionString);
+            string catalog = builder.InitialCatalog;
+            builder.InitialCatalog = "master";
+            using (SqlConnection conn = new SqlConnection(builder.ConnectionString))
+            {
+                conn.Open();
+                using (SqlCommand cmd = conn.CreateCommand())
+                {
+                    cmd.CommandText =
+                        "IF DB_ID(@name) IS NULL CREATE DATABASE [" + catalog.Replace("]", "]]") + "]";
+                    cmd.Parameters.AddWithValue("@name", catalog);
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }

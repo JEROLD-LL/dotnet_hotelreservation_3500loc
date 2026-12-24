@@ -1,0 +1,406 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "unit_test_facts/ctc.schema.json",
+  "title": "Canonical Test Cases for one feature",
+  "description": "Language-neutral unit test cases. One file per feature: scan_assessment_reports/canonical/<FEATURE_ID>/ctc.json. Nothing in here names a programming language, test framework or mocking library.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "feature",
+    "mcm_sha256",
+    "cases"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "feature": {
+      "type": "string",
+      "minLength": 1
+    },
+    "mcm_sha256": {
+      "type": "string",
+      "description": "Hash of the MCM the cases were designed from. A different hash makes the cases stale."
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/case"
+      }
+    },
+    "open_questions": {
+      "type": "array",
+      "description": "Things the evidence did not settle. They are shown in the review pack and must be answered before approval.",
+      "items": {
+        "type": "object",
+        "required": [
+          "unit",
+          "question"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "unit": {
+            "type": "string",
+            "description": "Qualified name of the unit the question is about."
+          },
+          "question": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "retired_ids": {
+      "type": "array",
+      "description": "Ids of cases that were removed. They are never handed out again.",
+      "items": {
+        "type": "string",
+        "pattern": "^CTC-[A-Z0-9][A-Z0-9-]*-[0-9]{3}$"
+      }
+    }
+  },
+  "$defs": {
+    "value": {
+      "description": "Any JSON value. Types JSON cannot express are written as {\"$type\": <name>, \"value\": <string>} with $type one of decimal, date, datetime, duration, id, bytes.",
+      "oneOf": [
+        {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value"
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "$type",
+            "value"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "$type": {
+              "enum": [
+                "decimal",
+                "date",
+                "datetime",
+                "duration",
+                "id",
+                "bytes"
+              ]
+            },
+            "value": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "not": {
+            "required": [
+              "$type"
+            ]
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/value"
+          }
+        }
+      ]
+    },
+    "failure": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "validation",
+            "not-found",
+            "conflict",
+            "unauthorized",
+            "unexpected"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "description": "Exact text, only when the legacy behavior returns or shows one."
+        }
+      }
+    },
+    "case": {
+      "type": "object",
+      "required": [
+        "id",
+        "unit",
+        "title",
+        "category",
+        "given",
+        "then",
+        "legacy_verification",
+        "source_evidence",
+        "status"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^CTC-[A-Z0-9][A-Z0-9-]*-[0-9]{3}$"
+        },
+        "unit": {
+          "type": "object",
+          "required": [
+            "part_id",
+            "qualified_name"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "part_id": {
+              "type": "string"
+            },
+            "qualified_name": {
+              "type": "string"
+            }
+          }
+        },
+        "title": {
+          "type": "string",
+          "minLength": 5,
+          "description": "One sentence a reviewer can read without opening anything else."
+        },
+        "category": {
+          "enum": [
+            "happy-path",
+            "validation",
+            "boundary",
+            "error",
+            "state-change",
+            "invariant"
+          ]
+        },
+        "given": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "inputs": {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/$defs/value"
+              }
+            },
+            "state": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Plain-sentence preconditions on data or context the unit reads."
+            },
+            "collaborators": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "role",
+                  "operation"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "role": {
+                    "type": "string",
+                    "description": "What the collaborator is for, in domain words (not a class name from a framework)."
+                  },
+                  "operation": {
+                    "type": "string"
+                  },
+                  "returns": {
+                    "$ref": "#/$defs/value"
+                  },
+                  "fails_with": {
+                    "$ref": "#/$defs/failure"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "then": {
+          "type": "object",
+          "required": [
+            "outcome"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "outcome": {
+              "type": "object",
+              "required": [
+                "kind"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "success",
+                    "failure",
+                    "no-result"
+                  ]
+                },
+                "value": {
+                  "$ref": "#/$defs/value"
+                },
+                "failure": {
+                  "$ref": "#/$defs/failure"
+                }
+              }
+            },
+            "verifies": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "effect",
+                  "target"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "effect": {
+                    "enum": [
+                      "called",
+                      "not-called",
+                      "persisted",
+                      "not-persisted",
+                      "rolled-back",
+                      "committed",
+                      "emitted",
+                      "unchanged"
+                    ]
+                  },
+                  "target": {
+                    "type": "string"
+                  },
+                  "times": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "value": {
+                    "$ref": "#/$defs/value",
+                    "description": "The value an `emitted` effect carries, when it matters."
+                  }
+                }
+              }
+            },
+            "output": {
+              "description": "What the unit writes out as part of its outcome (text, a response body, a redirect target), for units whose result is not a returned value. Exact text only when the legacy behavior produces it.",
+              "$ref": "#/$defs/value"
+            }
+          }
+        },
+        "legacy_verification": {
+          "type": "object",
+          "required": [
+            "status"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "status": {
+              "enum": [
+                "pending",
+                "executed",
+                "specified"
+              ]
+            },
+            "reason": {
+              "type": "string",
+              "description": "Required when status is specified: why the legacy code cannot be run in isolation."
+            }
+          }
+        },
+        "behavior_delta": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "description",
+                "decision",
+                "rationale"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "description": {
+                  "type": "string"
+                },
+                "decision": {
+                  "enum": [
+                    "preserve",
+                    "fix"
+                  ]
+                },
+                "rationale": {
+                  "type": "string"
+                }
+              }
+            }
+          ]
+        },
+        "source_evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "ref"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "ref": {
+                "type": "string",
+                "pattern": "^(mcm:[^\\s]+|code:[^\\s:]+:[0-9]+(-[0-9]+)?)$"
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "status": {
+          "enum": [
+            "draft",
+            "approved"
+          ]
+        },
+        "approval": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "by",
+                "date"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "by": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string"
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

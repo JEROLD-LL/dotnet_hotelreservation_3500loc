@@ -1,0 +1,28 @@
+public User Login(string username, string password)
+        {
+            if (string.IsNullOrEmpty(username) || username.Trim().Length == 0 || string.IsNullOrEmpty(password))
+            {
+                throw new ValidationException("username and password are required");
+            }
+            User user = this.userRepository.FindByUsername(username.Trim());
+            if (user == null)
+            {
+                throw new ValidationException("Invalid username or password");
+            }
+            if (!user.IsActive())
+            {
+                throw new ValidationException("User is inactive");
+            }
+            if (HashPassword(password) != user.PasswordHash)
+            {
+                throw new ValidationException("Invalid username or password");
+            }
+            User sessionUser = new User();
+            sessionUser.UserId = user.UserId;
+            sessionUser.Username = user.Username;
+            sessionUser.DisplayName = user.DisplayName;
+            sessionUser.UserRole = user.UserRole;
+            sessionUser.Active = true;
+            sessionUser.PasswordHash = "";
+            return sessionUser;
+        }

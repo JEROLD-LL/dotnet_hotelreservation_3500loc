@@ -1,0 +1,8 @@
+[HttpGet]
+        [Route("admin/users")]
+        public ActionResult List()
+        {
+            ViewBag.items = App.Users.FindAll();
+            ViewBag.roles = System.Enum.GetNames(typeof(UserRole));
+            return View("~/Views/Admin/Users.cshtml");
+        }

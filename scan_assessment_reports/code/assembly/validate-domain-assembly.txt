@@ -1,0 +1,10 @@
+
+==================================================
+Part: ValidateDates (SVC-093)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/AvailabilityService.cs
+==================================================
+public static void ValidateDates(DateTime checkInDate, DateTime checkOutDate)
+        {
+            CanonicalValidators.RequireStayDates(checkInDate, checkOutDate);
+        }

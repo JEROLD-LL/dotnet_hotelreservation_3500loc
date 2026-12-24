@@ -1,0 +1,34 @@
+public class RoomTypeRepository
+    {
+        private readonly HotelDbContext db;
+
+        public RoomTypeRepository(HotelDbContext db)
+        {
+            this.db = db;
+        }
+
+        public RoomType FindById(long roomTypeId)
+        {
+            return this.db.RoomTypes.Find(roomTypeId);
+        }
+
+        public List<RoomType> FindAll()
+        {
+            return this.db.RoomTypes.OrderBy(t => t.RoomTypeId).ToList();
+        }
+
+        public long Count()
+        {
+            return this.db.RoomTypes.Count();
+        }
+
+        public RoomType Save(RoomType entity)
+        {
+            if (entity.RoomTypeId == 0)
+            {
+                this.db.RoomTypes.Add(entity);
+            }
+            this.db.SaveChanges();
+            return entity;
+        }
+    }

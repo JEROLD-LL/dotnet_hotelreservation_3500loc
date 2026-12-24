@@ -1,0 +1,17 @@
+
+==================================================
+Part: CurrentUserFilter (CTRL-232)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Web/LoginGateFilter.cs
+==================================================
+public class CurrentUserFilter : ActionFilterAttribute
+    {
+        public override void OnActionExecuting(ActionExecutingContext filterContext)
+        {
+            HttpSessionStateBase session = filterContext.HttpContext.Session;
+            User user = session == null ? null : session[AuthService.SESSION_USER] as User;
+            filterContext.Controller.ViewBag.currentUser = user;
+            filterContext.Controller.ViewBag.success = filterContext.Controller.TempData["success"];
+            filterContext.Controller.ViewBag.error = filterContext.Controller.TempData["error"];
+        }
+    }

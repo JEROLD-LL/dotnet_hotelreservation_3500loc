@@ -1,0 +1,321 @@
+
+==================================================
+Part: PaymentAmountAndMethod (TEST-005)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/CanonicalValidatorsTest.cs
+==================================================
+[Test]
+        public void PaymentAmountAndMethod()
+        {
+            CanonicalValidators.RequirePositiveAmount(1m);
+            Assert.Throws<ValidationException>(delegate { CanonicalValidators.RequirePositiveAmount(0m); });
+            Assert.AreEqual("CASH", CanonicalValidators.RequirePaymentMethod(null));
+            Assert.AreEqual("CARD", CanonicalValidators.RequirePaymentMethod(" CARD "));
+        }
+
+==================================================
+Part: PaymentPartialThenPaid (TEST-023)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/CanonicalWorkflowTest.cs
+==================================================
+[Test]
+        public void PaymentPartialThenPaid()
+        {
+            Invoice invoice = this.app.CheckIn.ProcessCheckOut(StayCheckedIn().ReservationId);
+            decimal remaining = this.app.Billing.RemainingBalance(invoice);
+            decimal half = PricingBreakdown.Round2(remaining / 2m);
+            Payment first = this.app.Billing.RecordPayment(invoice.InvoiceId, half, "CASH");
+            Assert.AreEqual(PaymentStatus.SUCCESSFUL, first.PaymentStatus);
+            Assert.AreEqual(InvoiceStatus.PARTIALLY_PAID, this.app.Invoices.FindById(invoice.InvoiceId).InvoiceStatus);
+            decimal rest = this.app.Billing.RemainingBalance(this.app.Invoices.FindById(invoice.InvoiceId));
+            Payment second = this.app.Billing.RecordPayment(invoice.InvoiceId, rest, "CARD");
+            Assert.AreEqual(PaymentStatus.SUCCESSFUL, second.PaymentStatus);
+            Assert.AreEqual(0, this.app.Billing.RemainingBalance(this.app.Invoices.FindById(invoice.InvoiceId)).CompareTo(0m));
+            Assert.AreEqual(InvoiceStatus.PAID, this.app.Invoices.FindById(invoice.InvoiceId).InvoiceStatus);
+        }
+
+==================================================
+Part: OverpayInsertsNoPaymentRow (TEST-024)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/CanonicalWorkflowTest.cs
+==================================================
+[Test]
+        public void OverpayInsertsNoPaymentRow()
+        {
+            Invoice invoice = this.app.CheckIn.ProcessCheckOut(StayCheckedIn().ReservationId);
+            int before = this.app.Payments.FindByInvoiceId(invoice.InvoiceId).Count;
+            decimal tooMuch = invoice.TotalAmount + 10.00m;
+            Assert.Throws<ValidationException>(delegate
+            {
+                this.app.Billing.RecordPayment(invoice.InvoiceId, tooMuch, "CARD");
+            });
+            int after = this.app.Payments.FindByInvoiceId(invoice.InvoiceId).Count;
+            Assert.AreEqual(before, after);
+            Assert.AreEqual(InvoiceStatus.UNPAID, this.app.Invoices.FindById(invoice.InvoiceId).InvoiceStatus);
+        }
+
+==================================================
+Part: Payment (SVC-075)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/OperationAuditLog.cs
+==================================================
+public void Payment(long invoiceId, long paymentId, string amount)
+        {
+            Trace.TraceInformation(
+                "AUDIT BillingService.recordPayment invoice_id={0} payment_id={1} amount={2} payment_status=SUCCESSFUL",
+                invoiceId, paymentId, amount);
+        }
+
+==================================================
+Part: PayExactRemaining (SVC-084)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/FrontDeskWorkflowFacade.cs
+==================================================
+public Payment PayExactRemaining(long invoiceId, string method)
+        {
+            Invoice invoice = this.invoiceRepository.FindById(invoiceId);
+            if (invoice == null)
+            {
+                throw new ValidationException("Invoice not found: " + invoiceId);
+            }
+            decimal remaining = this.billingService.RemainingBalance(invoice);
+            return this.billingService.RecordPayment(invoiceId, remaining, method);
+        }
+
+==================================================
+Part: RecordPayment (SVC-099)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/BillingService.cs
+==================================================
+public Payment RecordPayment(long invoiceId, decimal amount, string paymentMethod)
+        {
+            using (DbContextTransaction scope = LocalTx.Begin(this.db))
+            {
+                Invoice invoice = this.invoiceRepository.FindById(invoiceId);
+                if (invoice == null)
+                {
+                    throw new ValidationException("Invoice not found: " + invoiceId);
+                }
+                if (invoice.InvoiceStatus != InvoiceStatus.UNPAID
+                    && invoice.InvoiceStatus != InvoiceStatus.PARTIALLY_PAID)
+                {
+                    throw new ValidationException(
+                        "recordPayment requires UNPAID or PARTIALLY_PAID, found " + invoice.InvoiceStatus);
+                }
+                CanonicalValidators.RequirePositiveAmount(amount);
+                string method = CanonicalValidators.RequirePaymentMethod(paymentMethod);
+                decimal remaining = RemainingBalance(invoice);
+                if (amount > remaining)
+                {
+                    throw new ValidationException("amount exceeds remaining balance " + remaining.ToString("0.00"));
+                }
+                Payment payment = new Payment();
+                payment.Invoice = invoice;
+                payment.InvoiceId = invoice.InvoiceId;
+                payment.Amount = PricingBreakdown.Round2(amount);
+                payment.PaymentMethod = method;
+                payment.PaymentStatus = PaymentStatus.SUCCESSFUL;
+                payment.PaymentDate = DateTime.Now;
+                payment.TransactionReference = "PAY-" + Guid.NewGuid().ToString("N").Substring(0, 12);
+                this.paymentRepository.Save(payment);
+                decimal newRemaining = remaining - payment.Amount;
+                if (newRemaining == 0m)
+                {
+                    invoice.InvoiceStatus = InvoiceStatus.PAID;
+                }
+                else
+                {
+                    invoice.InvoiceStatus = InvoiceStatus.PARTIALLY_PAID;
+                }
+                this.invoiceRepository.Save(invoice);
+                this.auditLog.Payment(invoiceId, payment.PaymentId, payment.Amount.ToString("0.00"));
+                LocalTx.Complete(scope);
+                return payment;
+            }
+        }
+
+==================================================
+Part: RequirePaymentMethod (UI-147)
+Type: ui_screen
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/CanonicalValidators.cs
+==================================================
+public static string RequirePaymentMethod(string paymentMethod)
+        {
+            if (string.IsNullOrEmpty(paymentMethod) || paymentMethod.Trim().Length == 0)
+            {
+                return "CASH";
+            }
+            return paymentMethod.Trim();
+        }
+
+==================================================
+Part: Pay (CTRL-157)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/HotelApiController.cs
+==================================================
+[HttpPost]
+        [Route("api/invoices/{invoice_id:long}/payments")]
+        public ActionResult Pay(long invoice_id)
+        {
+            try
+            {
+                Payment payment = App.Billing.RecordPayment(
+                    invoice_id, decimal.Parse(Form("amount")), Form("payment_method"));
+                return JsonNet(payment);
+            }
+            catch (ValidationException ex)
+            {
+                return ApiError(HttpStatusCode.BadRequest, "ValidationException", ex.Message);
+            }
+            catch (InvalidStateException ex)
+            {
+                return ApiError(HttpStatusCode.Conflict, "InvalidStateException", ex.Message);
+            }
+        }
+
+==================================================
+Part: Pay (CTRL-201)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/FrontDeskController.cs
+==================================================
+[HttpPost]
+        [Route("invoices/{invoice_id:long}/payments")]
+        public ActionResult Pay(long invoice_id)
+        {
+            try
+            {
+                App.Billing.RecordPayment(invoice_id, decimal.Parse(Form("amount")), Form("payment_method"));
+                return RedirectWithSuccess("/invoices/" + invoice_id, "Payment recorded SUCCESSFUL");
+            }
+            catch (System.Exception ex)
+            {
+                return CatchDesk(ex, "/invoices/" + invoice_id);
+            }
+        }
+
+==================================================
+Part: PaymentRepository (REPO-253)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/BookingRepositories.cs
+==================================================
+public class PaymentRepository
+    {
+        private readonly HotelDbContext db;
+
+        public PaymentRepository(HotelDbContext db)
+        {
+            this.db = db;
+        }
+
+        public List<Payment> FindByInvoiceId(long invoiceId)
+        {
+            return this.db.Payments
+                .Where(p => p.InvoiceId == invoiceId)
+                .OrderBy(p => p.PaymentId)
+                .ToList();
+        }
+
+        public List<Payment> FindByInvoiceIdAndPaymentStatus(long invoiceId, PaymentStatus status)
+        {
+            string code = StatusCodec.Code(status);
+            return this.db.Payments
+                .Where(p => p.InvoiceId == invoiceId && p.PaymentStatusCode == code)
+                .ToList();
+        }
+
+        public Payment Save(Payment entity)
+        {
+            if (entity.PaymentId == 0)
+            {
+                this.db.Payments.Add(entity);
+            }
+            this.db.SaveChanges();
+            return entity;
+        }
+    }
+
+==================================================
+Part: FindByInvoiceIdAndPaymentStatus (REPO-255)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/BookingRepositories.cs
+==================================================
+public List<Payment> FindByInvoiceIdAndPaymentStatus(long invoiceId, PaymentStatus status)
+        {
+            string code = StatusCodec.Code(status);
+            return this.db.Payments
+                .Where(p => p.InvoiceId == invoiceId && p.PaymentStatusCode == code)
+                .ToList();
+        }
+
+==================================================
+Part: PaymentRepository (REPO-257)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/BookingRepositories.cs
+==================================================
+public PaymentRepository(HotelDbContext db)
+        {
+            this.db = db;
+        }
+
+==================================================
+Part: ParsePayment (UTIL-312)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Domain/StatusCodec.cs
+==================================================
+public static PaymentStatus ParsePayment(string value)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                throw new ArgumentException("payment_status is required");
+            }
+            return (PaymentStatus)Enum.Parse(typeof(PaymentStatus), value);
+        }
+
+==================================================
+Part: Payment (PRT-333)
+Type: model
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Domain/Payment.cs
+==================================================
+[Table("Payment")]
+    public class Payment
+    {
+        [Key]
+        [Column("payment_id")]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public long PaymentId { get; set; }
+
+        [Column("invoice_id")]
+        public long InvoiceId { get; set; }
+
+        [JsonIgnore]
+        [ForeignKey("InvoiceId")]
+        public virtual Invoice Invoice { get; set; }
+
+        [Column("amount")]
+        public decimal Amount { get; set; }
+
+        [Column("payment_method")]
+        [Required]
+        [MaxLength(40)]
+        public string PaymentMethod { get; set; }
+
+        [Column("payment_status")]
+        [Required]
+        [MaxLength(32)]
+        public string PaymentStatusCode { get; set; }
+
+        [NotMapped]
+        public PaymentStatus PaymentStatus
+        {
+            get { return StatusCodec.ParsePayment(this.PaymentStatusCode); }
+            set { this.PaymentStatusCode = StatusCodec.Code(value); }
+        }
+
+        [Column("payment_date")]
+        public DateTime PaymentDate { get; set; }
+
+        [Column("transaction_reference")]
+        [Required]
+        [MaxLength(80)]
+        public string TransactionReference { get; set; }
+    }

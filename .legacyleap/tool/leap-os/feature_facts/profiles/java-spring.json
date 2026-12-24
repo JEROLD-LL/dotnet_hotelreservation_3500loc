@@ -1,0 +1,183 @@
+{
+  "name": "java-spring",
+  "description": "Java web backends (Spring MVC / Boot, JAX-RS, Struts): controllers -> services -> repositories / JPA.",
+  "priority": 60,
+  "detect": {
+    "required_any": [
+      "\\.java$"
+    ],
+    "language": [
+      "^Java$"
+    ],
+    "file_path": [
+      "(Controller|Resource|Endpoint|Action)\\.java$",
+      "(Service|ServiceImpl|Repository|Dao|DAO)\\.java$"
+    ],
+    "qualified_name": [
+      "Controller$",
+      "Repository$",
+      "Service(Impl)?$"
+    ]
+  },
+  "screen": {
+    "kinds": [
+      "Class",
+      "Controller",
+      "API",
+      "Component",
+      "Page",
+      "Interface"
+    ],
+    "designer_path_regex": "(?!x)x",
+    "strip_suffixes": [],
+    "framework_prefixes": [
+      "java.",
+      "javax.",
+      "jakarta.",
+      "org.springframework.",
+      "org.hibernate.",
+      "org.apache.",
+      "lombok.",
+      "com.fasterxml."
+    ],
+    "generated_path_regex": "(^|/)(target|build|generated|generated-sources|test|tests)/",
+    "ui_strategy": "layer_if_any",
+    "ui_layer_regex": "(presentation|ui|web|controller|endpoint|resource|api|rest|view)",
+    "entry_kinds": [
+      "Controller",
+      "API",
+      "Page",
+      "Servlet"
+    ],
+    "ui_path_regex": "(Controller|Resource|Endpoint|Action|Servlet)\\.java$|\\.jsp$"
+  },
+  "database": {
+    "driver_regex": "connection|datasource|client|driver|command|adapter|reader|transaction|session|entitymanager|repository|jdbc|odbc|mongoose|sequelize|hibernate|^open$|^close$|^execute|^dispose$|jdbctemplate|entitymanager|sessionfactory",
+    "require_schema": false,
+    "verb_patterns": {
+      "DELETE": "\\b(delete|remove|destroy)\\w*",
+      "UPDATE": "\\b(update|merge|modify|savechanges)\\w*",
+      "INSERT": "\\b(save|persist|insert|create|add)\\w*",
+      "SELECT": "\\b(find|get|select|query|count|exists|read|load|list|fetch|search)\\w*"
+    },
+    "entity_as_object": true
+  },
+  "events": {
+    "qualified_name_regex": ".*",
+    "name_regex": "^(?:(?P<control>.+?)[_.-])?(?P<event>on[A-Z][A-Za-z0-9_]*|on_[a-z0-9_]+|click|change|submit|load|input|blur|focus|validate|validating|keydown|keyup)$"
+  },
+  "controls": {
+    "members": [
+      "items",
+      "value",
+      "checked",
+      "selected",
+      "options",
+      "text",
+      "label",
+      "placeholder",
+      "dataSource",
+      "src",
+      "disabled",
+      "visible"
+    ],
+    "ignore_names": [
+      "me",
+      "e",
+      "event",
+      "sender",
+      "this",
+      "self",
+      "string",
+      "system"
+    ],
+    "case_insensitive": true
+  },
+  "navigation": {
+    "nouns": [
+      "form",
+      "control",
+      "screen",
+      "window",
+      "dialog",
+      "page",
+      "panel",
+      "module",
+      "view",
+      "route",
+      "endpoint"
+    ],
+    "verbs_regex": "open|show|display|embed|load|launch|navigat|redirect|route|switch|forward",
+    "direct_methods": [
+      "Show",
+      "ShowDialog",
+      "navigate",
+      "redirect",
+      "push",
+      "replace"
+    ],
+    "use_text": false
+  },
+  "features": {
+    "strategy": "entry_footprint",
+    "authentication_tokens": [
+      "login",
+      "logon",
+      "logout",
+      "logoff",
+      "signin",
+      "signon",
+      "signout",
+      "auth",
+      "authenticate",
+      "authentication",
+      "sso"
+    ],
+    "shared_ratio": 0.4,
+    "shared_min_entries": 4,
+    "hub_ratio": 0.3,
+    "hub_min_entries": 3,
+    "merge_threshold": 1.0,
+    "weights": {
+      "write": 1.0,
+      "shared_code": 1.0,
+      "navigation": 0.6,
+      "name_prefix": 0.5
+    },
+    "max_hops": 8,
+    "review_confidence": 0.75,
+    "review_max_screens": 12,
+    "authentication_key_regex": "log[_-]?in|sign[_-]?in|log[_-]?on|\\bauth",
+    "platform_reason": "not reached as a user-facing entry point"
+  },
+  "openapi": {
+    "server": {
+      "default_url": "http://localhost:8000",
+      "description": "Replace {baseUrl} with the deployed service root URL.",
+      "url_template": "{baseUrl}/api",
+      "base_url_variable_description": "Service base URL (scheme + host + optional port)."
+    },
+    "security": {
+      "scheme_name": "BearerAuth",
+      "type": "http",
+      "scheme": "bearer",
+      "format": "JWT",
+      "description": "Token obtained from the authentication endpoint. Required on all non-authentication endpoints."
+    },
+    "recommendations": {
+      "password_hash": "a secure one-way hash (e.g. bcrypt cost ≥ 12 or Argon2id)",
+      "auth_response_example": "token, role, error body"
+    }
+  },
+  "endpoint_strategies": {
+    "enabled_dep_types": [
+      "DATABASE",
+      "API"
+    ],
+    "skip_dep_types": [
+      "LIBRARY",
+      "EVENT"
+    ],
+    "notes": "API deps with an HTTP verb+path in endpoint_or_identifier are emitted as REST endpoints. API deps without an HTTP verb (e.g. WinForms Show()) are skipped by HttpApiEndpointStrategy returning None."
+  }
+}

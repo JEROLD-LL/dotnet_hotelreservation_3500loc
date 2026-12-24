@@ -1,0 +1,4 @@
+public PaymentRepository(HotelDbContext db)
+        {
+            this.db = db;
+        }

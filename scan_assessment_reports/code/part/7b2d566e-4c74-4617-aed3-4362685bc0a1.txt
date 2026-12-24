@@ -1,0 +1,51 @@
+public class RoomRepository
+    {
+        private readonly HotelDbContext db;
+
+        public RoomRepository(HotelDbContext db)
+        {
+            this.db = db;
+        }
+
+        public Room FindById(long roomId)
+        {
+            return this.db.Rooms.Include("RoomType").FirstOrDefault(r => r.RoomId == roomId);
+        }
+
+        public List<Room> FindAll()
+        {
+            return this.db.Rooms.Include("RoomType").OrderBy(r => r.RoomNumber).ToList();
+        }
+
+        public List<Room> FindByRoomTypeIdAndRoomStatusIn(long roomTypeId, IList<RoomStatus> statuses)
+        {
+            List<string> codes = new List<string>();
+            int i;
+            for (i = 0; i < statuses.Count; i++)
+            {
+                codes.Add(StatusCodec.Code(statuses[i]));
+            }
+            return this.db.Rooms.Include("RoomType")
+                .Where(r => r.RoomTypeId == roomTypeId && codes.Contains(r.RoomStatusCode))
+                .OrderBy(r => r.RoomNumber)
+                .ToList();
+        }
+
+        public Room LockById(long roomId)
+        {
+            this.db.Database.SqlQuery<long>(
+                "SELECT room_id FROM dbo.Room WITH (UPDLOCK, ROWLOCK) WHERE room_id = @p0",
+                roomId).ToList();
+            return FindById(roomId);
+        }
+
+        public Room Save(Room entity)
+        {
+            if (entity.RoomId == 0)
+            {
+                this.db.Rooms.Add(entity);
+            }
+            this.db.SaveChanges();
+            return entity;
+        }
+    }

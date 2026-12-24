@@ -1,0 +1,10 @@
+# Local secrets — never commit
+.legacyleap/leap.properties
+
+# Parser binary exceeds GitHub's recommended file size
+DotNet4/libs/c_sharp_parser
+
+# OS / editor
+.DS_Store
+*.swp
+*~

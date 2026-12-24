@@ -1,0 +1,31 @@
+[HttpPost]
+        [Route("availability")]
+        public ActionResult CheckAvailability()
+        {
+            try
+            {
+                long roomTypeId = FormLong("room_type_id").Value;
+                DateTime checkIn = FormDate("check_in_date");
+                DateTime checkOut = FormDate("check_out_date");
+                List<Room> rooms = App.Availability.CheckAvailability(roomTypeId, checkIn, checkOut);
+                List<RatePlan> plans = App.RatePlans.FindByRoomTypeId(roomTypeId);
+                PricingBreakdown quote = null;
+                if (plans.Count > 0)
+                {
+                    quote = App.Pricing.CalculateReservationPrice(roomTypeId, plans[0].RatePlanId, checkIn, checkOut);
+                }
+                ViewBag.rooms = rooms;
+                ViewBag.ratePlans = plans;
+                ViewBag.quote = quote;
+                ViewBag.room_type_id = roomTypeId;
+                ViewBag.check_in_date = checkIn.ToString("yyyy-MM-dd");
+                ViewBag.check_out_date = checkOut.ToString("yyyy-MM-dd");
+                ViewBag.guests = App.MasterData.ListGuests();
+                ViewBag.roomTypes = App.MasterData.ListRoomTypes();
+                return View("~/Views/Availability/Index.cshtml");
+            }
+            catch (ValidationException ex)
+            {
+                return RedirectWithError("/availability", ex.Message);
+            }
+        }

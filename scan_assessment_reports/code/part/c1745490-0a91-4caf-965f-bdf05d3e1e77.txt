@@ -1,0 +1,26 @@
+public static bool RoleAllows(string path, UserRole role)
+        {
+            if (path == "/" || path == "/logout" || path == "/forbidden" || path == "/help")
+            {
+                return true;
+            }
+            if (role == UserRole.ADMIN)
+            {
+                return path.StartsWith("/admin/rooms") || path.StartsWith("/admin/users");
+            }
+            if (role == UserRole.MANAGER)
+            {
+                return path.StartsWith("/admin/room-types")
+                    || path.StartsWith("/admin/rate-plans")
+                    || path.StartsWith("/admin/seasonal-rates");
+            }
+            if (role == UserRole.USER)
+            {
+                return path.StartsWith("/availability")
+                    || path.StartsWith("/reservations")
+                    || path.StartsWith("/admin/guests")
+                    || path.StartsWith("/invoices")
+                    || path.StartsWith("/api/");
+            }
+            return false;
+        }

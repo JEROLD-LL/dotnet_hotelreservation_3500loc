@@ -1,0 +1,29 @@
+
+==================================================
+Part: ActiveOverlapStatusesMatchFr008 (TEST-043)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/ReservationStateMachineTest.cs
+==================================================
+[Test]
+        public void ActiveOverlapStatusesMatchFr008()
+        {
+            Assert.IsTrue(ReservationStateMachine.IsActiveOverlapStatus(BookingStatus.PENDING));
+            Assert.IsTrue(ReservationStateMachine.IsActiveOverlapStatus(BookingStatus.CONFIRMED));
+            Assert.IsTrue(ReservationStateMachine.IsActiveOverlapStatus(BookingStatus.CHECKED_IN));
+            Assert.IsFalse(ReservationStateMachine.IsActiveOverlapStatus(BookingStatus.CHECKED_OUT));
+            Assert.IsFalse(ReservationStateMachine.IsActiveOverlapStatus(BookingStatus.CANCELLED));
+        }
+
+==================================================
+Part: ActiveStatuses (SVC-095)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/AvailabilityService.cs
+==================================================
+private static List<BookingStatus> ActiveStatuses()
+        {
+            List<BookingStatus> active = new List<BookingStatus>();
+            active.Add(BookingStatus.PENDING);
+            active.Add(BookingStatus.CONFIRMED);
+            active.Add(BookingStatus.CHECKED_IN);
+            return active;
+        }

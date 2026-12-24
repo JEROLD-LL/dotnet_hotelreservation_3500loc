@@ -1,0 +1,238 @@
+
+==================================================
+Part: LoginInterceptorTest (TEST-044)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/LoginInterceptorTest.cs
+==================================================
+[TestFixture]
+    public class LoginInterceptorTest
+    {
+        [Test]
+        public void AdminSeesRoomsAndUsersOnly()
+        {
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/", UserRole.ADMIN));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/", UserRole.MANAGER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/", UserRole.USER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/help", UserRole.ADMIN));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/admin/rooms", UserRole.ADMIN));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/admin/users", UserRole.ADMIN));
+            Assert.IsFalse(LoginGateFilter.RoleAllows("/reservations", UserRole.ADMIN));
+            Assert.IsFalse(LoginGateFilter.RoleAllows("/admin/room-types", UserRole.ADMIN));
+        }
+
+        [Test]
+        public void ManagerSeesPricingMasterDataOnly()
+        {
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/admin/room-types", UserRole.MANAGER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/admin/seasonal-rates", UserRole.MANAGER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/admin/rate-plans", UserRole.MANAGER));
+            Assert.IsFalse(LoginGateFilter.RoleAllows("/admin/rooms", UserRole.MANAGER));
+            Assert.IsFalse(LoginGateFilter.RoleAllows("/reservations", UserRole.MANAGER));
+            Assert.IsFalse(LoginGateFilter.RoleAllows("/api/availability", UserRole.MANAGER));
+        }
+
+        [Test]
+        public void UserSeesFrontDeskOnly()
+        {
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/reservations/1", UserRole.USER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/invoices/2/pdf", UserRole.USER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/availability", UserRole.USER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/admin/guests", UserRole.USER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/api/availability", UserRole.USER));
+            Assert.IsFalse(LoginGateFilter.RoleAllows("/admin/users", UserRole.USER));
+            Assert.IsFalse(LoginGateFilter.RoleAllows("/admin/room-types", UserRole.USER));
+        }
+
+        [Test]
+        public void PublicPathsDoNotRequireARole()
+        {
+            Assert.IsTrue(LoginGateFilter.IsPublic("/login"));
+            Assert.IsTrue(LoginGateFilter.IsPublic("/logout"));
+            Assert.IsTrue(LoginGateFilter.IsPublic("/css/app.css"));
+            Assert.IsTrue(LoginGateFilter.IsPublic("/js/app.js"));
+            Assert.IsFalse(LoginGateFilter.IsPublic("/"));
+            Assert.IsFalse(LoginGateFilter.IsPublic("/reservations"));
+        }
+    }
+
+==================================================
+Part: FilterConfig (CFG-064)
+Type: configuration
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/App_Start/RouteConfig.cs
+==================================================
+public class FilterConfig
+    {
+        public static void RegisterGlobalFilters(GlobalFilterCollection filters)
+        {
+            filters.Add(new HandleErrorAttribute());
+            filters.Add(new HotelReservation.Web.LoginGateFilter());
+            filters.Add(new HotelReservation.Web.CurrentUserFilter());
+            filters.Add(new HotelReservation.Web.DeskExceptionFilter());
+        }
+    }
+
+==================================================
+Part: RegisterGlobalFilters (PRT-065)
+Type: middlewares
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/App_Start/RouteConfig.cs
+==================================================
+public static void RegisterGlobalFilters(GlobalFilterCollection filters)
+        {
+            filters.Add(new HandleErrorAttribute());
+            filters.Add(new HotelReservation.Web.LoginGateFilter());
+            filters.Add(new HotelReservation.Web.CurrentUserFilter());
+            filters.Add(new HotelReservation.Web.DeskExceptionFilter());
+        }
+
+==================================================
+Part: DeskExceptionFilter (CTRL-225)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Web/DeskExceptionFilter.cs
+==================================================
+public class DeskExceptionFilter : IExceptionFilter
+    {
+        public void OnException(ExceptionContext filterContext)
+        {
+            System.Exception ex = filterContext.Exception;
+            if (!(ex is InvalidStateException) && !(ex is ValidationException))
+            {
+                return;
+            }
+            filterContext.ExceptionHandled = true;
+            string referer = filterContext.HttpContext.Request.Headers["Referer"];
+            if (referer != null && filterContext.HttpContext.Request.HttpMethod == "POST")
+            {
+                filterContext.Controller.TempData["error"] = ex.Message;
+                string path = System.Text.RegularExpressions.Regex.Replace(referer, "^https?://[^/]+", "");
+                if (path.Contains("://"))
+                {
+                    path = "/";
+                }
+                filterContext.Result = new RedirectResult(path);
+                return;
+            }
+            filterContext.Controller.ViewBag.error = ex.Message;
+            filterContext.Result = new ViewResult
+            {
+                ViewName = "~/Views/Home/Error.cshtml",
+                ViewData = filterContext.Controller.ViewData,
+                TempData = filterContext.Controller.TempData
+            };
+        }
+    }
+
+==================================================
+Part: LoginGateFilter (CTRL-227)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Web/LoginGateFilter.cs
+==================================================
+public class LoginGateFilter : ActionFilterAttribute
+    {
+        public override void OnActionExecuting(ActionExecutingContext filterContext)
+        {
+            bool authEnabled = true;
+            string setting = ConfigurationManager.AppSettings["hotel.auth.enabled"];
+            if (setting != null && setting.Equals("false", System.StringComparison.OrdinalIgnoreCase))
+            {
+                authEnabled = false;
+            }
+            if (!authEnabled)
+            {
+                return;
+            }
+            HttpRequestBase request = filterContext.HttpContext.Request;
+            string path = request.Path;
+            string context = request.ApplicationPath;
+            if (context != null && context != "/" && path.StartsWith(context))
+            {
+                path = path.Substring(context.Length);
+            }
+            int semi = path.IndexOf(';');
+            if (semi >= 0)
+            {
+                path = path.Substring(0, semi);
+            }
+            if (string.IsNullOrEmpty(path))
+            {
+                path = "/";
+            }
+            if (IsPublic(path))
+            {
+                return;
+            }
+            HttpSessionStateBase session = filterContext.HttpContext.Session;
+            User user = session == null ? null : session[AuthService.SESSION_USER] as User;
+            if (user == null || string.IsNullOrEmpty(user.UserRoleCode))
+            {
+                filterContext.Result = new RedirectResult(AppendContext(context, "/login"));
+                return;
+            }
+            if (!RoleAllows(path, user.UserRole))
+            {
+                filterContext.Result = new RedirectResult(AppendContext(context, "/forbidden"));
+            }
+        }
+
+        public static bool IsPublic(string path)
+        {
+            return path == "/login"
+                || path == "/logout"
+                || path == "/error"
+                || path.StartsWith("/css/")
+                || path.StartsWith("/js/")
+                || path.StartsWith("/h2-console");
+        }
+
+        public static bool RoleAllows(string path, UserRole role)
+        {
+            if (path == "/" || path == "/logout" || path == "/forbidden" || path == "/help")
+            {
+                return true;
+            }
+            if (role == UserRole.ADMIN)
+            {
+                return path.StartsWith("/admin/rooms") || path.StartsWith("/admin/users");
+            }
+            if (role == UserRole.MANAGER)
+            {
+                return path.StartsWith("/admin/room-types")
+                    || path.StartsWith("/admin/rate-plans")
+                    || path.StartsWith("/admin/seasonal-rates");
+            }
+            if (role == UserRole.USER)
+            {
+                return path.StartsWith("/availability")
+                    || path.StartsWith("/reservations")
+                    || path.StartsWith("/admin/guests")
+                    || path.StartsWith("/invoices")
+                    || path.StartsWith("/api/");
+            }
+            return false;
+        }
+
+        private static string AppendContext(string context, string path)
+        {
+            if (string.IsNullOrEmpty(context) || context == "/")
+            {
+                return path;
+            }
+            return context.TrimEnd('/') + path;
+        }
+    }
+
+==================================================
+Part: CurrentUserFilter (CTRL-232)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Web/LoginGateFilter.cs
+==================================================
+public class CurrentUserFilter : ActionFilterAttribute
+    {
+        public override void OnActionExecuting(ActionExecutingContext filterContext)
+        {
+            HttpSessionStateBase session = filterContext.HttpContext.Session;
+            User user = session == null ? null : session[AuthService.SESSION_USER] as User;
+            filterContext.Controller.ViewBag.currentUser = user;
+            filterContext.Controller.ViewBag.success = filterContext.Controller.TempData["success"];
+            filterContext.Controller.ViewBag.error = filterContext.Controller.TempData["error"];
+        }
+    }

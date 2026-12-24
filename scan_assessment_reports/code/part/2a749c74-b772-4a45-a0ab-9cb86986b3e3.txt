@@ -1,0 +1,8 @@
+public static InvoiceStatus ParseInvoice(string value)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                throw new ArgumentException("invoice_status is required");
+            }
+            return (InvoiceStatus)Enum.Parse(typeof(InvoiceStatus), value);
+        }

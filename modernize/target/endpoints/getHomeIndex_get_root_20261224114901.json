@@ -1,0 +1,618 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Hotel Reservation API - Home Index",
+    "description": "OpenAPI definition for the `GET /` endpoint migrated from the legacy ASP.NET MVC (.NET 4) `HomeController.Index` action (`[HttpGet]`, `[Route(\"\")]`).\n\nThe legacy action takes no input. It reads the logged-in user from the server-side session (`AuthService.SESSION_USER`, exposed as `HotelController.CurrentStaff`) and chooses the home screen by role:\n\n- `ADMIN` - returns the `HomeAdmin` view (no list data).\n- `MANAGER` - returns the `HomeManager` view (no list data).\n- Anonymous caller or `USER` - loads room types, guests and reservations and returns the `Index` (front desk) view.\n\nIn the migrated API the rendered view is represented as a JSON view model whose `view` property identifies the screen.\n\n**Qualified name (legacy):** `HotelReservation.Controllers.HomeController.Index.0`",
+    "termsOfService": "https://example.com/terms",
+    "contact": {
+      "name": "Hotel Reservation Engineering Team",
+      "url": "https://example.com/contact",
+      "email": "engineering@example.com"
+    },
+    "license": {
+      "name": "MIT",
+      "url": "https://opensource.org/licenses/MIT"
+    },
+    "version": "1.0.0"
+  },
+  "externalDocs": {
+    "description": "Legacy source: HotelReservation/Controllers/HomeController.cs (Index action), HotelReservation/Services/MasterDataService.cs, HotelReservation/Repositories/BookingRepositories.cs and HotelReservation/Web/LoginGateFilter.cs",
+    "url": "https://example.com/docs/hotel-reservation-migration"
+  },
+  "servers": [
+    {
+      "url": "https://{host}",
+      "description": "Hotel Reservation application server",
+      "variables": {
+        "host": {
+          "default": "localhost:5001",
+          "description": "Host name and port of the application server"
+        }
+      }
+    }
+  ],
+  "tags": [
+    {
+      "name": "Home",
+      "description": "Home and general web pages of the Hotel Reservation application",
+      "externalDocs": {
+        "description": "Legacy HomeController documentation",
+        "url": "https://example.com/docs/hotel-reservation-migration/home-controller"
+      }
+    }
+  ],
+  "paths": {
+    "/": {
+      "summary": "Role-based home dashboard",
+      "description": "Home dashboard for the current user. The content depends on the role stored in the session.",
+      "get": {
+        "tags": [
+          "Home"
+        ],
+        "summary": "Get the home dashboard for the current role",
+        "description": "Returns the home screen for the caller's role.\n\nAuthentication is optional. The session cookie `ASP.NET_SessionId` identifies the logged-in user (legacy `CurrentStaff`). Requests without a session, or with a session that holds no user, are treated as anonymous and receive the front-desk (`Index`) data, exactly as the legacy action did. The legacy `LoginGateFilter` treats `/` as a public path, so no redirect to `/login` happens.\n\nRole branching (legacy `HomeController.Index`):\n- `ADMIN` -> `HomeAdmin` view. No list data is loaded.\n- `MANAGER` -> `HomeManager` view. No list data is loaded.\n- Anonymous or `USER` -> `Index` view with:\n  - `roomTypes`: `App.MasterData.ListRoomTypes()`, ordered by `roomTypeId` ascending.\n  - `guests`: `App.MasterData.ListGuests()`, ordered by `lastName`, then `firstName`.\n  - `reservations`: `App.Reservations.FindAll()`, ordered by `reservationId` descending, with guest, room, room type and rate plan loaded.\n\nNo request input is accepted and the operation has no side effects. The legacy action has no explicit error handling, so only unexpected failures return `500`.",
+        "externalDocs": {
+          "description": "Legacy HomeController.Index action",
+          "url": "https://example.com/docs/hotel-reservation-migration/home-controller#index"
+        },
+        "operationId": "getHomeIndex(HotelReservation.Controllers.HomeController.Index.0)",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {}
+        ],
+        "responses": {
+          "200": {
+            "description": "The home view model for the caller's role. The `view` property identifies the screen: `HomeAdmin` (ADMIN), `HomeManager` (MANAGER), or `Index` (anonymous and USER, with `roomTypes`, `guests` and `reservations`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/HomeAdminView"
+                    },
+                    {
+                      "$ref": "#/components/schemas/HomeManagerView"
+                    },
+                    {
+                      "$ref": "#/components/schemas/HomeIndexView"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "view",
+                    "mapping": {
+                      "HomeAdmin": "#/components/schemas/HomeAdminView",
+                      "HomeManager": "#/components/schemas/HomeManagerView",
+                      "Index": "#/components/schemas/HomeIndexView"
+                    }
+                  }
+                },
+                "examples": {
+                  "adminHome": {
+                    "summary": "ADMIN caller",
+                    "description": "The legacy action returns the HomeAdmin view. No list data is included.",
+                    "value": {
+                      "view": "HomeAdmin"
+                    }
+                  },
+                  "managerHome": {
+                    "summary": "MANAGER caller",
+                    "description": "The legacy action returns the HomeManager view. No list data is included.",
+                    "value": {
+                      "view": "HomeManager"
+                    }
+                  },
+                  "frontDeskHome": {
+                    "summary": "Anonymous or USER caller",
+                    "description": "The legacy action returns the Index view with room types, guests and reservations.",
+                    "value": {
+                      "view": "Index",
+                      "roomTypes": [
+                        {
+                          "roomTypeId": 1,
+                          "name": "Deluxe",
+                          "description": "King bed, extra space",
+                          "capacity": 2,
+                          "baseRate": 150.00
+                        }
+                      ],
+                      "guests": [
+                        {
+                          "guestId": 1,
+                          "firstName": "Jane",
+                          "lastName": "Doe",
+                          "fullName": "Jane Doe",
+                          "email": "jane.doe@example.com",
+                          "phone": "+1-555-0100",
+                          "address": "123 Main Street, Springfield"
+                        }
+                      ],
+                      "reservations": [
+                        {
+                          "reservationId": 101,
+                          "guestId": 1,
+                          "guest": {
+                            "guestId": 1,
+                            "firstName": "Jane",
+                            "lastName": "Doe",
+                            "fullName": "Jane Doe",
+                            "email": "jane.doe@example.com",
+                            "phone": "+1-555-0100",
+                            "address": "123 Main Street, Springfield"
+                          },
+                          "roomId": 201,
+                          "room": {
+                            "roomId": 201,
+                            "roomTypeId": 1,
+                            "roomType": {
+                              "roomTypeId": 1,
+                              "name": "Deluxe",
+                              "description": "King bed, extra space",
+                              "capacity": 2,
+                              "baseRate": 150.00
+                            },
+                            "roomNumber": "101",
+                            "floor": 1,
+                            "roomStatus": "AVAILABLE"
+                          },
+                          "ratePlanId": 1,
+                          "ratePlan": {
+                            "ratePlanId": 1,
+                            "roomTypeId": 1,
+                            "name": "Flexible",
+                            "description": "Free cancellation until 24 hours before arrival",
+                            "discountPercentage": 0.00
+                          },
+                          "checkInDate": "2026-12-28",
+                          "checkOutDate": "2026-12-30",
+                          "bookingStatus": "PENDING",
+                          "nightlyRate": 150.00,
+                          "totalAmount": 300.00,
+                          "version": 0
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error while loading the home data (room types, guests or reservations) from the data store.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 500,
+                  "error": "Internal Server Error",
+                  "message": "An unexpected error occurred."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "HomeAdminView": {
+        "type": "object",
+        "description": "View model for the ADMIN home screen (legacy view `HomeAdmin`). Carries no list data.",
+        "required": [
+          "view"
+        ],
+        "properties": {
+          "view": {
+            "type": "string",
+            "enum": [
+              "HomeAdmin"
+            ],
+            "description": "Name of the screen to render.",
+            "example": "HomeAdmin"
+          }
+        }
+      },
+      "HomeManagerView": {
+        "type": "object",
+        "description": "View model for the MANAGER home screen (legacy view `HomeManager`). Carries no list data.",
+        "required": [
+          "view"
+        ],
+        "properties": {
+          "view": {
+            "type": "string",
+            "enum": [
+              "HomeManager"
+            ],
+            "description": "Name of the screen to render.",
+            "example": "HomeManager"
+          }
+        }
+      },
+      "HomeIndexView": {
+        "type": "object",
+        "description": "View model for the front-desk home screen (legacy view `Index`). Returned for anonymous callers and for USER role.",
+        "required": [
+          "view",
+          "roomTypes",
+          "guests",
+          "reservations"
+        ],
+        "properties": {
+          "view": {
+            "type": "string",
+            "enum": [
+              "Index"
+            ],
+            "description": "Name of the screen to render.",
+            "example": "Index"
+          },
+          "roomTypes": {
+            "type": "array",
+            "description": "Room type catalogue (legacy `ViewBag.roomTypes`), ordered by `roomTypeId` ascending. Empty array when none exist.",
+            "items": {
+              "$ref": "#/components/schemas/RoomType"
+            }
+          },
+          "guests": {
+            "type": "array",
+            "description": "Guest book (legacy `ViewBag.guests`), ordered by `lastName` then `firstName`. Empty array when none exist.",
+            "items": {
+              "$ref": "#/components/schemas/Guest"
+            }
+          },
+          "reservations": {
+            "type": "array",
+            "description": "Reservations (legacy `ViewBag.reservations`), ordered by `reservationId` descending. Empty array when none exist.",
+            "items": {
+              "$ref": "#/components/schemas/Reservation"
+            }
+          }
+        }
+      },
+      "RoomType": {
+        "type": "object",
+        "description": "A room type in the catalogue (legacy domain entity `HotelReservation.Domain.RoomType`).",
+        "required": [
+          "roomTypeId",
+          "name",
+          "description",
+          "capacity",
+          "baseRate"
+        ],
+        "properties": {
+          "roomTypeId": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true,
+            "description": "Unique identifier of the room type (legacy column `room_type_id`, identity-generated).",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Display name of the room type (legacy column `name`, required).",
+            "example": "Deluxe"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Free-text description of the room type (legacy column `description`, required).",
+            "example": "King bed, extra space"
+          },
+          "capacity": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Guest capacity of the room type (legacy column `capacity`).",
+            "example": 2
+          },
+          "baseRate": {
+            "type": "number",
+            "format": "double",
+            "description": "Base nightly rate of the room type (legacy column `base_rate`, decimal).",
+            "example": 150.00
+          }
+        }
+      },
+      "Guest": {
+        "type": "object",
+        "description": "A hotel guest (legacy domain entity `HotelReservation.Domain.Guest`). Guests are not staff users.",
+        "required": [
+          "guestId",
+          "firstName",
+          "lastName",
+          "email",
+          "phone",
+          "address"
+        ],
+        "properties": {
+          "guestId": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true,
+            "description": "Unique identifier of the guest (legacy column `guest_id`, identity-generated).",
+            "example": 1
+          },
+          "firstName": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "Guest first name (legacy column `first_name`, required).",
+            "example": "Jane"
+          },
+          "lastName": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "Guest last name (legacy column `last_name`, required).",
+            "example": "Doe"
+          },
+          "fullName": {
+            "type": "string",
+            "readOnly": true,
+            "description": "Computed display name, `firstName + \" \" + lastName` (legacy `Guest.FullName`, not stored).",
+            "example": "Jane Doe"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 160,
+            "description": "Guest e-mail address (legacy column `email`, required).",
+            "example": "jane.doe@example.com"
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Guest phone number (legacy column `phone`, required).",
+            "example": "+1-555-0100"
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 250,
+            "description": "Guest postal address (legacy column `address`, required).",
+            "example": "123 Main Street, Springfield"
+          }
+        }
+      },
+      "RatePlan": {
+        "type": "object",
+        "description": "A rate plan for a room type (legacy domain entity `HotelReservation.Domain.RatePlan`). Included with each reservation; the nested room type is not loaded by the legacy query and is therefore not part of this schema.",
+        "required": [
+          "ratePlanId",
+          "roomTypeId",
+          "name",
+          "description",
+          "discountPercentage"
+        ],
+        "properties": {
+          "ratePlanId": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true,
+            "description": "Unique identifier of the rate plan (legacy column `rate_plan_id`, identity-generated).",
+            "example": 1
+          },
+          "roomTypeId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Identifier of the room type this rate plan belongs to (legacy column `room_type_id`).",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Rate plan name (legacy column `name`, required).",
+            "example": "Flexible"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Rate plan description (legacy column `description`, required).",
+            "example": "Free cancellation until 24 hours before arrival"
+          },
+          "discountPercentage": {
+            "type": "number",
+            "format": "double",
+            "description": "Discount percentage applied by the rate plan (legacy column `discount_percentage`, decimal).",
+            "example": 0.00
+          }
+        }
+      },
+      "Room": {
+        "type": "object",
+        "description": "A physical room (legacy domain entity `HotelReservation.Domain.Room`). Included with each reservation together with its room type.",
+        "required": [
+          "roomId",
+          "roomTypeId",
+          "roomNumber",
+          "floor",
+          "roomStatus"
+        ],
+        "properties": {
+          "roomId": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true,
+            "description": "Unique identifier of the room (legacy column `room_id`, identity-generated).",
+            "example": 201
+          },
+          "roomTypeId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Identifier of the room type of this room (legacy column `room_type_id`).",
+            "example": 1
+          },
+          "roomType": {
+            "$ref": "#/components/schemas/RoomType"
+          },
+          "roomNumber": {
+            "type": "string",
+            "maxLength": 20,
+            "description": "Room number as shown to staff (legacy column `room_number`, required).",
+            "example": "101"
+          },
+          "floor": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Floor the room is on (legacy column `floor`).",
+            "example": 1
+          },
+          "roomStatus": {
+            "$ref": "#/components/schemas/RoomStatus"
+          }
+        }
+      },
+      "Reservation": {
+        "type": "object",
+        "description": "A reservation (legacy domain entity `HotelReservation.Domain.Reservation`) with its guest, room and rate plan loaded.",
+        "required": [
+          "reservationId",
+          "guestId",
+          "roomId",
+          "ratePlanId",
+          "checkInDate",
+          "checkOutDate",
+          "bookingStatus",
+          "nightlyRate",
+          "totalAmount",
+          "version"
+        ],
+        "properties": {
+          "reservationId": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true,
+            "description": "Unique identifier of the reservation (legacy column `reservation_id`, identity-generated).",
+            "example": 101
+          },
+          "guestId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Identifier of the guest who holds the reservation (legacy column `guest_id`).",
+            "example": 1
+          },
+          "guest": {
+            "$ref": "#/components/schemas/Guest"
+          },
+          "roomId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Identifier of the reserved room (legacy column `room_id`).",
+            "example": 201
+          },
+          "room": {
+            "$ref": "#/components/schemas/Room"
+          },
+          "ratePlanId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Identifier of the rate plan used for pricing (legacy column `rate_plan_id`).",
+            "example": 1
+          },
+          "ratePlan": {
+            "$ref": "#/components/schemas/RatePlan"
+          },
+          "checkInDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Arrival date (legacy column `check_in_date`, SQL `date`).",
+            "example": "2026-12-28"
+          },
+          "checkOutDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Departure date (legacy column `check_out_date`, SQL `date`).",
+            "example": "2026-12-30"
+          },
+          "bookingStatus": {
+            "$ref": "#/components/schemas/BookingStatus"
+          },
+          "nightlyRate": {
+            "type": "number",
+            "format": "double",
+            "description": "Nightly rate charged for the stay (legacy column `nightly_rate`, decimal).",
+            "example": 150.00
+          },
+          "totalAmount": {
+            "type": "number",
+            "format": "double",
+            "description": "Total amount for the stay (legacy column `total_amount`, decimal).",
+            "example": 300.00
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Concurrency version of the reservation (legacy column `version`, concurrency check).",
+            "example": 0
+          }
+        }
+      },
+      "BookingStatus": {
+        "type": "string",
+        "description": "Lifecycle state of a reservation (legacy enum `HotelReservation.Domain.BookingStatus`, stored by name).",
+        "enum": [
+          "PENDING",
+          "CONFIRMED",
+          "CHECKED_IN",
+          "CHECKED_OUT",
+          "CANCELLED"
+        ],
+        "example": "PENDING"
+      },
+      "RoomStatus": {
+        "type": "string",
+        "description": "Physical status of a room (legacy enum `HotelReservation.Domain.RoomStatus`, stored by name).",
+        "enum": [
+          "AVAILABLE",
+          "OCCUPIED",
+          "MAINTENANCE",
+          "OUT_OF_SERVICE"
+        ],
+        "example": "AVAILABLE"
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "description": "Standard error payload returned for failed requests.",
+        "required": [
+          "status",
+          "error",
+          "message"
+        ],
+        "properties": {
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "description": "HTTP status code.",
+            "example": 500
+          },
+          "error": {
+            "type": "string",
+            "description": "HTTP reason phrase.",
+            "example": "Internal Server Error"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error description.",
+            "example": "An unexpected error occurred."
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "sessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "ASP.NET_SessionId",
+        "description": "Session cookie issued at login. The legacy application stores the authenticated user in the server-side session (AuthService.SESSION_USER). Optional for this endpoint: without it the caller is anonymous and receives the front-desk (Index) view model."
+      }
+    }
+  },
+  "security": [
+    {
+      "sessionCookie": []
+    },
+    {}
+  ]
+}

@@ -1,0 +1,4 @@
+public List<Guest> FindAll()
+        {
+            return this.db.Guests.OrderBy(g => g.LastName).ThenBy(g => g.FirstName).ToList();
+        }

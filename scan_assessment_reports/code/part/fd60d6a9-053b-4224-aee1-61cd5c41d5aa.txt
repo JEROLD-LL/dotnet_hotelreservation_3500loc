@@ -1,0 +1,4 @@
+public User FindByUsername(string username)
+        {
+            return this.db.Users.FirstOrDefault(u => u.Username == username);
+        }

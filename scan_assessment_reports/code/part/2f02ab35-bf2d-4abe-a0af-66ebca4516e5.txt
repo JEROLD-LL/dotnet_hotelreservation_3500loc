@@ -1,0 +1,7 @@
+public static void RegisterGlobalFilters(GlobalFilterCollection filters)
+        {
+            filters.Add(new HandleErrorAttribute());
+            filters.Add(new HotelReservation.Web.LoginGateFilter());
+            filters.Add(new HotelReservation.Web.CurrentUserFilter());
+            filters.Add(new HotelReservation.Web.DeskExceptionFilter());
+        }

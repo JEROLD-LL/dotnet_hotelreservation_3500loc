@@ -1,0 +1,199 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "HotelReservation API",
+    "description": "Migrated API contracts for the HotelReservation monolith (legacy ASP.NET MVC / .NET 4 to .NET 9 Clean Architecture). This document describes the invoice PDF download endpoint `GET /invoices/{invoice_id}/pdf`.",
+    "termsOfService": "https://example.com/terms",
+    "contact": {
+      "name": "HotelReservation Modernization Team",
+      "url": "https://example.com/contact",
+      "email": "dev@example.com"
+    },
+    "license": {
+      "name": "Proprietary",
+      "url": "https://example.com/license"
+    },
+    "version": "1.0.0"
+  },
+  "externalDocs": {
+    "description": "Legacy source reference: HotelReservation.Controllers.FrontDeskController.Pdf",
+    "url": "https://swagger.io/specification/"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000",
+      "description": "Local development server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Invoices",
+      "description": "Invoice folio and invoice document operations",
+      "externalDocs": {
+        "description": "OpenAPI 3.0.3 specification",
+        "url": "https://spec.openapis.org/oas/v3.0.3"
+      }
+    }
+  ],
+  "paths": {
+    "/invoices/{invoice_id}/pdf": {
+      "get": {
+        "tags": [
+          "Invoices"
+        ],
+        "summary": "Download the PDF for an invoice",
+        "description": "Returns the printable PDF of an existing invoice (folio) as a file download. The PDF is generated from the stored invoice, its line items, and its payments.\n\nThe endpoint is read-only: it reprints the existing invoice and never inserts a second invoice or payment. An invoice is only created at check-out.\n\nLegacy behavior: `[HttpGet] [Route(\"invoices/{invoice_id:long}/pdf\")] public ActionResult Pdf(long invoice_id)`. The invoice is looked up by id; if it does not exist a `ValidationException` with the message `Invoice not found` is raised. Line items and payments are loaded for the invoice (ordered by their ids), the PDF is generated, and returned with content type `application/pdf` and the download name `invoice-{invoice_id}.pdf`.\n\nAuthentication: a logged-in session with the USER role is required. Requests without a session are redirected to the login page, and requests from other roles are redirected to the forbidden page.",
+        "operationId": "getInvoicePdf(HotelReservation.Controllers.FrontDeskController.Pdf.1.long)",
+        "parameters": [
+          {
+            "name": "invoice_id",
+            "in": "path",
+            "description": "The unique identifier of the invoice to download as PDF",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "example": 2
+            },
+            "example": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The invoice PDF was generated successfully and is returned as an attachment. The file is named `invoice-{invoice_id}.pdf`.",
+            "headers": {
+              "Content-Disposition": {
+                "description": "Attachment header carrying the download file name",
+                "schema": {
+                  "type": "string",
+                  "example": "attachment; filename=invoice-2.pdf"
+                }
+              }
+            },
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                },
+                "example": "%PDF-1.4 ... (binary PDF content) ..."
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failure. The legacy action raises a ValidationException for invoice lookup problems; the API maps ValidationException to 400 with the standard error body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "ValidationException",
+                  "message": "Invoice not found"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized. No logged-in session exists. The legacy gate redirects these requests to `/login`; the API reports 401 instead.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Unauthorized",
+                  "message": "Authentication is required to download an invoice PDF."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. The logged-in user's role is not allowed to access invoices (only the USER role is permitted). The legacy gate redirects these requests to `/forbidden`; the API reports 403 instead.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Forbidden",
+                  "message": "Your role is not permitted to access invoices."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Invoice not found. No invoice exists with the given invoice_id. The legacy action raises ValidationException(\"Invoice not found\") for this case; the API reports it as 404.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "NotFound",
+                  "message": "Invoice not found"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error. The PDF could not be generated or written (legacy InvalidOperationException \"Could not write invoice PDF\"), or the invoice data could not be read.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "InternalServerError",
+                  "message": "Could not write invoice PDF"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ErrorResponse": {
+        "type": "object",
+        "description": "Standard error body returned for failed requests",
+        "required": [
+          "error",
+          "message"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Error name or category",
+            "example": "NotFound"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message",
+            "example": "Invoice not found"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "cookieAuth": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "ASP.NET_SessionId",
+        "description": "Session cookie issued after login. The session user must have the USER role."
+      }
+    }
+  },
+  "security": [
+    {
+      "cookieAuth": []
+    }
+  ]
+}

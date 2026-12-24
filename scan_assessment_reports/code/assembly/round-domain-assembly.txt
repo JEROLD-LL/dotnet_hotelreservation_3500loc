@@ -1,0 +1,10 @@
+
+==================================================
+Part: Round2 (UTIL-336)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Domain/PricingBreakdown.cs
+==================================================
+public static decimal Round2(decimal value)
+        {
+            return Math.Round(value, 2, MidpointRounding.AwayFromZero);
+        }

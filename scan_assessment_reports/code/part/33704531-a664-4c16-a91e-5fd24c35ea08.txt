@@ -1,0 +1,8 @@
+public static BookingStatus Confirm(BookingStatus current)
+        {
+            if (current != BookingStatus.PENDING)
+            {
+                throw new InvalidStateException("confirmReservation requires booking_status PENDING, found " + current);
+            }
+            return BookingStatus.CONFIRMED;
+        }

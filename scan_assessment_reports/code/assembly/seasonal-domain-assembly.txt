@@ -1,0 +1,212 @@
+
+==================================================
+Part: SeasonalWindowsMustNotOverlapOnPersist (UI-026)
+Type: ui_screen
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/CanonicalWorkflowTest.cs
+==================================================
+[Test]
+        public void SeasonalWindowsMustNotOverlapOnPersist()
+        {
+            SeasonalRate a = new SeasonalRate();
+            a.RoomType = this.standard;
+            a.RoomTypeId = this.standard.RoomTypeId;
+            a.StartDate = new DateTime(2026, 12, 20);
+            a.EndDate = new DateTime(2026, 12, 31);
+            a.RateMultiplier = 1.25m;
+            this.app.MasterData.SaveSeasonalRate(a);
+            SeasonalRate b = new SeasonalRate();
+            b.RoomType = this.standard;
+            b.RoomTypeId = this.standard.RoomTypeId;
+            b.StartDate = new DateTime(2026, 12, 25);
+            b.EndDate = new DateTime(2027, 1, 2);
+            b.RateMultiplier = 1.40m;
+            Assert.Throws<ValidationException>(delegate
+            {
+                this.app.MasterData.SaveSeasonalRate(b);
+            });
+        }
+
+==================================================
+Part: SaveSeasonalRate (SVC-130)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/MasterDataService.cs
+==================================================
+public SeasonalRate SaveSeasonalRate(SeasonalRate entity)
+        {
+            if (entity.EndDate < entity.StartDate)
+            {
+                throw new ValidationException("end_date must be on or after start_date");
+            }
+            if (entity.RateMultiplier <= 0m)
+            {
+                throw new ValidationException("rate_multiplier must be > 0");
+            }
+            List<SeasonalRate> existing = this.seasonalRateRepository.FindByRoomTypeId(entity.RoomTypeId);
+            int i;
+            for (i = 0; i < existing.Count; i++)
+            {
+                SeasonalRate other = existing[i];
+                if (entity.SeasonalRateId != 0 && entity.SeasonalRateId == other.SeasonalRateId)
+                {
+                    continue;
+                }
+                if (other.OverlapsWindow(entity.StartDate, entity.EndDate))
+                {
+                    throw new ValidationException("SeasonalRate windows for the same room_type_id must not overlap");
+                }
+            }
+            return this.seasonalRateRepository.Save(entity);
+        }
+
+==================================================
+Part: ListSeasonalRates (SVC-135)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/MasterDataService.cs
+==================================================
+public List<SeasonalRate> ListSeasonalRates()
+        {
+            return this.seasonalRateRepository.FindAll();
+        }
+
+==================================================
+Part: Seasonal (CTRL-172)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/AdminController.cs
+==================================================
+[HttpGet]
+        [Route("admin/seasonal-rates")]
+        public ActionResult Seasonal()
+        {
+            ViewBag.items = App.MasterData.ListSeasonalRates();
+            ViewBag.roomTypes = App.MasterData.ListRoomTypes();
+            return View("SeasonalRates");
+        }
+
+==================================================
+Part: SaveSeasonal (CTRL-173)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/AdminController.cs
+==================================================
+[HttpPost]
+        [Route("admin/seasonal-rates")]
+        public ActionResult SaveSeasonal()
+        {
+            try
+            {
+                long? id = FormLong("seasonal_rate_id");
+                SeasonalRate entity = id.HasValue ? App.SeasonalRates.FindById(id.Value) : new SeasonalRate();
+                if (entity == null)
+                {
+                    entity = new SeasonalRate();
+                }
+                RoomType type = App.RoomTypes.FindById(FormLong("room_type_id").Value);
+                if (type == null)
+                {
+                    throw new ValidationException("RoomType not found");
+                }
+                entity.RoomType = type;
+                entity.RoomTypeId = type.RoomTypeId;
+                entity.StartDate = FormDate("start_date");
+                entity.EndDate = FormDate("end_date");
+                entity.RateMultiplier = decimal.Parse(Form("rate_multiplier"));
+                App.MasterData.SaveSeasonalRate(entity);
+                return RedirectWithSuccess("/admin/seasonal-rates", "SeasonalRate saved");
+            }
+            catch (System.Exception ex)
+            {
+                return CatchDesk(ex, "/admin/seasonal-rates");
+            }
+        }
+
+==================================================
+Part: SeasonalRateRepository (REPO-277)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/MasterRepositories.cs
+==================================================
+public class SeasonalRateRepository
+    {
+        private readonly HotelDbContext db;
+
+        public SeasonalRateRepository(HotelDbContext db)
+        {
+            this.db = db;
+        }
+
+        public SeasonalRate FindById(long seasonalRateId)
+        {
+            return this.db.SeasonalRates.Include("RoomType").FirstOrDefault(s => s.SeasonalRateId == seasonalRateId);
+        }
+
+        public List<SeasonalRate> FindAll()
+        {
+            return this.db.SeasonalRates.Include("RoomType").OrderBy(s => s.StartDate).ToList();
+        }
+
+        public List<SeasonalRate> FindByRoomTypeId(long roomTypeId)
+        {
+            return this.db.SeasonalRates.Include("RoomType")
+                .Where(s => s.RoomTypeId == roomTypeId)
+                .OrderBy(s => s.StartDate)
+                .ToList();
+        }
+
+        public SeasonalRate Save(SeasonalRate entity)
+        {
+            if (entity.SeasonalRateId == 0)
+            {
+                this.db.SeasonalRates.Add(entity);
+            }
+            this.db.SaveChanges();
+            return entity;
+        }
+    }
+
+==================================================
+Part: SeasonalRateRepository (REPO-282)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/MasterRepositories.cs
+==================================================
+public SeasonalRateRepository(HotelDbContext db)
+        {
+            this.db = db;
+        }
+
+==================================================
+Part: SeasonalRate (PRT-326)
+Type: model
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Domain/SeasonalRate.cs
+==================================================
+[Table("SeasonalRate")]
+    public class SeasonalRate
+    {
+        [Key]
+        [Column("seasonal_rate_id")]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public long SeasonalRateId { get; set; }
+
+        [Column("room_type_id")]
+        public long RoomTypeId { get; set; }
+
+        [ForeignKey("RoomTypeId")]
+        public virtual RoomType RoomType { get; set; }
+
+        [Column("start_date", TypeName = "date")]
+        public DateTime StartDate { get; set; }
+
+        [Column("end_date", TypeName = "date")]
+        public DateTime EndDate { get; set; }
+
+        [Column("rate_multiplier")]
+        public decimal RateMultiplier { get; set; }
+
+        public bool Covers(DateTime night)
+        {
+            DateTime d = night.Date;
+            return this.StartDate.Date <= d && d <= this.EndDate.Date;
+        }
+
+        public bool OverlapsWindow(DateTime otherStart, DateTime otherEnd)
+        {
+            return this.StartDate.Date <= otherEnd.Date && otherStart.Date <= this.EndDate.Date;
+        }
+    }

@@ -1,0 +1,41 @@
+
+==================================================
+Part: PricingUsesTaxTenPercentAndAverageNightlyRate (TEST-025)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/CanonicalWorkflowTest.cs
+==================================================
+[Test]
+        public void PricingUsesTaxTenPercentAndAverageNightlyRate()
+        {
+            PricingBreakdown breakdown = this.app.Pricing.CalculateReservationPrice(
+                this.standard.RoomTypeId, this.rack.RatePlanId,
+                new DateTime(2026, 8, 22), new DateTime(2026, 8, 24));
+            Assert.AreEqual(2, breakdown.Nights);
+            Assert.AreEqual(200.00m, breakdown.Subtotal);
+            Assert.AreEqual(20.00m, breakdown.TaxAmount);
+            Assert.AreEqual(220.00m, breakdown.TotalAmount);
+            Assert.AreEqual(100.00m, breakdown.NightlyRate);
+        }
+
+==================================================
+Part: RequireDiscountPercent (UI-141)
+Type: ui_screen
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/CanonicalValidators.cs
+==================================================
+public static void RequireDiscountPercent(decimal? discount)
+        {
+            if (!discount.HasValue || discount.Value < 0m || discount.Value > 100m)
+            {
+                throw new ValidationException("discount_percentage must be 0-100");
+            }
+        }
+
+==================================================
+Part: Percent (UTIL-303)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Pdf/InvoicePdfGenerator.cs
+==================================================
+private string Percent(decimal rate)
+        {
+            return (rate * 100m).ToString("0.##") + "%";
+        }

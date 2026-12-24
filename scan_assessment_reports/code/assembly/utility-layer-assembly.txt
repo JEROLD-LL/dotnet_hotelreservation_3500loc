@@ -1,0 +1,62 @@
+
+==================================================
+Part: CreateDatabase (REPO-014)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/CanonicalWorkflowTest.cs
+==================================================
+[OneTimeSetUp]
+        public void CreateDatabase()
+        {
+            TestHarness.EnsureSchema();
+        }
+
+==================================================
+Part: EnsureDatabase (REPO-222)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Data/SchemaBootstrap.cs
+==================================================
+public static void EnsureDatabase(string connectionString)
+        {
+            SqlException last = null;
+            int attempt;
+            for (attempt = 0; attempt < 20; attempt++)
+            {
+                try
+                {
+                    TryEnsureDatabase(connectionString);
+                    return;
+                }
+                catch (SqlException ex)
+                {
+                    last = ex;
+                    Thread.Sleep(2000);
+                }
+            }
+            if (last != null)
+            {
+                throw last;
+            }
+        }
+
+==================================================
+Part: TryEnsureDatabase (REPO-223)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Data/SchemaBootstrap.cs
+==================================================
+private static void TryEnsureDatabase(string connectionString)
+        {
+            SqlConnectionStringBuilder builder = new SqlConnectionStringBuilder(connectionString);
+            string catalog = builder.InitialCatalog;
+            builder.InitialCatalog = "master";
+            using (SqlConnection conn = new SqlConnection(builder.ConnectionString))
+            {
+                conn.Open();
+                using (SqlCommand cmd = conn.CreateCommand())
+                {
+                    cmd.CommandText =
+                        "IF DB_ID(@name) IS NULL CREATE DATABASE [" + catalog.Replace("]", "]]") + "]";
+                    cmd.Parameters.AddWithValue("@name", catalog);
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }

@@ -1,0 +1,5 @@
+public class InvoiceRow
+    {
+        public Invoice Invoice { get; set; }
+        public decimal Remaining { get; set; }
+    }

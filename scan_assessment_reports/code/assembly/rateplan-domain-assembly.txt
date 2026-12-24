@@ -1,0 +1,157 @@
+
+==================================================
+Part: SaveRatePlan (SVC-129)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/MasterDataService.cs
+==================================================
+public RatePlan SaveRatePlan(RatePlan entity)
+        {
+            CanonicalValidators.RequireDiscountPercent(entity.DiscountPercentage);
+            return this.ratePlanRepository.Save(entity);
+        }
+
+==================================================
+Part: ListRatePlans (SVC-134)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/MasterDataService.cs
+==================================================
+public List<RatePlan> ListRatePlans()
+        {
+            return this.ratePlanRepository.FindAll();
+        }
+
+==================================================
+Part: RatePlans (CTRL-170)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/AdminController.cs
+==================================================
+[HttpGet]
+        [Route("admin/rate-plans")]
+        public ActionResult RatePlans()
+        {
+            ViewBag.items = App.MasterData.ListRatePlans();
+            ViewBag.roomTypes = App.MasterData.ListRoomTypes();
+            return View("RatePlans");
+        }
+
+==================================================
+Part: SaveRatePlan (CTRL-171)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/AdminController.cs
+==================================================
+[HttpPost]
+        [Route("admin/rate-plans")]
+        public ActionResult SaveRatePlan()
+        {
+            try
+            {
+                long? id = FormLong("rate_plan_id");
+                RatePlan entity = id.HasValue ? App.RatePlans.FindById(id.Value) : new RatePlan();
+                if (entity == null)
+                {
+                    entity = new RatePlan();
+                }
+                RoomType type = App.RoomTypes.FindById(FormLong("room_type_id").Value);
+                if (type == null)
+                {
+                    throw new ValidationException("RoomType not found");
+                }
+                entity.RoomType = type;
+                entity.RoomTypeId = type.RoomTypeId;
+                entity.Name = Form("name");
+                entity.Description = Form("description");
+                entity.DiscountPercentage = decimal.Parse(Form("discount_percentage"));
+                App.MasterData.SaveRatePlan(entity);
+                return RedirectWithSuccess("/admin/rate-plans", "RatePlan saved");
+            }
+            catch (System.Exception ex)
+            {
+                return CatchDesk(ex, "/admin/rate-plans");
+            }
+        }
+
+==================================================
+Part: RatePlanRepository (REPO-271)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/MasterRepositories.cs
+==================================================
+public class RatePlanRepository
+    {
+        private readonly HotelDbContext db;
+
+        public RatePlanRepository(HotelDbContext db)
+        {
+            this.db = db;
+        }
+
+        public RatePlan FindById(long ratePlanId)
+        {
+            return this.db.RatePlans.Include("RoomType").FirstOrDefault(p => p.RatePlanId == ratePlanId);
+        }
+
+        public List<RatePlan> FindAll()
+        {
+            return this.db.RatePlans.Include("RoomType").OrderBy(p => p.RatePlanId).ToList();
+        }
+
+        public List<RatePlan> FindByRoomTypeId(long roomTypeId)
+        {
+            return this.db.RatePlans.Include("RoomType")
+                .Where(p => p.RoomTypeId == roomTypeId)
+                .OrderBy(p => p.RatePlanId)
+                .ToList();
+        }
+
+        public RatePlan Save(RatePlan entity)
+        {
+            if (entity.RatePlanId == 0)
+            {
+                this.db.RatePlans.Add(entity);
+            }
+            this.db.SaveChanges();
+            return entity;
+        }
+    }
+
+==================================================
+Part: RatePlanRepository (REPO-276)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/MasterRepositories.cs
+==================================================
+public RatePlanRepository(HotelDbContext db)
+        {
+            this.db = db;
+        }
+
+==================================================
+Part: RatePlan (PRT-307)
+Type: model
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Domain/RatePlan.cs
+==================================================
+[Table("RatePlan")]
+    public class RatePlan
+    {
+        [Key]
+        [Column("rate_plan_id")]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public long RatePlanId { get; set; }
+
+        [Column("room_type_id")]
+        public long RoomTypeId { get; set; }
+
+        [ForeignKey("RoomTypeId")]
+        public virtual RoomType RoomType { get; set; }
+
+        [Column("name")]
+        [Required]
+        [MaxLength(120)]
+        public string Name { get; set; }
+
+        [Column("description")]
+        [Required]
+        [MaxLength(500)]
+        public string Description { get; set; }
+
+        [Column("discount_percentage")]
+        public decimal DiscountPercentage { get; set; }
+    }

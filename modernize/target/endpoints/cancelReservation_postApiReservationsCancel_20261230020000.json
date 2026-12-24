@@ -1,0 +1,253 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Hotel Reservation API",
+    "description": "API contract for the Hotel Reservation system, migrated from the legacy .NET Framework 4 `HotelApiController`. This document describes the reservation cancellation endpoint.",
+    "termsOfService": "https://example.com/terms",
+    "contact": {
+      "name": "Hotel Reservation Team",
+      "url": "https://example.com/contact",
+      "email": "support@example.com"
+    },
+    "license": {
+      "name": "Proprietary",
+      "url": "https://example.com/license"
+    },
+    "version": "1.0.0"
+  },
+  "externalDocs": {
+    "description": "Hotel Reservation documentation",
+    "url": "https://example.com/docs/hotel-reservation"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Local development server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Reservations",
+      "description": "Operations that manage the reservation lifecycle",
+      "externalDocs": {
+        "description": "Reservations documentation",
+        "url": "https://example.com/docs/hotel-reservation/reservations"
+      }
+    }
+  ],
+  "paths": {
+    "/api/reservations/{reservation_id}/cancel": {
+      "post": {
+        "tags": [
+          "Reservations"
+        ],
+        "summary": "Cancel a reservation",
+        "description": "Cancels an existing reservation by changing its booking status to `CANCELLED`.\n\n**Business rules**\n- Only reservations in `PENDING` or `CONFIRMED` status can be cancelled.\n- Reservations in `CHECKED_IN`, `CHECKED_OUT`, or `CANCELLED` status are rejected with **409 Conflict** (`InvalidStateException`).\n- If the reservation does not exist, the response is **400 Bad Request** with error `ValidationException` (legacy behavior).\n- The status change and save run inside a database transaction. The `version` column is used for optimistic concurrency.\n- An audit trace entry is written for each successful cancellation.\n- The request has no body. The legacy controller does not enforce authentication or authorization.",
+        "operationId": "cancelReservation(HotelReservation.Controllers.HotelApiController.Cancel.1.long)",
+        "parameters": [
+          {
+            "name": "reservation_id",
+            "in": "path",
+            "description": "Identifier of the reservation to cancel. Must be a 64-bit integer (the legacy route uses the `:long` constraint).",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "example": 1001
+            },
+            "example": 1001
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The reservation was cancelled. The response contains the updated reservation with `bookingStatus` set to `CANCELLED`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reservation"
+                },
+                "example": {
+                  "reservationId": 1001,
+                  "guestId": 12,
+                  "roomId": 101,
+                  "ratePlanId": 3,
+                  "checkInDate": "2026-02-10",
+                  "checkOutDate": "2026-02-12",
+                  "bookingStatusCode": "CANCELLED",
+                  "bookingStatus": "CANCELLED",
+                  "nightlyRate": 120.00,
+                  "totalAmount": 240.00,
+                  "version": 2
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failure. Returned when the reservation does not exist (`Reservation not found: {id}`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "ValidationException",
+                  "message": "Reservation not found: 1001"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Invalid state transition. Returned when the reservation is not in `PENDING` or `CONFIRMED` status (for example `CHECKED_IN`, `CHECKED_OUT`, or `CANCELLED`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "InvalidStateException",
+                  "message": "cancelReservation requires PENDING or CONFIRMED, found CHECKED_IN"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error. Returned for unhandled failures such as database errors or concurrency conflicts that are not mapped to a validation or state error."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Reservation": {
+        "type": "object",
+        "description": "A hotel reservation as returned by the cancel operation. Property names are camelCase, enum values are strings, and dates use the `yyyy-MM-dd` format.",
+        "required": [
+          "reservationId",
+          "guestId",
+          "roomId",
+          "ratePlanId",
+          "checkInDate",
+          "checkOutDate",
+          "bookingStatusCode",
+          "bookingStatus",
+          "nightlyRate",
+          "totalAmount",
+          "version"
+        ],
+        "properties": {
+          "reservationId": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true,
+            "description": "Unique identifier of the reservation.",
+            "example": 1001
+          },
+          "guestId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Identifier of the guest who owns the reservation.",
+            "example": 12
+          },
+          "roomId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Identifier of the reserved room.",
+            "example": 101
+          },
+          "ratePlanId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Identifier of the rate plan used to price the reservation.",
+            "example": 3
+          },
+          "checkInDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Check-in date (yyyy-MM-dd).",
+            "example": "2026-02-10"
+          },
+          "checkOutDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Check-out date (yyyy-MM-dd).",
+            "example": "2026-02-12"
+          },
+          "bookingStatusCode": {
+            "type": "string",
+            "maxLength": 32,
+            "description": "Stored booking status code. Same value as `bookingStatus`.",
+            "example": "CANCELLED"
+          },
+          "bookingStatus": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "CONFIRMED",
+              "CHECKED_IN",
+              "CHECKED_OUT",
+              "CANCELLED"
+            ],
+            "description": "Current booking status of the reservation.",
+            "example": "CANCELLED"
+          },
+          "nightlyRate": {
+            "type": "number",
+            "description": "Nightly room rate (decimal value serialized as a JSON number).",
+            "example": 120.00
+          },
+          "totalAmount": {
+            "type": "number",
+            "description": "Total amount for the stay (decimal value serialized as a JSON number).",
+            "example": 240.00
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "description": "Concurrency version. Incremented on every successful save.",
+            "example": 2
+          },
+          "guest": {
+            "type": "object",
+            "nullable": true,
+            "description": "Guest navigation object. Included only when the guest is loaded.",
+            "additionalProperties": true
+          },
+          "room": {
+            "type": "object",
+            "nullable": true,
+            "description": "Room navigation object. Included only when the room is loaded.",
+            "additionalProperties": true
+          },
+          "ratePlan": {
+            "type": "object",
+            "nullable": true,
+            "description": "Rate plan navigation object. Included only when the rate plan is loaded.",
+            "additionalProperties": true
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "description": "Error body returned for validation and invalid-state failures.",
+        "required": [
+          "error",
+          "message"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Error type name.",
+            "example": "ValidationException"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message.",
+            "example": "Reservation not found: 1001"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+# IIS + .NET Framework 4.8 site. Requires Docker Desktop Windows containers.
+# Official SQL Server images are Linux-only, so this compose file does not start a database.
+# Start SQL Server first (SQL Express on the host, or the Linux compose file while in Linux-engine mode),
+# then switch to Windows containers and run:
+#   docker compose -f docker-compose.windows.yml up --build
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: hotel-web
+    ports:
+      - "8080:80"
+    environment:
+      HOTEL_DB: "Server=host.docker.internal,1433;Database=HotelReservation;User Id=sa;Password=Hotel_Res_48!;MultipleActiveResultSets=True;Encrypt=False"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

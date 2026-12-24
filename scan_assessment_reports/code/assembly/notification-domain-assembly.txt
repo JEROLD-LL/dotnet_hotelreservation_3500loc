@@ -1,0 +1,29 @@
+
+==================================================
+Part: DiscountAndCapacityAndEmail (TEST-004)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/CanonicalValidatorsTest.cs
+==================================================
+[Test]
+        public void DiscountAndCapacityAndEmail()
+        {
+            CanonicalValidators.RequireDiscountPercent(10m);
+            Assert.Throws<ValidationException>(delegate { CanonicalValidators.RequireDiscountPercent(101m); });
+            CanonicalValidators.RequirePositiveCapacity(1);
+            Assert.Throws<ValidationException>(delegate { CanonicalValidators.RequirePositiveCapacity(0); });
+            CanonicalValidators.RequireEmail("ada@example.com");
+            Assert.Throws<ValidationException>(delegate { CanonicalValidators.RequireEmail("no-at"); });
+        }
+
+==================================================
+Part: RequireEmail (UI-143)
+Type: ui_screen
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/CanonicalValidators.cs
+==================================================
+public static void RequireEmail(string email)
+        {
+            if (string.IsNullOrEmpty(email) || email.Trim().Length == 0 || email.IndexOf('@') < 1)
+            {
+                throw new ValidationException("email is required");
+            }
+        }

@@ -1,0 +1,6 @@
+[HttpGet]
+        [Route("error")]
+        public ActionResult ErrorPage()
+        {
+            return View("Error");
+        }

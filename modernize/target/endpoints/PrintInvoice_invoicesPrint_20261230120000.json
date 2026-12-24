@@ -1,0 +1,121 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Hotel Reservation API - Invoice Print",
+    "description": "OpenAPI definition for the printable guest folio endpoint migrated from the legacy ASP.NET MVC `FrontDeskController.PrintInvoice` action.\n\nThe endpoint looks up an invoice by its identifier and renders a printer-friendly HTML folio containing the guest and stay details, the invoice line items, the totals (subtotal, tax, total), the remaining balance (total amount minus the sum of `SUCCESSFUL` payments, rounded to 2 decimals), and the list of `SUCCESSFUL` payments.\n\nIf the invoice does not exist, a `ValidationException` is raised with the message `Invoice not found`. For GET requests the legacy desk exception filter renders the shared error page, so the HTTP status code remains `200`.",
+    "termsOfService": "https://example.com/terms",
+    "contact": {
+      "name": "Hotel Reservation Engineering Team",
+      "url": "https://example.com/contact",
+      "email": "engineering@example.com"
+    },
+    "license": {
+      "name": "Proprietary",
+      "url": "https://example.com/license"
+    },
+    "version": "1.0.0"
+  },
+  "externalDocs": {
+    "description": "Hotel Reservation legacy-to-modern migration documentation",
+    "url": "https://example.com/docs/hotel-reservation-migration"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000",
+      "description": "Local development server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Invoices",
+      "description": "Operations for viewing and printing guest invoices (folios)",
+      "externalDocs": {
+        "description": "Invoice and payment workflow",
+        "url": "https://example.com/docs/hotel-reservation-migration/invoices"
+      }
+    }
+  ],
+  "paths": {
+    "/invoices/{invoice_id}/print": {
+      "get": {
+        "tags": [
+          "Invoices"
+        ],
+        "summary": "Print an invoice (guest folio)",
+        "description": "Returns a printer-friendly HTML guest folio for the invoice identified by `invoice_id`.\n\nThe folio shows:\n- Invoice number, status and issue date\n- Guest billing details and stay details (room, dates, reservation number)\n- Line items (description, quantity, unit price, amount)\n- Subtotal, tax, total and balance due (remaining balance)\n- All `SUCCESSFUL` payments (when, method, amount, reference)\n\nAccess requires an authenticated session. Users with the `USER` role may access `/invoices/*` paths.\n\n**Legacy behavior notes:**\n- Unknown `invoice_id` raises `ValidationException(\"Invoice not found\")`. The legacy desk exception filter renders the shared error page with HTTP status `200`.\n- Unauthenticated requests are redirected (`302`) to `/login`.\n- Authenticated users whose role is not allowed on this path are redirected (`302`) to `/forbidden`.",
+        "operationId": "printInvoice(HotelReservation.Controllers.FrontDeskController.PrintInvoice.1.long)",
+        "parameters": [
+          {
+            "name": "invoice_id",
+            "in": "path",
+            "description": "Unique identifier of the invoice to print. Legacy route constraint: `{invoice_id:long}`.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "example": 1001
+            },
+            "example": 1001
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The printable HTML guest folio for the invoice. When the invoice is not found, this status is also returned with the shared HTML error page (legacy behavior).",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string",
+                  "description": "Complete HTML document rendered from the legacy `Views/Invoices/Print.cshtml` view (or `Views/Home/Error.cshtml` error page when the invoice is not found)."
+                },
+                "example": "<!DOCTYPE html>\n<html>\n<head>\n    <meta charset=\"UTF-8\" />\n    <title>Guest folio · Hotel Reservation</title>\n</head>\n<body class=\"folio-body\">\n<article class=\"folio\">\n    <header class=\"folio-head\">\n        <p class=\"folio-number\">#1001</p>\n        <span class=\"pill st-PARTIALLY_PAID\">PARTIALLY_PAID</span>\n    </header>\n    <section class=\"folio-grid\">\n        <h2>Jane Doe</h2>\n    </section>\n    <aside class=\"folio-totals\">\n        <div><span>Subtotal</span><strong>200.00</strong></div>\n        <div><span>Tax</span><strong>20.00</strong></div>\n        <div class=\"folio-grand\"><span>Total</span><strong>220.00</strong></div>\n        <div><span>Balance due</span><strong>120.00</strong></div>\n    </aside>\n</article>\n</body>\n</html>"
+              }
+            }
+          },
+          "302": {
+            "description": "Redirect. Returned when the request is not authenticated (redirects to `/login`) or when the authenticated user's role is not allowed on this path (redirects to `/forbidden`).",
+            "headers": {
+              "Location": {
+                "description": "Target URL of the redirect: `/login` for anonymous requests or `/forbidden` for role violations.",
+                "schema": {
+                  "type": "string",
+                  "example": "/login"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error. Returned for unexpected failures (for example a database error while loading the invoice, line items, payments or computing the remaining balance). Only validation-type errors are converted to the error page.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string",
+                  "description": "Generic error response body."
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "cookieAuth": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "HotelStaffSession",
+        "description": "Session cookie issued after login (legacy `sessionState` cookie name from Web.config). The session user must be logged in; role-based path access is enforced by the login gate."
+      }
+    }
+  },
+  "security": [
+    {
+      "cookieAuth": []
+    }
+  ]
+}

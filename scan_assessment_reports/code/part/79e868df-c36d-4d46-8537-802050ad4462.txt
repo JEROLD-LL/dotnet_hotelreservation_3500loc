@@ -1,0 +1,6 @@
+public RoomType SaveRoomType(RoomType entity)
+        {
+            CanonicalValidators.RequirePositiveCapacity(entity.Capacity);
+            CanonicalValidators.RequireNonNegativeMoney(entity.BaseRate, "base_rate");
+            return this.roomTypeRepository.Save(entity);
+        }

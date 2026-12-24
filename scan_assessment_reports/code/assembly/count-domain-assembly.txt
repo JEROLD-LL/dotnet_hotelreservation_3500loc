@@ -1,0 +1,49 @@
+
+==================================================
+Part: DiscountAndCapacityAndEmail (TEST-004)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/CanonicalValidatorsTest.cs
+==================================================
+[Test]
+        public void DiscountAndCapacityAndEmail()
+        {
+            CanonicalValidators.RequireDiscountPercent(10m);
+            Assert.Throws<ValidationException>(delegate { CanonicalValidators.RequireDiscountPercent(101m); });
+            CanonicalValidators.RequirePositiveCapacity(1);
+            Assert.Throws<ValidationException>(delegate { CanonicalValidators.RequirePositiveCapacity(0); });
+            CanonicalValidators.RequireEmail("ada@example.com");
+            Assert.Throws<ValidationException>(delegate { CanonicalValidators.RequireEmail("no-at"); });
+        }
+
+==================================================
+Part: RequireDiscountPercent (UI-141)
+Type: ui_screen
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/CanonicalValidators.cs
+==================================================
+public static void RequireDiscountPercent(decimal? discount)
+        {
+            if (!discount.HasValue || discount.Value < 0m || discount.Value > 100m)
+            {
+                throw new ValidationException("discount_percentage must be 0-100");
+            }
+        }
+
+==================================================
+Part: Count (REPO-261)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/MasterRepositories.cs
+==================================================
+public long Count()
+        {
+            return this.db.RoomTypes.Count();
+        }
+
+==================================================
+Part: Count (REPO-292)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/MasterRepositories.cs
+==================================================
+public long Count()
+        {
+            return this.db.Users.Count();
+        }

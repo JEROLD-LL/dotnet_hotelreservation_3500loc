@@ -1,0 +1,5 @@
+public RatePlan SaveRatePlan(RatePlan entity)
+        {
+            CanonicalValidators.RequireDiscountPercent(entity.DiscountPercentage);
+            return this.ratePlanRepository.Save(entity);
+        }

@@ -1,0 +1,287 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Hotel Reservation API - Availability",
+    "description": "API endpoint migrated from the legacy ASP.NET MVC 4 `HotelApiController.Availability` action (`[HttpGet] [Route(\"api/availability\")]`).\n\nReturns the rooms of a given room type that have **no overlapping active reservation** (status `PENDING`, `CONFIRMED`, or `CHECKED_IN`) for the requested stay, and whose room status is `AVAILABLE` or `OCCUPIED`.\n\nThe legacy implementation also writes an audit trace entry (`AUDIT AvailabilityService.checkAvailability ...`) for every successful call.",
+    "version": "1.0.0",
+    "license": {
+      "name": "Proprietary",
+      "url": "https://example.com/license"
+    }
+  },
+  "externalDocs": {
+    "description": "Legacy source reference: HotelReservation/Controllers/HotelApiController.cs (Availability)",
+    "url": "https://example.com/docs/hotel-reservation"
+  },
+  "servers": [
+    {
+      "url": "https://localhost:5001",
+      "description": "Local development server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Availability",
+      "description": "Room availability lookup for a room type and stay dates"
+    }
+  ],
+  "paths": {
+    "/api/availability": {
+      "get": {
+        "tags": [
+          "Availability"
+        ],
+        "summary": "Check room availability by room type and stay dates",
+        "description": "Returns the list of rooms of the requested room type that are free for the full stay window `[check_in_date, check_out_date)`.\n\n**Business rules (from legacy code):**\n- `check_in_date` and `check_out_date` are truncated to the date part (time is ignored).\n- `check_out_date` must be strictly after `check_in_date`; otherwise a `400` with error `ValidationException` is returned.\n- Only rooms with room status `AVAILABLE` or `OCCUPIED` are candidates. Rooms in `MAINTENANCE` or `OUT_OF_SERVICE` are excluded.\n- A room is excluded if any active reservation (`PENDING`, `CONFIRMED`, `CHECKED_IN`) overlaps the requested window. Overlap rule: `existing.check_in < requested.check_out AND existing.check_out > requested.check_in`.\n- Results are ordered by `roomNumber` ascending.\n- If no room matches, an empty array is returned with status `200`.\n\n**Authentication:** Requires a logged-in session (cookie `ASP.NET_SessionId`). The legacy global `LoginGateFilter` allows `/api/*` only for the `USER` role.",
+        "operationId": "getAvailability(HotelReservation.Controllers.HotelApiController.Availability.0)",
+        "parameters": [
+          {
+            "name": "room_type_id",
+            "in": "query",
+            "description": "Identifier of the room type to check. Legacy source: `FormLong(\"room_type_id\").Value`.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1,
+              "example": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "check_in_date",
+            "in": "query",
+            "description": "Check-in date of the stay (inclusive). Legacy source: `FormDate(\"check_in_date\")`, parsed with `DateTime.Parse(...).Date`.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2025-06-01"
+            },
+            "example": "2025-06-01"
+          },
+          {
+            "name": "check_out_date",
+            "in": "query",
+            "description": "Check-out date of the stay (exclusive). Must be later than `check_in_date`. Legacy source: `FormDate(\"check_out_date\")`.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2025-06-03"
+            },
+            "example": "2025-06-03"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of rooms of the requested room type that are available for the stay. Returns an empty array when no room is available.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Room"
+                  }
+                },
+                "example": [
+                  {
+                    "roomId": 101,
+                    "roomTypeId": 1,
+                    "roomType": {
+                      "roomTypeId": 1,
+                      "name": "Deluxe King",
+                      "description": "King-size bed, city view",
+                      "capacity": 2,
+                      "baseRate": 150.00
+                    },
+                    "roomNumber": "101",
+                    "floor": 1,
+                    "roomStatusCode": "AVAILABLE",
+                    "roomStatus": "AVAILABLE"
+                  },
+                  {
+                    "roomId": 102,
+                    "roomTypeId": 1,
+                    "roomType": {
+                      "roomTypeId": 1,
+                      "name": "Deluxe King",
+                      "description": "King-size bed, city view",
+                      "capacity": 2,
+                      "baseRate": 150.00
+                    },
+                    "roomNumber": "102",
+                    "floor": 1,
+                    "roomStatusCode": "OCCUPIED",
+                    "roomStatus": "OCCUPIED"
+                  }
+                ]
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failure. Returned when `check_out_date` is not after `check_in_date` (message: `check_out_date must be after check_in_date`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "ValidationException",
+                  "message": "check_out_date must be after check_in_date"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized. No authenticated session. The legacy `LoginGateFilter` redirects the request to `/login` instead of returning this status; the migrated API returns `401` for API clients."
+          },
+          "403": {
+            "description": "Forbidden. The authenticated user's role is not permitted to access `/api/*` (only the `USER` role is allowed). The legacy `LoginGateFilter` redirects to `/forbidden`; the migrated API returns `403` for API clients."
+          },
+          "500": {
+            "description": "Internal server error. Returned for unhandled failures in the legacy code, such as a missing or non-numeric `room_type_id`, or a missing or unparseable `check_in_date` / `check_out_date`. These inputs are not validated in the legacy action and raise unhandled exceptions."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Room": {
+        "type": "object",
+        "description": "A room returned by the availability lookup. Serialized from the legacy `Room` domain entity with camelCase property names and string enum values.",
+        "required": [
+          "roomId",
+          "roomTypeId",
+          "roomNumber",
+          "floor",
+          "roomStatusCode",
+          "roomStatus"
+        ],
+        "properties": {
+          "roomId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Unique room identifier (legacy column `room_id`).",
+            "readOnly": true,
+            "example": 101
+          },
+          "roomTypeId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Identifier of the room type (legacy column `room_type_id`).",
+            "example": 1
+          },
+          "roomType": {
+            "$ref": "#/components/schemas/RoomType"
+          },
+          "roomNumber": {
+            "type": "string",
+            "maxLength": 20,
+            "description": "Room number (legacy column `room_number`). Results are sorted by this value.",
+            "example": "101"
+          },
+          "floor": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Floor the room is on (legacy column `floor`).",
+            "example": 1
+          },
+          "roomStatusCode": {
+            "type": "string",
+            "maxLength": 32,
+            "description": "Stored room status code (legacy column `room_status`). Equals the `RoomStatus` enum name.",
+            "example": "AVAILABLE"
+          },
+          "roomStatus": {
+            "$ref": "#/components/schemas/RoomStatus"
+          }
+        }
+      },
+      "RoomType": {
+        "type": "object",
+        "description": "Room type details of the room (legacy `RoomType` entity, loaded via `Include(\"RoomType\")`).",
+        "required": [
+          "roomTypeId",
+          "name",
+          "description",
+          "capacity",
+          "baseRate"
+        ],
+        "properties": {
+          "roomTypeId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "example": "Deluxe King"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "example": "King-size bed, city view"
+          },
+          "capacity": {
+            "type": "integer",
+            "format": "int32",
+            "example": 2
+          },
+          "baseRate": {
+            "type": "number",
+            "format": "double",
+            "description": "Base nightly rate (legacy C# `decimal`).",
+            "example": 150.00
+          }
+        }
+      },
+      "RoomStatus": {
+        "type": "string",
+        "description": "Room status enum serialized as its name.",
+        "enum": [
+          "AVAILABLE",
+          "OCCUPIED",
+          "MAINTENANCE",
+          "OUT_OF_SERVICE"
+        ],
+        "example": "AVAILABLE"
+      },
+      "ApiError": {
+        "type": "object",
+        "description": "Error body returned by the legacy `ApiError` helper.",
+        "required": [
+          "error",
+          "message"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Error type name. For this endpoint always `ValidationException`.",
+            "example": "ValidationException"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message.",
+            "example": "check_out_date must be after check_in_date"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "sessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "ASP.NET_SessionId",
+        "description": "Session cookie holding the logged-in user (legacy session key `AuthService.SESSION_USER`)."
+      }
+    }
+  }
+}

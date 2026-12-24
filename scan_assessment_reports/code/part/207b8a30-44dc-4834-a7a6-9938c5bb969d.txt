@@ -1,0 +1,4 @@
+protected DateTime FormDate(string name)
+        {
+            return DateTime.Parse(Request[name]).Date;
+        }

@@ -1,0 +1,19 @@
+public static string HashPassword(string password)
+        {
+            SHA256 sha = SHA256.Create();
+            try
+            {
+                byte[] bytes = sha.ComputeHash(Encoding.UTF8.GetBytes(password));
+                StringBuilder hex = new StringBuilder();
+                int i;
+                for (i = 0; i < bytes.Length; i++)
+                {
+                    hex.Append(bytes[i].ToString("x2"));
+                }
+                return hex.ToString();
+            }
+            finally
+            {
+                sha.Dispose();
+            }
+        }

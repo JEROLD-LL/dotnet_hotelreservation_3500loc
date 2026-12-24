@@ -1,0 +1,228 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Hotel Reservation API - Front Desk Reservations",
+    "description": "OpenAPI definition for the Front Desk reservation lifecycle operation migrated from the legacy ASP.NET MVC `FrontDeskController.Cancel` action.\n\n**Legacy behavior (faithfully preserved):**\n- Cancels a reservation by identifier via `ReservationService.CancelReservation`.\n- The reservation must currently be in `PENDING` or `CONFIRMED` status; the state machine moves it to `CANCELLED`.\n- The reservation is saved and an audit log entry is written inside a single database transaction.\n- If the reservation does not exist, the operation fails with a validation error.\n- If the current status does not allow cancellation, the operation fails with an invalid state error.\n\n**Authentication:** A logged-in session user is required. The `USER` role (or any role allowed for `/reservations`) may call this operation.",
+    "termsOfService": "https://example.com/terms",
+    "contact": {
+      "name": "Hotel Reservation Team",
+      "url": "https://example.com/contact",
+      "email": "support@example.com"
+    },
+    "license": {
+      "name": "Proprietary",
+      "url": "https://example.com/license"
+    },
+    "version": "1.0.0"
+  },
+  "externalDocs": {
+    "description": "Legacy FrontDeskController reservation cancellation reference",
+    "url": "https://example.com/docs/hotel-reservation/front-desk/cancel-reservation"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Local development server",
+      "variables": {}
+    }
+  ],
+  "tags": [
+    {
+      "name": "Reservations",
+      "description": "Front desk operations for managing the lifecycle of hotel reservations",
+      "externalDocs": {
+        "description": "Reservation status lifecycle reference",
+        "url": "https://example.com/docs/hotel-reservation/reservation-status"
+      }
+    }
+  ],
+  "paths": {
+    "/reservations/{reservation_id}/cancel": {
+      "summary": "Cancel a reservation",
+      "description": "Transitions a reservation to the CANCELLED status.",
+      "parameters": [
+        {
+          "name": "reservation_id",
+          "in": "path",
+          "description": "Identifier of the reservation to cancel (legacy route constraint `:long`).",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1001
+          },
+          "example": 1001
+        }
+      ],
+      "post": {
+        "tags": [
+          "Reservations"
+        ],
+        "summary": "Cancel a reservation",
+        "description": "Cancels a reservation that is currently in `PENDING` or `CONFIRMED` status.\n\n**Business rules (from legacy `ReservationStateMachine.Cancel`):**\n- Allowed source statuses: `PENDING`, `CONFIRMED`.\n- Target status: `CANCELLED`.\n- Any other current status (`CHECKED_IN`, `CHECKED_OUT`, `CANCELLED`) is rejected with a 409 response.\n\n**Legacy side effects:** the reservation record is updated (with optimistic concurrency via `version`), an audit entry is recorded, and the change is committed in one transaction.\n\n**Legacy response mapping:** the legacy MVC action redirected to `/reservations/{reservation_id}` with a success flash message `Cancelled` on success, or an error flash message on failure. The API equivalent returns the outcome as JSON.",
+        "operationId": "cancelReservation(HotelReservation.Controllers.FrontDeskController.Cancel.1.long)",
+        "security": [
+          {
+            "sessionCookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reservation cancelled successfully. Legacy equivalent: redirect to `/reservations/{reservation_id}` with success message `Cancelled`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CancelReservationResponse"
+                },
+                "example": {
+                  "message": "Cancelled",
+                  "reservationId": 1001
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failure. Returned when the reservation does not exist (legacy `ValidationException`: `Reservation not found: {reservation_id}`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 400,
+                  "error": "Bad Request",
+                  "message": "Reservation not found: 1001"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized. No authenticated session user (legacy `LoginGateFilter` redirected to `/login`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "message": "Authentication is required"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. The authenticated user's role is not allowed to access reservations (legacy `LoginGateFilter` redirected to `/forbidden`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 403,
+                  "error": "Forbidden",
+                  "message": "Access to this resource is not permitted for the current role"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict. The reservation's current status does not allow cancellation (legacy `InvalidStateException`: `cancelReservation requires PENDING or CONFIRMED, found {status}`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 409,
+                  "error": "Conflict",
+                  "message": "cancelReservation requires PENDING or CONFIRMED, found CHECKED_OUT"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error for unhandled failures (for example, database errors).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 500,
+                  "error": "Internal Server Error",
+                  "message": "An unexpected error occurred"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CancelReservationResponse": {
+        "type": "object",
+        "description": "Result of a successful reservation cancellation.",
+        "required": [
+          "message",
+          "reservationId"
+        ],
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Success message (legacy value: `Cancelled`).",
+            "example": "Cancelled"
+          },
+          "reservationId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Identifier of the cancelled reservation.",
+            "example": 1001
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "description": "Standard error payload returned for failed requests.",
+        "required": [
+          "status",
+          "error",
+          "message"
+        ],
+        "properties": {
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "description": "HTTP status code.",
+            "example": 400
+          },
+          "error": {
+            "type": "string",
+            "description": "HTTP reason phrase.",
+            "example": "Bad Request"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message (legacy exception message).",
+            "example": "Reservation not found: 1001"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "sessionCookieAuth": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "ASP.NET_SessionId",
+        "description": "Authenticated session cookie. The legacy application stores the logged-in user in the server-side session (`AuthService.SESSION_USER`). The cookie name is the ASP.NET default and is an assumption."
+      }
+    }
+  },
+  "security": [
+    {
+      "sessionCookieAuth": []
+    }
+  ]
+}

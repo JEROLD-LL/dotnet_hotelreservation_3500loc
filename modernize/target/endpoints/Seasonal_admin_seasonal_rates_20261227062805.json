@@ -1,0 +1,280 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Hotel Reservation API - Admin Seasonal Rates",
+    "description": "OpenAPI definition migrated from the legacy ASP.NET MVC action `HotelReservation.Controllers.AdminController.Seasonal.0`.\n\nThe legacy action loaded all seasonal rate windows (`App.MasterData.ListSeasonalRates()`) and all room types (`App.MasterData.ListRoomTypes()`) and rendered the `SeasonalRates` Razor view. In the migrated API the same data is returned as JSON so that the client can render the seasonal rates administration screen.\n\n**Access:** Only users with the `MANAGER` role may call this endpoint. Other roles (including `ADMIN` and `USER`) are rejected with `403`.",
+    "version": "1.0.0",
+    "license": {
+      "name": "Proprietary"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000",
+      "description": "Local development server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Admin",
+      "description": "Administrative endpoints for hotel master data such as room types, rate plans and seasonal rates"
+    }
+  ],
+  "paths": {
+    "/admin/seasonal-rates": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Get seasonal rates and room types",
+        "description": "Returns every seasonal rate window together with every room type. Seasonal rates are ordered by `startDate` ascending and each seasonal rate includes its related room type when available. Room types are ordered by `roomTypeId` ascending. Empty arrays are returned when no data exists.\n\nRequires an authenticated session whose user has the `MANAGER` role.",
+        "operationId": "getAdminSeasonalRates(HotelReservation.Controllers.AdminController.Seasonal.0)",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The seasonal rate windows and room types were retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeasonalRatesResponse"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "seasonalRateId": 1,
+                      "roomTypeId": 2,
+                      "roomType": {
+                        "roomTypeId": 2,
+                        "name": "Deluxe King",
+                        "description": "King bed with city view",
+                        "capacity": 2,
+                        "baseRate": 180.00
+                      },
+                      "startDate": "2026-06-01",
+                      "endDate": "2026-08-31",
+                      "rateMultiplier": 1.20
+                    }
+                  ],
+                  "roomTypes": [
+                    {
+                      "roomTypeId": 1,
+                      "name": "Standard Double",
+                      "description": "Two double beds",
+                      "capacity": 4,
+                      "baseRate": 120.00
+                    },
+                    {
+                      "roomTypeId": 2,
+                      "name": "Deluxe King",
+                      "description": "King bed with city view",
+                      "capacity": 2,
+                      "baseRate": 180.00
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No authenticated user session exists. The legacy application redirected the caller to `/login`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "statusCode": 401,
+                  "message": "Authentication is required to access this resource."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated user does not have the `MANAGER` role required for `/admin/seasonal-rates`. The legacy application redirected the caller to `/forbidden`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "statusCode": 403,
+                  "message": "The current user is not allowed to access this resource."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error while reading seasonal rates or room types from the data store.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "statusCode": 500,
+                  "message": "An unexpected error occurred while loading seasonal rates."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "sessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "ASP.NET_SessionId",
+        "description": "Session cookie that carries the authenticated user (legacy session key `currentUser`). The user must have the MANAGER role."
+      }
+    },
+    "schemas": {
+      "SeasonalRatesResponse": {
+        "type": "object",
+        "description": "Data needed to render the seasonal rates administration screen.",
+        "required": [
+          "items",
+          "roomTypes"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "description": "All seasonal rate windows, ordered by startDate ascending. Empty when none exist.",
+            "items": {
+              "$ref": "#/components/schemas/SeasonalRate"
+            }
+          },
+          "roomTypes": {
+            "type": "array",
+            "description": "All room types, ordered by roomTypeId ascending. Empty when none exist.",
+            "items": {
+              "$ref": "#/components/schemas/RoomType"
+            }
+          }
+        }
+      },
+      "SeasonalRate": {
+        "type": "object",
+        "description": "A date window during which a rate multiplier applies to each night of a room type.",
+        "required": [
+          "seasonalRateId",
+          "roomTypeId",
+          "startDate",
+          "endDate",
+          "rateMultiplier"
+        ],
+        "properties": {
+          "seasonalRateId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Unique identifier of the seasonal rate.",
+            "readOnly": true,
+            "example": 1
+          },
+          "roomTypeId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Identifier of the room type this window applies to.",
+            "example": 2
+          },
+          "roomType": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RoomType"
+              }
+            ],
+            "description": "The related room type. Null when the relation is not loaded."
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date",
+            "description": "First night (inclusive) the multiplier applies.",
+            "example": "2026-06-01"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Last night (inclusive) the multiplier applies.",
+            "example": "2026-08-31"
+          },
+          "rateMultiplier": {
+            "type": "number",
+            "format": "double",
+            "description": "Multiplier applied to the room type's base rate. 1.00 equals the rack rate.",
+            "example": 1.2
+          }
+        }
+      },
+      "RoomType": {
+        "type": "object",
+        "description": "A category of room offered by the hotel.",
+        "required": [
+          "roomTypeId",
+          "name",
+          "capacity",
+          "baseRate"
+        ],
+        "properties": {
+          "roomTypeId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Unique identifier of the room type.",
+            "readOnly": true,
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "description": "Display name of the room type.",
+            "example": "Standard Double"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "description": "Optional description of the room type.",
+            "example": "Two double beds"
+          },
+          "capacity": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Maximum number of guests.",
+            "example": 4
+          },
+          "baseRate": {
+            "type": "number",
+            "format": "double",
+            "description": "Base nightly rate before seasonal multipliers.",
+            "example": 120.0
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "description": "Standard error payload.",
+        "required": [
+          "statusCode",
+          "message"
+        ],
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "format": "int32",
+            "description": "HTTP status code of the error.",
+            "example": 500
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message.",
+            "example": "An unexpected error occurred."
+          }
+        }
+      }
+    }
+  }
+}

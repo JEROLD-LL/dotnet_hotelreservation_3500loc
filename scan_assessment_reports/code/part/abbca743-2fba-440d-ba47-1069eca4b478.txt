@@ -1,0 +1,30 @@
+[HttpPost]
+        [Route("admin/rate-plans")]
+        public ActionResult SaveRatePlan()
+        {
+            try
+            {
+                long? id = FormLong("rate_plan_id");
+                RatePlan entity = id.HasValue ? App.RatePlans.FindById(id.Value) : new RatePlan();
+                if (entity == null)
+                {
+                    entity = new RatePlan();
+                }
+                RoomType type = App.RoomTypes.FindById(FormLong("room_type_id").Value);
+                if (type == null)
+                {
+                    throw new ValidationException("RoomType not found");
+                }
+                entity.RoomType = type;
+                entity.RoomTypeId = type.RoomTypeId;
+                entity.Name = Form("name");
+                entity.Description = Form("description");
+                entity.DiscountPercentage = decimal.Parse(Form("discount_percentage"));
+                App.MasterData.SaveRatePlan(entity);
+                return RedirectWithSuccess("/admin/rate-plans", "RatePlan saved");
+            }
+            catch (System.Exception ex)
+            {
+                return CatchDesk(ex, "/admin/rate-plans");
+            }
+        }

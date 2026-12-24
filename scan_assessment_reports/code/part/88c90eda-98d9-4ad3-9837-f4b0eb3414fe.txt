@@ -1,0 +1,8 @@
+[HttpGet]
+        [Route("admin/rate-plans")]
+        public ActionResult RatePlans()
+        {
+            ViewBag.items = App.MasterData.ListRatePlans();
+            ViewBag.roomTypes = App.MasterData.ListRoomTypes();
+            return View("RatePlans");
+        }

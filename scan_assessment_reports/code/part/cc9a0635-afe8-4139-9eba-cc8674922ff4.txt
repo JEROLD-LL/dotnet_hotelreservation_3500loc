@@ -1,0 +1,5 @@
+public static int Nights(DateTime checkInDate, DateTime checkOutDate)
+        {
+            RequireStayDates(checkInDate, checkOutDate);
+            return (int)(checkOutDate.Date - checkInDate.Date).TotalDays;
+        }

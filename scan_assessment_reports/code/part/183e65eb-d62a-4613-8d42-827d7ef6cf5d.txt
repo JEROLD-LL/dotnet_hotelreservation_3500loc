@@ -1,0 +1,7 @@
+public HotelDbContext(string nameOrConnectionString)
+            : base(nameOrConnectionString)
+        {
+            this.Configuration.LazyLoadingEnabled = false;
+            this.Configuration.ProxyCreationEnabled = false;
+            Database.SetInitializer<HotelDbContext>(null);
+        }

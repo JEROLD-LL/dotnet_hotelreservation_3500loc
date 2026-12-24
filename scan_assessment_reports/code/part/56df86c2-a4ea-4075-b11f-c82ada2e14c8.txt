@@ -1,0 +1,4 @@
+public ReservationRepository(HotelDbContext db)
+        {
+            this.db = db;
+        }

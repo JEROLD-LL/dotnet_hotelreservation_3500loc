@@ -1,0 +1,49 @@
+
+==================================================
+Part: IsActiveOverlapStatus (SVC-081)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/ReservationStateMachine.cs
+==================================================
+public static bool IsActiveOverlapStatus(BookingStatus status)
+        {
+            return status == BookingStatus.PENDING
+                || status == BookingStatus.CONFIRMED
+                || status == BookingStatus.CHECKED_IN;
+        }
+
+==================================================
+Part: IsPublic (CTRL-229)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Web/LoginGateFilter.cs
+==================================================
+public static bool IsPublic(string path)
+        {
+            return path == "/login"
+                || path == "/logout"
+                || path == "/error"
+                || path.StartsWith("/css/")
+                || path.StartsWith("/js/")
+                || path.StartsWith("/h2-console");
+        }
+
+==================================================
+Part: IsActive (TEST-322)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Domain/User.cs
+==================================================
+public bool IsActive()
+        {
+            return this.Active;
+        }
+
+==================================================
+Part: IsActiveForOverlap (TEST-331)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Domain/Reservation.cs
+==================================================
+public bool IsActiveForOverlap()
+        {
+            return this.BookingStatus == BookingStatus.PENDING
+                || this.BookingStatus == BookingStatus.CONFIRMED
+                || this.BookingStatus == BookingStatus.CHECKED_IN;
+        }

@@ -1,0 +1,175 @@
+
+==================================================
+Part: Guest (TEST-030)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/CanonicalWorkflowTest.cs
+==================================================
+private Guest Guest(string first, string last)
+        {
+            Guest g = new Guest();
+            g.FirstName = first;
+            g.LastName = last;
+            g.Email = first.ToLowerInvariant() + "@example.com";
+            g.Phone = "555";
+            g.Address = "1 Main";
+            return this.app.MasterData.SaveGuest(g);
+        }
+
+==================================================
+Part: SaveGuest (SVC-131)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/MasterDataService.cs
+==================================================
+public Guest SaveGuest(Guest entity)
+        {
+            CanonicalValidators.RequireEmail(entity.Email);
+            return this.guestRepository.Save(entity);
+        }
+
+==================================================
+Part: ListGuests (SVC-136)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/MasterDataService.cs
+==================================================
+public List<Guest> ListGuests()
+        {
+            return this.guestRepository.FindAll();
+        }
+
+==================================================
+Part: Guests (CTRL-174)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/AdminController.cs
+==================================================
+[HttpGet]
+        [Route("admin/guests")]
+        public ActionResult Guests()
+        {
+            ViewBag.items = App.MasterData.ListGuests();
+            return View("Guests");
+        }
+
+==================================================
+Part: SaveGuest (CTRL-175)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/AdminController.cs
+==================================================
+[HttpPost]
+        [Route("admin/guests")]
+        public ActionResult SaveGuest()
+        {
+            try
+            {
+                long? id = FormLong("guest_id");
+                Guest entity = new Guest();
+                if (id.HasValue)
+                {
+                    Guest existing = App.Guests.FindById(id.Value);
+                    if (existing != null)
+                    {
+                        entity = existing;
+                    }
+                }
+                entity.FirstName = Form("first_name");
+                entity.LastName = Form("last_name");
+                entity.Email = Form("email");
+                entity.Phone = Form("phone");
+                entity.Address = Form("address");
+                App.MasterData.SaveGuest(entity);
+                return RedirectWithSuccess("/admin/guests", "Guest saved");
+            }
+            catch (System.Exception ex)
+            {
+                return CatchDesk(ex, "/admin/guests");
+            }
+        }
+
+==================================================
+Part: GuestRepository (REPO-283)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/MasterRepositories.cs
+==================================================
+public class GuestRepository
+    {
+        private readonly HotelDbContext db;
+
+        public GuestRepository(HotelDbContext db)
+        {
+            this.db = db;
+        }
+
+        public Guest FindById(long guestId)
+        {
+            return this.db.Guests.Find(guestId);
+        }
+
+        public List<Guest> FindAll()
+        {
+            return this.db.Guests.OrderBy(g => g.LastName).ThenBy(g => g.FirstName).ToList();
+        }
+
+        public Guest Save(Guest entity)
+        {
+            if (entity.GuestId == 0)
+            {
+                this.db.Guests.Add(entity);
+            }
+            this.db.SaveChanges();
+            return entity;
+        }
+    }
+
+==================================================
+Part: GuestRepository (REPO-287)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/MasterRepositories.cs
+==================================================
+public GuestRepository(HotelDbContext db)
+        {
+            this.db = db;
+        }
+
+==================================================
+Part: Guest (PRT-319)
+Type: model
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Domain/Guest.cs
+==================================================
+[Table("Guest")]
+    public class Guest
+    {
+        [Key]
+        [Column("guest_id")]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public long GuestId { get; set; }
+
+        [Column("first_name")]
+        [Required]
+        [MaxLength(80)]
+        public string FirstName { get; set; }
+
+        [Column("last_name")]
+        [Required]
+        [MaxLength(80)]
+        public string LastName { get; set; }
+
+        [NotMapped]
+        public string FullName
+        {
+            get { return this.FirstName + " " + this.LastName; }
+        }
+
+        [Column("email")]
+        [Required]
+        [MaxLength(160)]
+        public string Email { get; set; }
+
+        [Column("phone")]
+        [Required]
+        [MaxLength(40)]
+        public string Phone { get; set; }
+
+        [Column("address")]
+        [Required]
+        [MaxLength(250)]
+        public string Address { get; set; }
+    }

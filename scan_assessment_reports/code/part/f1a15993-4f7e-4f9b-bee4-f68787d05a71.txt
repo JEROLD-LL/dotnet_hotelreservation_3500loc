@@ -1,0 +1,8 @@
+public Room SaveRoom(Room entity)
+        {
+            if (string.IsNullOrEmpty(entity.RoomStatusCode))
+            {
+                entity.RoomStatus = RoomStatus.AVAILABLE;
+            }
+            return this.roomRepository.Save(entity);
+        }

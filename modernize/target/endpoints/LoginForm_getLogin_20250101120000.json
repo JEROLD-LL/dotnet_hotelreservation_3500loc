@@ -1,0 +1,82 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Hotel Reservation API - Login",
+    "description": "OpenAPI definition migrated from the legacy ASP.NET MVC (.NET Framework 4) `LoginController.LoginForm` action. Serves the staff sign-in page. Hotel guests do not log in; this page is for staff accounts (Admin, Manager, User).",
+    "license": {
+      "name": "Proprietary",
+      "url": "https://example.com/license"
+    },
+    "version": "1.0.0"
+  },
+  "externalDocs": {
+    "description": "Legacy source reference: HotelReservation/Controllers/LoginController.cs (LoginForm) and HotelReservation/Views/Login/Login.cshtml",
+    "url": "https://example.com/docs/hotel-reservation"
+  },
+  "servers": [
+    {
+      "url": "https://localhost:5001",
+      "description": "Local development server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Login",
+      "description": "Staff authentication endpoints"
+    }
+  ],
+  "paths": {
+    "/login": {
+      "get": {
+        "tags": [
+          "Login"
+        ],
+        "summary": "Display the staff sign-in page",
+        "description": "Returns the staff sign-in HTML page (legacy view `Login`). The page renders a username/password form that submits via POST to `/login`. An optional error message may be shown when the previous sign-in attempt failed. This endpoint does not require authentication and has no request parameters.",
+        "operationId": "getLoginForm(HotelReservation.Controllers.LoginController.LoginForm.0)",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The staff sign-in page was rendered successfully.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string",
+                  "description": "Full HTML document for the staff sign-in page (layout disabled in legacy view)."
+                },
+                "example": "<!DOCTYPE html><html><head><title>Sign in · Hotel Reservation</title></head><body class=\"login-body\"><section class=\"login-panel\"><div class=\"card\"><h1>Open your workspace</h1><form method=\"post\" action=\"/login\"><label>Username</label><input name=\"username\" required=\"required\" /><label>Password</label><input name=\"password\" type=\"password\" required=\"required\" /><button type=\"submit\">Sign in</button></form></div></section></body></html>"
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error occurred while rendering the sign-in page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "An unexpected error occurred."
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ]
+                },
+                "example": {
+                  "message": "An unexpected error occurred."
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    }
+  },
+  "components": {
+    "schemas": {}
+  },
+  "security": []
+}

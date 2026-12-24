@@ -1,0 +1,128 @@
+
+==================================================
+Part: ListRoomTypes (SVC-132)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/MasterDataService.cs
+==================================================
+public List<RoomType> ListRoomTypes()
+        {
+            return this.roomTypeRepository.FindAll();
+        }
+
+==================================================
+Part: ListRooms (SVC-133)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/MasterDataService.cs
+==================================================
+public List<Room> ListRooms()
+        {
+            return this.roomRepository.FindAll();
+        }
+
+==================================================
+Part: ListRatePlans (SVC-134)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/MasterDataService.cs
+==================================================
+public List<RatePlan> ListRatePlans()
+        {
+            return this.ratePlanRepository.FindAll();
+        }
+
+==================================================
+Part: ListSeasonalRates (SVC-135)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/MasterDataService.cs
+==================================================
+public List<SeasonalRate> ListSeasonalRates()
+        {
+            return this.seasonalRateRepository.FindAll();
+        }
+
+==================================================
+Part: ListGuests (SVC-136)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/MasterDataService.cs
+==================================================
+public List<Guest> ListGuests()
+        {
+            return this.guestRepository.FindAll();
+        }
+
+==================================================
+Part: InvoiceListController (CTRL-162)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/InvoiceListController.cs
+==================================================
+public class InvoiceListController : HotelController
+    {
+        [HttpGet]
+        [Route("invoices")]
+        public ActionResult List()
+        {
+            List<Invoice> invoices = App.Invoices.FindAll();
+            List<InvoiceRow> rows = new List<InvoiceRow>();
+            int i;
+            for (i = 0; i < invoices.Count; i++)
+            {
+                Invoice invoice = invoices[i];
+                InvoiceRow row = new InvoiceRow();
+                row.Invoice = invoice;
+                row.Remaining = App.Billing.RemainingBalance(invoice);
+                rows.Add(row);
+            }
+            ViewBag.rows = rows;
+            return View("~/Views/Invoices/Index.cshtml");
+        }
+    }
+
+==================================================
+Part: List (CTRL-163)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/InvoiceListController.cs
+==================================================
+[HttpGet]
+        [Route("invoices")]
+        public ActionResult List()
+        {
+            List<Invoice> invoices = App.Invoices.FindAll();
+            List<InvoiceRow> rows = new List<InvoiceRow>();
+            int i;
+            for (i = 0; i < invoices.Count; i++)
+            {
+                Invoice invoice = invoices[i];
+                InvoiceRow row = new InvoiceRow();
+                row.Invoice = invoice;
+                row.Remaining = App.Billing.RemainingBalance(invoice);
+                rows.Add(row);
+            }
+            ViewBag.rows = rows;
+            return View("~/Views/Invoices/Index.cshtml");
+        }
+
+==================================================
+Part: List (CTRL-181)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/UserAdminController.cs
+==================================================
+[HttpGet]
+        [Route("admin/users")]
+        public ActionResult List()
+        {
+            ViewBag.items = App.Users.FindAll();
+            ViewBag.roles = System.Enum.GetNames(typeof(UserRole));
+            return View("~/Views/Admin/Users.cshtml");
+        }
+
+==================================================
+Part: ListReservations (CTRL-193)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/FrontDeskController.cs
+==================================================
+[HttpGet]
+        [Route("reservations")]
+        public ActionResult ListReservations()
+        {
+            ViewBag.reservations = App.Reservations.FindAll();
+            return View("~/Views/Reservations/Index.cshtml");
+        }

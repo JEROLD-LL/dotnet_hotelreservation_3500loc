@@ -1,0 +1,266 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Hotel Reservation API - Confirm Reservation",
+    "description": "OpenAPI contract for the **Confirm Reservation** endpoint migrated from the legacy ASP.NET MVC `HotelApiController.Confirm` action.\n\n**Legacy behavior:** `ApiState` calls `ReservationService.ConfirmReservation(reservationId)`, which loads the reservation, transitions its booking status from `PENDING` to `CONFIRMED`, saves it, writes an audit entry, and returns the saved reservation as JSON.\n\n**Qualified name (legacy unique identifier):** `HotelReservation.Controllers.HotelApiController.Confirm.1.long`",
+    "version": "1.0.0",
+    "license": {
+      "name": "Proprietary"
+    }
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Relative server URL for the migrated Hotel Reservation API"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Reservations",
+      "description": "Operations for managing the lifecycle of hotel reservations"
+    }
+  ],
+  "paths": {
+    "/api/reservations/{reservation_id}/confirm": {
+      "post": {
+        "tags": [
+          "Reservations"
+        ],
+        "summary": "Confirm a pending reservation",
+        "description": "Confirms a reservation by transitioning its `bookingStatus` from `PENDING` to `CONFIRMED`.\n\nThe operation runs inside a transaction: the reservation is loaded, the status transition is validated, the reservation is saved, and an audit entry is recorded before the transaction completes.\n\n**Business rules:**\n- The reservation must exist. Otherwise a `ValidationException` is returned as `400`.\n- The current `bookingStatus` must be `PENDING`. Otherwise an `InvalidStateException` is returned as `409`.\n\n**Authentication:** Requires an authenticated user with the USER role (see `security`).",
+        "operationId": "confirmReservation(HotelReservation.Controllers.HotelApiController.Confirm.1.long)",
+        "parameters": [
+          {
+            "name": "reservation_id",
+            "in": "path",
+            "description": "Unique identifier of the reservation to confirm (legacy route constraint `reservation_id:long`).",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "example": 42
+            },
+            "example": 42
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reservation confirmed successfully. The response body is the saved reservation with `bookingStatus` set to `CONFIRMED`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reservation"
+                },
+                "example": {
+                  "reservationId": 42,
+                  "guestId": 7,
+                  "roomId": 101,
+                  "ratePlanId": 3,
+                  "checkInDate": "2025-07-10",
+                  "checkOutDate": "2025-07-12",
+                  "bookingStatusCode": "CONFIRMED",
+                  "bookingStatus": "CONFIRMED",
+                  "nightlyRate": 150.00,
+                  "totalAmount": 300.00,
+                  "version": 1
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failure. The reservation was not found (legacy `ValidationException`, message `Reservation not found: {reservation_id}`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "error": "ValidationException",
+                  "message": "Reservation not found: 42"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized. No authenticated user. The legacy application redirected the caller to `/login`; the migrated API returns `401` instead.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "error": "Unauthorized",
+                  "message": "Authentication is required to access this resource."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. The authenticated user does not have the USER role required for `/api/**`. The legacy application redirected the caller to `/forbidden`; the migrated API returns `403` instead.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "error": "Forbidden",
+                  "message": "The current user is not permitted to access this resource."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict. The reservation's current status is not `PENDING` (legacy `InvalidStateException`, message `confirmReservation requires booking_status PENDING, found {status}`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "error": "InvalidStateException",
+                  "message": "confirmReservation requires booking_status PENDING, found CONFIRMED"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error. An unexpected failure occurred (for example, a database error). Legacy unhandled exceptions are rethrown and surface as a server error."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Reservation": {
+        "type": "object",
+        "description": "Reservation as serialized by the legacy `JsonNet` helper (camelCase property names, enums as strings, dates as `yyyy-MM-dd`).",
+        "required": [
+          "reservationId",
+          "guestId",
+          "roomId",
+          "ratePlanId",
+          "checkInDate",
+          "checkOutDate",
+          "bookingStatusCode",
+          "bookingStatus",
+          "nightlyRate",
+          "totalAmount",
+          "version"
+        ],
+        "properties": {
+          "reservationId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Unique reservation identifier",
+            "example": 42
+          },
+          "guestId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Identifier of the guest who made the reservation",
+            "example": 7
+          },
+          "roomId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Identifier of the reserved room",
+            "example": 101
+          },
+          "ratePlanId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Identifier of the applied rate plan",
+            "example": 3
+          },
+          "checkInDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Check-in date (yyyy-MM-dd)",
+            "example": "2025-07-10"
+          },
+          "checkOutDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Check-out date (yyyy-MM-dd)",
+            "example": "2025-07-12"
+          },
+          "bookingStatusCode": {
+            "type": "string",
+            "maxLength": 32,
+            "description": "Persisted booking status code",
+            "example": "CONFIRMED"
+          },
+          "bookingStatus": {
+            "type": "string",
+            "description": "Booking status enum value after confirmation",
+            "enum": [
+              "PENDING",
+              "CONFIRMED",
+              "CHECKED_IN",
+              "CHECKED_OUT",
+              "CANCELLED"
+            ],
+            "example": "CONFIRMED"
+          },
+          "nightlyRate": {
+            "type": "number",
+            "format": "double",
+            "description": "Nightly rate applied to the reservation",
+            "example": 150.00
+          },
+          "totalAmount": {
+            "type": "number",
+            "format": "double",
+            "description": "Total amount for the stay",
+            "example": 300.00
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Concurrency version of the reservation",
+            "example": 1
+          }
+        }
+      },
+      "ApiErrorResponse": {
+        "type": "object",
+        "description": "Error body returned by the legacy `ApiError` helper",
+        "required": [
+          "error",
+          "message"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Error type name (for example `ValidationException` or `InvalidStateException`)",
+            "example": "InvalidStateException"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message",
+            "example": "confirmReservation requires booking_status PENDING, found CONFIRMED"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Bearer token for an authenticated user with the USER role. The legacy application used a server-side session cookie for this check."
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ]
+}

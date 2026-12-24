@@ -1,0 +1,4 @@
+public static string Code(RoomStatus status)
+        {
+            return status.ToString();
+        }

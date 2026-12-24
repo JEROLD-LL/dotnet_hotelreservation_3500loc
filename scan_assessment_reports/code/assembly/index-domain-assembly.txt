@@ -1,0 +1,36 @@
+
+==================================================
+Part: Index (CTRL-177)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/HomeController.cs
+==================================================
+[HttpGet]
+        [Route("")]
+        public ActionResult Index()
+        {
+            User user = CurrentStaff;
+            if (user != null && user.UserRole == UserRole.ADMIN)
+            {
+                return View("HomeAdmin");
+            }
+            if (user != null && user.UserRole == UserRole.MANAGER)
+            {
+                return View("HomeManager");
+            }
+            ViewBag.roomTypes = App.MasterData.ListRoomTypes();
+            ViewBag.guests = App.MasterData.ListGuests();
+            ViewBag.reservations = App.Reservations.FindAll();
+            return View("Index");
+        }
+
+==================================================
+Part: Index (CTRL-184)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/HelpController.cs
+==================================================
+[HttpGet]
+        [Route("help")]
+        public ActionResult Index()
+        {
+            return View("Ops");
+        }

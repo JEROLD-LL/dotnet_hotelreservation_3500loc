@@ -1,0 +1,15 @@
+public FrontDeskWorkflowFacade(
+            AvailabilityService availabilityService,
+            PricingEngine pricingEngine,
+            ReservationService reservationService,
+            CheckInService checkInService,
+            BillingService billingService,
+            InvoiceRepository invoiceRepository)
+        {
+            this.availabilityService = availabilityService;
+            this.pricingEngine = pricingEngine;
+            this.reservationService = reservationService;
+            this.checkInService = checkInService;
+            this.billingService = billingService;
+            this.invoiceRepository = invoiceRepository;
+        }

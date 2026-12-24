@@ -1,0 +1,37 @@
+public class SeasonalRateRepository
+    {
+        private readonly HotelDbContext db;
+
+        public SeasonalRateRepository(HotelDbContext db)
+        {
+            this.db = db;
+        }
+
+        public SeasonalRate FindById(long seasonalRateId)
+        {
+            return this.db.SeasonalRates.Include("RoomType").FirstOrDefault(s => s.SeasonalRateId == seasonalRateId);
+        }
+
+        public List<SeasonalRate> FindAll()
+        {
+            return this.db.SeasonalRates.Include("RoomType").OrderBy(s => s.StartDate).ToList();
+        }
+
+        public List<SeasonalRate> FindByRoomTypeId(long roomTypeId)
+        {
+            return this.db.SeasonalRates.Include("RoomType")
+                .Where(s => s.RoomTypeId == roomTypeId)
+                .OrderBy(s => s.StartDate)
+                .ToList();
+        }
+
+        public SeasonalRate Save(SeasonalRate entity)
+        {
+            if (entity.SeasonalRateId == 0)
+            {
+                this.db.SeasonalRates.Add(entity);
+            }
+            this.db.SaveChanges();
+            return entity;
+        }
+    }

@@ -1,0 +1,49 @@
+@using System.Collections.Generic
+@using HotelReservation.Domain
+@{
+    ViewBag.Title = "Room types · Hotel Reservation";
+    IList<RoomType> items = ViewBag.items as IList<RoomType> ?? new List<RoomType>();
+}
+<header class="hero">
+    <p class="kicker">FR-001 · RoomType</p>
+    <h1>The catalogue every quote starts from.</h1>
+    <p class="lede">Name, description, guest capacity, and base_rate. Front desk picks a type when searching availability.</p>
+</header>
+<div class="split">
+    <form class="panel grid-form" method="post" action="/admin/room-types">
+        <div class="full"><h3>Add a type</h3></div>
+        <div class="full">
+            <label>Name</label>
+            <input name="name" required="required" placeholder="Deluxe" />
+        </div>
+        <div class="full">
+            <label>Description</label>
+            <input name="description" required="required" placeholder="King bed, extra space" />
+        </div>
+        <div>
+            <label>Capacity</label>
+            <input name="capacity" type="number" value="2" />
+        </div>
+        <div>
+            <label>Base rate <span class="hint">per night</span></label>
+            <input name="base_rate" value="100.00" />
+        </div>
+        <div class="full"><button class="role" type="submit">Save type</button></div>
+    </form>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Id</th><th>Name</th><th>Capacity</th><th class="right">Base rate</th></tr></thead>
+            <tbody>
+            @foreach (RoomType i in items)
+            {
+                <tr>
+                    <td>@i.RoomTypeId</td>
+                    <td>@i.Name</td>
+                    <td>@i.Capacity</td>
+                    <td class="right">@i.BaseRate.ToString("0.00")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

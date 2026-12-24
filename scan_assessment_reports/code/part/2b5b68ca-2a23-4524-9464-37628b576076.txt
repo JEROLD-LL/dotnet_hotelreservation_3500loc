@@ -1,0 +1,18 @@
+[HttpGet]
+        [Route("api/price")]
+        public ActionResult Price()
+        {
+            try
+            {
+                PricingBreakdown breakdown = App.Pricing.CalculateReservationPrice(
+                    FormLong("room_type_id").Value,
+                    FormLong("rate_plan_id").Value,
+                    FormDate("check_in_date"),
+                    FormDate("check_out_date"));
+                return JsonNet(breakdown);
+            }
+            catch (ValidationException ex)
+            {
+                return ApiError(HttpStatusCode.BadRequest, "ValidationException", ex.Message);
+            }
+        }

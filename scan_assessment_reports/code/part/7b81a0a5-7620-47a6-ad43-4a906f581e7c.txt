@@ -1,0 +1,4 @@
+public ValidationException(string message, System.Exception inner)
+            : base(message, inner)
+        {
+        }

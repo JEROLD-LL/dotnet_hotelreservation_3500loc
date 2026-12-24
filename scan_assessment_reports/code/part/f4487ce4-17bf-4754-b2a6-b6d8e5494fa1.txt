@@ -1,0 +1,9 @@
+public static bool IsPublic(string path)
+        {
+            return path == "/login"
+                || path == "/logout"
+                || path == "/error"
+                || path.StartsWith("/css/")
+                || path.StartsWith("/js/")
+                || path.StartsWith("/h2-console");
+        }

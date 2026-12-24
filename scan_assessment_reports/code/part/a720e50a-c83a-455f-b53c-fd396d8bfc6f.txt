@@ -1,0 +1,8 @@
+[Test]
+        public void ReservationOverlapMatchesLockedFormula()
+        {
+            DateTime existingIn = new DateTime(2026, 8, 22);
+            DateTime existingOut = new DateTime(2026, 8, 24);
+            Assert.IsTrue(CanonicalValidators.ReservationOverlap(existingIn, existingOut, new DateTime(2026, 8, 23), new DateTime(2026, 8, 25)));
+            Assert.IsFalse(CanonicalValidators.ReservationOverlap(existingIn, existingOut, new DateTime(2026, 8, 24), new DateTime(2026, 8, 26)));
+        }

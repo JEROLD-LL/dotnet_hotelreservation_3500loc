@@ -1,0 +1,5 @@
+protected ActionResult RedirectWithSuccess(string url, string message)
+        {
+            TempData["success"] = message;
+            return Redirect(url);
+        }

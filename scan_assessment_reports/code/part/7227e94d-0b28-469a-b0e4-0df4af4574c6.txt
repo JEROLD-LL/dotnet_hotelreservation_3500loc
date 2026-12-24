@@ -1,0 +1,4 @@
+public static string Code(InvoiceStatus status)
+        {
+            return status.ToString();
+        }

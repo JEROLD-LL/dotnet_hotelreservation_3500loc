@@ -1,0 +1,14 @@
+private decimal Remaining(Invoice invoice, IList<Payment> payments)
+        {
+            decimal paid = 0m;
+            int i;
+            for (i = 0; i < payments.Count; i++)
+            {
+                Payment payment = payments[i];
+                if (payment.PaymentStatus == PaymentStatus.SUCCESSFUL)
+                {
+                    paid = paid + payment.Amount;
+                }
+            }
+            return PricingBreakdown.Round2(invoice.TotalAmount - paid);
+        }

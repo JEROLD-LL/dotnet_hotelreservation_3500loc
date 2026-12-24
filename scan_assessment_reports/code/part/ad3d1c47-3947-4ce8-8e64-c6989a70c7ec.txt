@@ -1,0 +1,6 @@
+[HttpGet]
+        [Route("login")]
+        public ActionResult LoginForm()
+        {
+            return View("Login");
+        }

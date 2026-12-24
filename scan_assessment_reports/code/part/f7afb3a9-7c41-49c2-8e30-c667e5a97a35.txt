@@ -1,0 +1,9 @@
+public Guest Save(Guest entity)
+        {
+            if (entity.GuestId == 0)
+            {
+                this.db.Guests.Add(entity);
+            }
+            this.db.SaveChanges();
+            return entity;
+        }

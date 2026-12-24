@@ -1,0 +1,89 @@
+public class ReservationRepository
+    {
+        private readonly HotelDbContext db;
+
+        public ReservationRepository(HotelDbContext db)
+        {
+            this.db = db;
+        }
+
+        public Reservation FindById(long reservationId)
+        {
+            return this.db.Reservations
+                .Include("Guest")
+                .Include("Room")
+                .Include("Room.RoomType")
+                .Include("RatePlan")
+                .FirstOrDefault(r => r.ReservationId == reservationId);
+        }
+
+        public List<Reservation> FindAll()
+        {
+            return this.db.Reservations
+                .Include("Guest")
+                .Include("Room")
+                .Include("Room.RoomType")
+                .Include("RatePlan")
+                .OrderByDescending(r => r.ReservationId)
+                .ToList();
+        }
+
+        public List<Reservation> FindByRoomIdAndBookingStatusIn(long roomId, IList<BookingStatus> statuses)
+        {
+            List<string> codes = Codes(statuses);
+            return this.db.Reservations
+                .Where(r => r.RoomId == roomId && codes.Contains(r.BookingStatusCode))
+                .ToList();
+        }
+
+        public List<Reservation> LockOverlapping(long roomId, DateTime checkInDate, DateTime checkOutDate, IList<BookingStatus> statuses)
+        {
+            string inList = QuotedCodes(statuses);
+            string sql =
+                "SELECT reservation_id AS ReservationId, guest_id AS GuestId, room_id AS RoomId, rate_plan_id AS RatePlanId, " +
+                "check_in_date AS CheckInDate, check_out_date AS CheckOutDate, booking_status AS BookingStatusCode, " +
+                "nightly_rate AS NightlyRate, total_amount AS TotalAmount, version AS Version " +
+                "FROM dbo.Reservation WITH (UPDLOCK, ROWLOCK) " +
+                "WHERE room_id = @p0 " +
+                "AND booking_status IN (" + inList + ") " +
+                "AND check_in_date < @p2 " +
+                "AND check_out_date > @p1";
+            return this.db.Reservations.SqlQuery(sql, roomId, checkInDate.Date, checkOutDate.Date).ToList();
+        }
+
+        public Reservation Save(Reservation entity)
+        {
+            if (entity.ReservationId == 0)
+            {
+                this.db.Reservations.Add(entity);
+            }
+            else
+            {
+                entity.Version = entity.Version + 1;
+            }
+            this.db.SaveChanges();
+            return entity;
+        }
+
+        private static List<string> Codes(IList<BookingStatus> statuses)
+        {
+            List<string> codes = new List<string>();
+            int i;
+            for (i = 0; i < statuses.Count; i++)
+            {
+                codes.Add(StatusCodec.Code(statuses[i]));
+            }
+            return codes;
+        }
+
+        private static string QuotedCodes(IList<BookingStatus> statuses)
+        {
+            List<string> parts = new List<string>();
+            int i;
+            for (i = 0; i < statuses.Count; i++)
+            {
+                parts.Add("'" + StatusCodec.Code(statuses[i]).Replace("'", "''") + "'");
+            }
+            return string.Join(",", parts.ToArray());
+        }
+    }

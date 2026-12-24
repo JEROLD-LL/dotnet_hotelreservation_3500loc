@@ -1,0 +1,40 @@
+
+==================================================
+Part: ShowReservation (CTRL-194)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/FrontDeskController.cs
+==================================================
+[HttpGet]
+        [Route("reservations/{reservation_id:long}")]
+        public ActionResult ShowReservation(long reservation_id)
+        {
+            Reservation reservation = App.Reservations.FindById(reservation_id);
+            if (reservation == null)
+            {
+                throw new ValidationException("Reservation not found");
+            }
+            ViewBag.reservation = reservation;
+            ViewBag.invoice = App.Invoices.FindByReservationId(reservation_id);
+            return View("~/Views/Reservations/Detail.cshtml");
+        }
+
+==================================================
+Part: ShowInvoice (CTRL-199)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/FrontDeskController.cs
+==================================================
+[HttpGet]
+        [Route("invoices/{invoice_id:long}")]
+        public ActionResult ShowInvoice(long invoice_id)
+        {
+            Invoice invoice = App.Invoices.FindById(invoice_id);
+            if (invoice == null)
+            {
+                throw new ValidationException("Invoice not found");
+            }
+            ViewBag.invoice = invoice;
+            ViewBag.lines = App.InvoiceLines.FindByInvoiceId(invoice_id);
+            ViewBag.payments = App.Payments.FindByInvoiceId(invoice_id);
+            ViewBag.remaining = App.Billing.RemainingBalance(invoice);
+            return View("~/Views/Invoices/Detail.cshtml");
+        }

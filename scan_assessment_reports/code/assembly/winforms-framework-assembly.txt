@@ -1,0 +1,1764 @@
+
+==================================================
+Part: CanonicalValidatorsTest (TEST-001)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/CanonicalValidatorsTest.cs
+==================================================
+[TestFixture]
+    public class CanonicalValidatorsTest
+    {
+        [Test]
+        public void StayDatesMustHaveCheckoutAfterCheckin()
+        {
+            CanonicalValidators.RequireStayDates(new DateTime(2026, 8, 22), new DateTime(2026, 8, 24));
+            Assert.Throws<ValidationException>(delegate
+            {
+                CanonicalValidators.RequireStayDates(new DateTime(2026, 8, 24), new DateTime(2026, 8, 22));
+            });
+            Assert.Throws<ValidationException>(delegate
+            {
+                CanonicalValidators.RequireStayDates(new DateTime(2026, 8, 22), new DateTime(2026, 8, 22));
+            });
+        }
+
+        [Test]
+        public void ReservationOverlapMatchesLockedFormula()
+        {
+            DateTime existingIn = new DateTime(2026, 8, 22);
+            DateTime existingOut = new DateTime(2026, 8, 24);
+            Assert.IsTrue(CanonicalValidators.ReservationOverlap(existingIn, existingOut, new DateTime(2026, 8, 23), new DateTime(2026, 8, 25)));
+            Assert.IsFalse(CanonicalValidators.ReservationOverlap(existingIn, existingOut, new DateTime(2026, 8, 24), new DateTime(2026, 8, 26)));
+        }
+
+        [Test]
+        public void DiscountAndCapacityAndEmail()
+        {
+            CanonicalValidators.RequireDiscountPercent(10m);
+            Assert.Throws<ValidationException>(delegate { CanonicalValidators.RequireDiscountPercent(101m); });
+            CanonicalValidators.RequirePositiveCapacity(1);
+            Assert.Throws<ValidationException>(delegate { CanonicalValidators.RequirePositiveCapacity(0); });
+            CanonicalValidators.RequireEmail("ada@example.com");
+            Assert.Throws<ValidationException>(delegate { CanonicalValidators.RequireEmail("no-at"); });
+        }
+
+        [Test]
+        public void PaymentAmountAndMethod()
+        {
+            CanonicalValidators.RequirePositiveAmount(1m);
+            Assert.Throws<ValidationException>(delegate { CanonicalValidators.RequirePositiveAmount(0m); });
+            Assert.AreEqual("CASH", CanonicalValidators.RequirePaymentMethod(null));
+            Assert.AreEqual("CARD", CanonicalValidators.RequirePaymentMethod(" CARD "));
+        }
+
+        [Test]
+        public void NightsIsWholeDayDifference()
+        {
+            Assert.AreEqual(2, CanonicalValidators.Nights(new DateTime(2026, 8, 22), new DateTime(2026, 8, 24)));
+        }
+    }
+
+==================================================
+Part: ReservationOverlapMatchesLockedFormula (UI-003)
+Type: ui_screen
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/CanonicalValidatorsTest.cs
+==================================================
+[Test]
+        public void ReservationOverlapMatchesLockedFormula()
+        {
+            DateTime existingIn = new DateTime(2026, 8, 22);
+            DateTime existingOut = new DateTime(2026, 8, 24);
+            Assert.IsTrue(CanonicalValidators.ReservationOverlap(existingIn, existingOut, new DateTime(2026, 8, 23), new DateTime(2026, 8, 25)));
+            Assert.IsFalse(CanonicalValidators.ReservationOverlap(existingIn, existingOut, new DateTime(2026, 8, 24), new DateTime(2026, 8, 26)));
+        }
+
+==================================================
+Part: MvcApplication (UI-053)
+Type: ui_screen
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Global.asax.cs
+==================================================
+public class MvcApplication : HttpApplication
+    {
+        protected void Application_Start()
+        {
+            AreaRegistration.RegisterAllAreas();
+            FilterConfig.RegisterGlobalFilters(GlobalFilters.Filters);
+            RouteConfig.RegisterRoutes(RouteTable.Routes);
+            ViewEngines.Engines.Clear();
+            RazorViewEngine engine = new RazorViewEngine();
+            engine.ViewLocationFormats = new string[]
+            {
+                "~/Views/{1}/{0}.cshtml",
+                "~/Views/Shared/{0}.cshtml"
+            };
+            engine.PartialViewLocationFormats = engine.ViewLocationFormats;
+            ViewEngines.Engines.Add(engine);
+            SchemaBootstrap.EnsureCreatedAndSeeded();
+        }
+
+        protected void Application_Error()
+        {
+            Exception ex = Server.GetLastError();
+            if (ex != null)
+            {
+                System.Diagnostics.Trace.TraceError("Unhandled: " + ex);
+            }
+        }
+    }
+
+==================================================
+Part: Application_Start (UI-054)
+Type: ui_screen
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Global.asax.cs
+==================================================
+protected void Application_Start()
+        {
+            AreaRegistration.RegisterAllAreas();
+            FilterConfig.RegisterGlobalFilters(GlobalFilters.Filters);
+            RouteConfig.RegisterRoutes(RouteTable.Routes);
+            ViewEngines.Engines.Clear();
+            RazorViewEngine engine = new RazorViewEngine();
+            engine.ViewLocationFormats = new string[]
+            {
+                "~/Views/{1}/{0}.cshtml",
+                "~/Views/Shared/{0}.cshtml"
+            };
+            engine.PartialViewLocationFormats = engine.ViewLocationFormats;
+            ViewEngines.Engines.Add(engine);
+            SchemaBootstrap.EnsureCreatedAndSeeded();
+        }
+
+==================================================
+Part: OperationAuditLog (SVC-066)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/OperationAuditLog.cs
+==================================================
+public class OperationAuditLog
+    {
+        public void Availability(long roomTypeId, string checkIn, string checkOut, int rooms)
+        {
+            Trace.TraceInformation(
+                "AUDIT AvailabilityService.checkAvailability room_type_id={0} check_in_date={1} check_out_date={2} rooms={3}",
+                roomTypeId, checkIn, checkOut, rooms);
+        }
+
+        public void Price(long roomTypeId, long ratePlanId, string total)
+        {
+            Trace.TraceInformation(
+                "AUDIT PricingEngine.calculateReservationPrice room_type_id={0} rate_plan_id={1} total_amount={2}",
+                roomTypeId, ratePlanId, total);
+        }
+
+        public void CreateReservation(long reservationId, long roomId)
+        {
+            Trace.TraceInformation(
+                "AUDIT ReservationService.createReservation reservation_id={0} room_id={1} booking_status=PENDING",
+                reservationId, roomId);
+        }
+
+        public void Confirm(long reservationId)
+        {
+            Trace.TraceInformation("AUDIT ReservationService.confirmReservation reservation_id={0}", reservationId);
+        }
+
+        public void Cancel(long reservationId)
+        {
+            Trace.TraceInformation("AUDIT ReservationService.cancelReservation reservation_id={0}", reservationId);
+        }
+
+        public void CheckIn(long reservationId)
+        {
+            Trace.TraceInformation("AUDIT CheckInService.processCheckIn reservation_id={0}", reservationId);
+        }
+
+        public void CheckOut(long reservationId, long invoiceId)
+        {
+            Trace.TraceInformation(
+                "AUDIT CheckInService.processCheckOut reservation_id={0} invoice_id={1}",
+                reservationId, invoiceId);
+        }
+
+        public void Invoice(long reservationId, long invoiceId)
+        {
+            Trace.TraceInformation(
+                "AUDIT BillingService.generateInvoice reservation_id={0} invoice_id={1}",
+                reservationId, invoiceId);
+        }
+
+        public void Payment(long invoiceId, long paymentId, string amount)
+        {
+            Trace.TraceInformation(
+                "AUDIT BillingService.recordPayment invoice_id={0} payment_id={1} amount={2} payment_status=SUCCESSFUL",
+                invoiceId, paymentId, amount);
+        }
+    }
+
+==================================================
+Part: Availability (SVC-067)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/OperationAuditLog.cs
+==================================================
+public void Availability(long roomTypeId, string checkIn, string checkOut, int rooms)
+        {
+            Trace.TraceInformation(
+                "AUDIT AvailabilityService.checkAvailability room_type_id={0} check_in_date={1} check_out_date={2} rooms={3}",
+                roomTypeId, checkIn, checkOut, rooms);
+        }
+
+==================================================
+Part: Price (SVC-068)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/OperationAuditLog.cs
+==================================================
+public void Price(long roomTypeId, long ratePlanId, string total)
+        {
+            Trace.TraceInformation(
+                "AUDIT PricingEngine.calculateReservationPrice room_type_id={0} rate_plan_id={1} total_amount={2}",
+                roomTypeId, ratePlanId, total);
+        }
+
+==================================================
+Part: CreateReservation (SVC-069)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/OperationAuditLog.cs
+==================================================
+public void CreateReservation(long reservationId, long roomId)
+        {
+            Trace.TraceInformation(
+                "AUDIT ReservationService.createReservation reservation_id={0} room_id={1} booking_status=PENDING",
+                reservationId, roomId);
+        }
+
+==================================================
+Part: Confirm (SVC-070)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/OperationAuditLog.cs
+==================================================
+public void Confirm(long reservationId)
+        {
+            Trace.TraceInformation("AUDIT ReservationService.confirmReservation reservation_id={0}", reservationId);
+        }
+
+==================================================
+Part: Cancel (SVC-071)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/OperationAuditLog.cs
+==================================================
+public void Cancel(long reservationId)
+        {
+            Trace.TraceInformation("AUDIT ReservationService.cancelReservation reservation_id={0}", reservationId);
+        }
+
+==================================================
+Part: CheckIn (SVC-072)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/OperationAuditLog.cs
+==================================================
+public void CheckIn(long reservationId)
+        {
+            Trace.TraceInformation("AUDIT CheckInService.processCheckIn reservation_id={0}", reservationId);
+        }
+
+==================================================
+Part: CheckOut (SVC-073)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/OperationAuditLog.cs
+==================================================
+public void CheckOut(long reservationId, long invoiceId)
+        {
+            Trace.TraceInformation(
+                "AUDIT CheckInService.processCheckOut reservation_id={0} invoice_id={1}",
+                reservationId, invoiceId);
+        }
+
+==================================================
+Part: Invoice (SVC-074)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/OperationAuditLog.cs
+==================================================
+public void Invoice(long reservationId, long invoiceId)
+        {
+            Trace.TraceInformation(
+                "AUDIT BillingService.generateInvoice reservation_id={0} invoice_id={1}",
+                reservationId, invoiceId);
+        }
+
+==================================================
+Part: Payment (SVC-075)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/OperationAuditLog.cs
+==================================================
+public void Payment(long invoiceId, long paymentId, string amount)
+        {
+            Trace.TraceInformation(
+                "AUDIT BillingService.recordPayment invoice_id={0} payment_id={1} amount={2} payment_status=SUCCESSFUL",
+                invoiceId, paymentId, amount);
+        }
+
+==================================================
+Part: HotelApiController (API-149)
+Type: api
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/HotelApiController.cs
+==================================================
+public class HotelApiController : HotelController
+    {
+        private static readonly JsonSerializerSettings JsonSettings = CreateSettings();
+
+        [HttpGet]
+        [Route("api/availability")]
+        public ActionResult Availability()
+        {
+            try
+            {
+                List<Room> rooms = App.Availability.CheckAvailability(
+                    FormLong("room_type_id").Value,
+                    FormDate("check_in_date"),
+                    FormDate("check_out_date"));
+                return JsonNet(rooms);
+            }
+            catch (ValidationException ex)
+            {
+                return ApiError(HttpStatusCode.BadRequest, "ValidationException", ex.Message);
+            }
+        }
+
+        [HttpGet]
+        [Route("api/price")]
+        public ActionResult Price()
+        {
+            try
+            {
+                PricingBreakdown breakdown = App.Pricing.CalculateReservationPrice(
+                    FormLong("room_type_id").Value,
+                    FormLong("rate_plan_id").Value,
+                    FormDate("check_in_date"),
+                    FormDate("check_out_date"));
+                return JsonNet(breakdown);
+            }
+            catch (ValidationException ex)
+            {
+                return ApiError(HttpStatusCode.BadRequest, "ValidationException", ex.Message);
+            }
+        }
+
+        [HttpPost]
+        [Route("api/reservations")]
+        public ActionResult Create()
+        {
+            try
+            {
+                Reservation created = App.ReservationsSvc.CreateReservation(
+                    FormLong("guest_id").Value,
+                    FormLong("room_id").Value,
+                    FormLong("rate_plan_id").Value,
+                    FormDate("check_in_date"),
+                    FormDate("check_out_date"));
+                return JsonNet(created);
+            }
+            catch (ValidationException ex)
+            {
+                return ApiError(HttpStatusCode.BadRequest, "ValidationException", ex.Message);
+            }
+            catch (InvalidStateException ex)
+            {
+                return ApiError(HttpStatusCode.Conflict, "InvalidStateException", ex.Message);
+            }
+        }
+
+        [HttpPost]
+        [Route("api/reservations/{reservation_id:long}/confirm")]
+        public ActionResult Confirm(long reservation_id)
+        {
+            return ApiState(delegate { return App.ReservationsSvc.ConfirmReservation(reservation_id); });
+        }
+
+        [HttpPost]
+        [Route("api/reservations/{reservation_id:long}/cancel")]
+        public ActionResult Cancel(long reservation_id)
+        {
+            return ApiState(delegate { return App.ReservationsSvc.CancelReservation(reservation_id); });
+        }
+
+        [HttpPost]
+        [Route("api/reservations/{reservation_id:long}/check-in")]
+        public ActionResult CheckIn(long reservation_id)
+        {
+            return ApiState(delegate { return App.CheckIn.ProcessCheckIn(reservation_id); });
+        }
+
+        [HttpPost]
+        [Route("api/reservations/{reservation_id:long}/check-out")]
+        public ActionResult CheckOut(long reservation_id)
+        {
+            try
+            {
+                return JsonNet(App.CheckIn.ProcessCheckOut(reservation_id));
+            }
+            catch (ValidationException ex)
+            {
+                return ApiError(HttpStatusCode.BadRequest, "ValidationException", ex.Message);
+            }
+            catch (InvalidStateException ex)
+            {
+                return ApiError(HttpStatusCode.Conflict, "InvalidStateException", ex.Message);
+            }
+        }
+
+        [HttpPost]
+        [Route("api/invoices/{invoice_id:long}/payments")]
+        public ActionResult Pay(long invoice_id)
+        {
+            try
+            {
+                Payment payment = App.Billing.RecordPayment(
+                    invoice_id, decimal.Parse(Form("amount")), Form("payment_method"));
+                return JsonNet(payment);
+            }
+            catch (ValidationException ex)
+            {
+                return ApiError(HttpStatusCode.BadRequest, "ValidationException", ex.Message);
+            }
+            catch (InvalidStateException ex)
+            {
+                return ApiError(HttpStatusCode.Conflict, "InvalidStateException", ex.Message);
+            }
+        }
+
+        private ActionResult ApiState(Func<Reservation> work)
+        {
+            try
+            {
+                return JsonNet(work());
+            }
+            catch (ValidationException ex)
+            {
+                return ApiError(HttpStatusCode.BadRequest, "ValidationException", ex.Message);
+            }
+            catch (InvalidStateException ex)
+            {
+                return ApiError(HttpStatusCode.Conflict, "InvalidStateException", ex.Message);
+            }
+        }
+
+        private ActionResult JsonNet(object value)
+        {
+            string json = JsonConvert.SerializeObject(value, JsonSettings);
+            return Content(json, "application/json");
+        }
+
+        private ActionResult ApiError(HttpStatusCode status, string error, string message)
+        {
+            Response.StatusCode = (int)status;
+            Dictionary<string, string> body = new Dictionary<string, string>();
+            body.Add("error", error);
+            body.Add("message", message);
+            return JsonNet(body);
+        }
+
+        private static JsonSerializerSettings CreateSettings()
+        {
+            JsonSerializerSettings settings = new JsonSerializerSettings();
+            settings.ContractResolver = new CamelCasePropertyNamesContractResolver();
+            settings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore;
+            settings.Converters.Add(new StringEnumConverter());
+            settings.DateFormatString = "yyyy-MM-dd";
+            return settings;
+        }
+    }
+
+==================================================
+Part: Availability (CTRL-150)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/HotelApiController.cs
+==================================================
+[HttpGet]
+        [Route("api/availability")]
+        public ActionResult Availability()
+        {
+            try
+            {
+                List<Room> rooms = App.Availability.CheckAvailability(
+                    FormLong("room_type_id").Value,
+                    FormDate("check_in_date"),
+                    FormDate("check_out_date"));
+                return JsonNet(rooms);
+            }
+            catch (ValidationException ex)
+            {
+                return ApiError(HttpStatusCode.BadRequest, "ValidationException", ex.Message);
+            }
+        }
+
+==================================================
+Part: Price (CTRL-151)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/HotelApiController.cs
+==================================================
+[HttpGet]
+        [Route("api/price")]
+        public ActionResult Price()
+        {
+            try
+            {
+                PricingBreakdown breakdown = App.Pricing.CalculateReservationPrice(
+                    FormLong("room_type_id").Value,
+                    FormLong("rate_plan_id").Value,
+                    FormDate("check_in_date"),
+                    FormDate("check_out_date"));
+                return JsonNet(breakdown);
+            }
+            catch (ValidationException ex)
+            {
+                return ApiError(HttpStatusCode.BadRequest, "ValidationException", ex.Message);
+            }
+        }
+
+==================================================
+Part: Create (CTRL-152)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/HotelApiController.cs
+==================================================
+[HttpPost]
+        [Route("api/reservations")]
+        public ActionResult Create()
+        {
+            try
+            {
+                Reservation created = App.ReservationsSvc.CreateReservation(
+                    FormLong("guest_id").Value,
+                    FormLong("room_id").Value,
+                    FormLong("rate_plan_id").Value,
+                    FormDate("check_in_date"),
+                    FormDate("check_out_date"));
+                return JsonNet(created);
+            }
+            catch (ValidationException ex)
+            {
+                return ApiError(HttpStatusCode.BadRequest, "ValidationException", ex.Message);
+            }
+            catch (InvalidStateException ex)
+            {
+                return ApiError(HttpStatusCode.Conflict, "InvalidStateException", ex.Message);
+            }
+        }
+
+==================================================
+Part: Pay (CTRL-157)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/HotelApiController.cs
+==================================================
+[HttpPost]
+        [Route("api/invoices/{invoice_id:long}/payments")]
+        public ActionResult Pay(long invoice_id)
+        {
+            try
+            {
+                Payment payment = App.Billing.RecordPayment(
+                    invoice_id, decimal.Parse(Form("amount")), Form("payment_method"));
+                return JsonNet(payment);
+            }
+            catch (ValidationException ex)
+            {
+                return ApiError(HttpStatusCode.BadRequest, "ValidationException", ex.Message);
+            }
+            catch (InvalidStateException ex)
+            {
+                return ApiError(HttpStatusCode.Conflict, "InvalidStateException", ex.Message);
+            }
+        }
+
+==================================================
+Part: CreateSettings (CFG-161)
+Type: configuration
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/HotelApiController.cs
+==================================================
+private static JsonSerializerSettings CreateSettings()
+        {
+            JsonSerializerSettings settings = new JsonSerializerSettings();
+            settings.ContractResolver = new CamelCasePropertyNamesContractResolver();
+            settings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore;
+            settings.Converters.Add(new StringEnumConverter());
+            settings.DateFormatString = "yyyy-MM-dd";
+            return settings;
+        }
+
+==================================================
+Part: InvoiceListController (CTRL-162)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/InvoiceListController.cs
+==================================================
+public class InvoiceListController : HotelController
+    {
+        [HttpGet]
+        [Route("invoices")]
+        public ActionResult List()
+        {
+            List<Invoice> invoices = App.Invoices.FindAll();
+            List<InvoiceRow> rows = new List<InvoiceRow>();
+            int i;
+            for (i = 0; i < invoices.Count; i++)
+            {
+                Invoice invoice = invoices[i];
+                InvoiceRow row = new InvoiceRow();
+                row.Invoice = invoice;
+                row.Remaining = App.Billing.RemainingBalance(invoice);
+                rows.Add(row);
+            }
+            ViewBag.rows = rows;
+            return View("~/Views/Invoices/Index.cshtml");
+        }
+    }
+
+==================================================
+Part: AdminController (CTRL-165)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/AdminController.cs
+==================================================
+public class AdminController : HotelController
+    {
+        [HttpGet]
+        [Route("admin/room-types")]
+        public ActionResult RoomTypes()
+        {
+            ViewBag.items = App.MasterData.ListRoomTypes();
+            return View("RoomTypes");
+        }
+
+        [HttpPost]
+        [Route("admin/room-types")]
+        public ActionResult SaveRoomType()
+        {
+            try
+            {
+                long? id = FormLong("room_type_id");
+                RoomType entity = id.HasValue ? App.RoomTypes.FindById(id.Value) : new RoomType();
+                if (entity == null)
+                {
+                    entity = new RoomType();
+                }
+                entity.Name = Form("name");
+                entity.Description = Form("description");
+                entity.Capacity = int.Parse(Form("capacity"));
+                entity.BaseRate = decimal.Parse(Form("base_rate"));
+                App.MasterData.SaveRoomType(entity);
+                return RedirectWithSuccess("/admin/room-types", "RoomType saved");
+            }
+            catch (ValidationException ex)
+            {
+                return RedirectWithError("/admin/room-types", ex.Message);
+            }
+        }
+
+        [HttpGet]
+        [Route("admin/rooms")]
+        public ActionResult Rooms()
+        {
+            ViewBag.items = App.MasterData.ListRooms();
+            ViewBag.roomTypes = App.MasterData.ListRoomTypes();
+            ViewBag.statuses = Enum.GetNames(typeof(RoomStatus));
+            return View("Rooms");
+        }
+
+        [HttpPost]
+        [Route("admin/rooms")]
+        public ActionResult SaveRoom()
+        {
+            try
+            {
+                long? id = FormLong("room_id");
+                Room entity = id.HasValue ? App.Rooms.FindById(id.Value) : new Room();
+                if (entity == null)
+                {
+                    entity = new Room();
+                }
+                long roomTypeId = FormLong("room_type_id").Value;
+                RoomType type = App.RoomTypes.FindById(roomTypeId);
+                if (type == null)
+                {
+                    throw new ValidationException("RoomType not found");
+                }
+                entity.RoomType = type;
+                entity.RoomTypeId = type.RoomTypeId;
+                entity.RoomNumber = Form("room_number");
+                entity.Floor = int.Parse(Form("floor"));
+                entity.RoomStatus = StatusCodec.ParseRoom(Form("room_status"));
+                App.MasterData.SaveRoom(entity);
+                return RedirectWithSuccess("/admin/rooms", "Room saved");
+            }
+            catch (System.Exception ex)
+            {
+                return CatchDesk(ex, "/admin/rooms");
+            }
+        }
+
+        [HttpGet]
+        [Route("admin/rate-plans")]
+        public ActionResult RatePlans()
+        {
+            ViewBag.items = App.MasterData.ListRatePlans();
+            ViewBag.roomTypes = App.MasterData.ListRoomTypes();
+            return View("RatePlans");
+        }
+
+        [HttpPost]
+        [Route("admin/rate-plans")]
+        public ActionResult SaveRatePlan()
+        {
+            try
+            {
+                long? id = FormLong("rate_plan_id");
+                RatePlan entity = id.HasValue ? App.RatePlans.FindById(id.Value) : new RatePlan();
+                if (entity == null)
+                {
+                    entity = new RatePlan();
+                }
+                RoomType type = App.RoomTypes.FindById(FormLong("room_type_id").Value);
+                if (type == null)
+                {
+                    throw new ValidationException("RoomType not found");
+                }
+                entity.RoomType = type;
+                entity.RoomTypeId = type.RoomTypeId;
+                entity.Name = Form("name");
+                entity.Description = Form("description");
+                entity.DiscountPercentage = decimal.Parse(Form("discount_percentage"));
+                App.MasterData.SaveRatePlan(entity);
+                return RedirectWithSuccess("/admin/rate-plans", "RatePlan saved");
+            }
+            catch (System.Exception ex)
+            {
+                return CatchDesk(ex, "/admin/rate-plans");
+            }
+        }
+
+        [HttpGet]
+        [Route("admin/seasonal-rates")]
+        public ActionResult Seasonal()
+        {
+            ViewBag.items = App.MasterData.ListSeasonalRates();
+            ViewBag.roomTypes = App.MasterData.ListRoomTypes();
+            return View("SeasonalRates");
+        }
+
+        [HttpPost]
+        [Route("admin/seasonal-rates")]
+        public ActionResult SaveSeasonal()
+        {
+            try
+            {
+                long? id = FormLong("seasonal_rate_id");
+                SeasonalRate entity = id.HasValue ? App.SeasonalRates.FindById(id.Value) : new SeasonalRate();
+                if (entity == null)
+                {
+                    entity = new SeasonalRate();
+                }
+                RoomType type = App.RoomTypes.FindById(FormLong("room_type_id").Value);
+                if (type == null)
+                {
+                    throw new ValidationException("RoomType not found");
+                }
+                entity.RoomType = type;
+                entity.RoomTypeId = type.RoomTypeId;
+                entity.StartDate = FormDate("start_date");
+                entity.EndDate = FormDate("end_date");
+                entity.RateMultiplier = decimal.Parse(Form("rate_multiplier"));
+                App.MasterData.SaveSeasonalRate(entity);
+                return RedirectWithSuccess("/admin/seasonal-rates", "SeasonalRate saved");
+            }
+            catch (System.Exception ex)
+            {
+                return CatchDesk(ex, "/admin/seasonal-rates");
+            }
+        }
+
+        [HttpGet]
+        [Route("admin/guests")]
+        public ActionResult Guests()
+        {
+            ViewBag.items = App.MasterData.ListGuests();
+            return View("Guests");
+        }
+
+        [HttpPost]
+        [Route("admin/guests")]
+        public ActionResult SaveGuest()
+        {
+            try
+            {
+                long? id = FormLong("guest_id");
+                Guest entity = new Guest();
+                if (id.HasValue)
+                {
+                    Guest existing = App.Guests.FindById(id.Value);
+                    if (existing != null)
+                    {
+                        entity = existing;
+                    }
+                }
+                entity.FirstName = Form("first_name");
+                entity.LastName = Form("last_name");
+                entity.Email = Form("email");
+                entity.Phone = Form("phone");
+                entity.Address = Form("address");
+                App.MasterData.SaveGuest(entity);
+                return RedirectWithSuccess("/admin/guests", "Guest saved");
+            }
+            catch (System.Exception ex)
+            {
+                return CatchDesk(ex, "/admin/guests");
+            }
+        }
+    }
+
+==================================================
+Part: SaveRoomType (CTRL-167)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/AdminController.cs
+==================================================
+[HttpPost]
+        [Route("admin/room-types")]
+        public ActionResult SaveRoomType()
+        {
+            try
+            {
+                long? id = FormLong("room_type_id");
+                RoomType entity = id.HasValue ? App.RoomTypes.FindById(id.Value) : new RoomType();
+                if (entity == null)
+                {
+                    entity = new RoomType();
+                }
+                entity.Name = Form("name");
+                entity.Description = Form("description");
+                entity.Capacity = int.Parse(Form("capacity"));
+                entity.BaseRate = decimal.Parse(Form("base_rate"));
+                App.MasterData.SaveRoomType(entity);
+                return RedirectWithSuccess("/admin/room-types", "RoomType saved");
+            }
+            catch (ValidationException ex)
+            {
+                return RedirectWithError("/admin/room-types", ex.Message);
+            }
+        }
+
+==================================================
+Part: SaveRoom (CTRL-169)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/AdminController.cs
+==================================================
+[HttpPost]
+        [Route("admin/rooms")]
+        public ActionResult SaveRoom()
+        {
+            try
+            {
+                long? id = FormLong("room_id");
+                Room entity = id.HasValue ? App.Rooms.FindById(id.Value) : new Room();
+                if (entity == null)
+                {
+                    entity = new Room();
+                }
+                long roomTypeId = FormLong("room_type_id").Value;
+                RoomType type = App.RoomTypes.FindById(roomTypeId);
+                if (type == null)
+                {
+                    throw new ValidationException("RoomType not found");
+                }
+                entity.RoomType = type;
+                entity.RoomTypeId = type.RoomTypeId;
+                entity.RoomNumber = Form("room_number");
+                entity.Floor = int.Parse(Form("floor"));
+                entity.RoomStatus = StatusCodec.ParseRoom(Form("room_status"));
+                App.MasterData.SaveRoom(entity);
+                return RedirectWithSuccess("/admin/rooms", "Room saved");
+            }
+            catch (System.Exception ex)
+            {
+                return CatchDesk(ex, "/admin/rooms");
+            }
+        }
+
+==================================================
+Part: SaveRatePlan (CTRL-171)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/AdminController.cs
+==================================================
+[HttpPost]
+        [Route("admin/rate-plans")]
+        public ActionResult SaveRatePlan()
+        {
+            try
+            {
+                long? id = FormLong("rate_plan_id");
+                RatePlan entity = id.HasValue ? App.RatePlans.FindById(id.Value) : new RatePlan();
+                if (entity == null)
+                {
+                    entity = new RatePlan();
+                }
+                RoomType type = App.RoomTypes.FindById(FormLong("room_type_id").Value);
+                if (type == null)
+                {
+                    throw new ValidationException("RoomType not found");
+                }
+                entity.RoomType = type;
+                entity.RoomTypeId = type.RoomTypeId;
+                entity.Name = Form("name");
+                entity.Description = Form("description");
+                entity.DiscountPercentage = decimal.Parse(Form("discount_percentage"));
+                App.MasterData.SaveRatePlan(entity);
+                return RedirectWithSuccess("/admin/rate-plans", "RatePlan saved");
+            }
+            catch (System.Exception ex)
+            {
+                return CatchDesk(ex, "/admin/rate-plans");
+            }
+        }
+
+==================================================
+Part: SaveSeasonal (CTRL-173)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/AdminController.cs
+==================================================
+[HttpPost]
+        [Route("admin/seasonal-rates")]
+        public ActionResult SaveSeasonal()
+        {
+            try
+            {
+                long? id = FormLong("seasonal_rate_id");
+                SeasonalRate entity = id.HasValue ? App.SeasonalRates.FindById(id.Value) : new SeasonalRate();
+                if (entity == null)
+                {
+                    entity = new SeasonalRate();
+                }
+                RoomType type = App.RoomTypes.FindById(FormLong("room_type_id").Value);
+                if (type == null)
+                {
+                    throw new ValidationException("RoomType not found");
+                }
+                entity.RoomType = type;
+                entity.RoomTypeId = type.RoomTypeId;
+                entity.StartDate = FormDate("start_date");
+                entity.EndDate = FormDate("end_date");
+                entity.RateMultiplier = decimal.Parse(Form("rate_multiplier"));
+                App.MasterData.SaveSeasonalRate(entity);
+                return RedirectWithSuccess("/admin/seasonal-rates", "SeasonalRate saved");
+            }
+            catch (System.Exception ex)
+            {
+                return CatchDesk(ex, "/admin/seasonal-rates");
+            }
+        }
+
+==================================================
+Part: SaveGuest (CTRL-175)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/AdminController.cs
+==================================================
+[HttpPost]
+        [Route("admin/guests")]
+        public ActionResult SaveGuest()
+        {
+            try
+            {
+                long? id = FormLong("guest_id");
+                Guest entity = new Guest();
+                if (id.HasValue)
+                {
+                    Guest existing = App.Guests.FindById(id.Value);
+                    if (existing != null)
+                    {
+                        entity = existing;
+                    }
+                }
+                entity.FirstName = Form("first_name");
+                entity.LastName = Form("last_name");
+                entity.Email = Form("email");
+                entity.Phone = Form("phone");
+                entity.Address = Form("address");
+                App.MasterData.SaveGuest(entity);
+                return RedirectWithSuccess("/admin/guests", "Guest saved");
+            }
+            catch (System.Exception ex)
+            {
+                return CatchDesk(ex, "/admin/guests");
+            }
+        }
+
+==================================================
+Part: HomeController (CTRL-176)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/HomeController.cs
+==================================================
+public class HomeController : HotelController
+    {
+        [HttpGet]
+        [Route("")]
+        public ActionResult Index()
+        {
+            User user = CurrentStaff;
+            if (user != null && user.UserRole == UserRole.ADMIN)
+            {
+                return View("HomeAdmin");
+            }
+            if (user != null && user.UserRole == UserRole.MANAGER)
+            {
+                return View("HomeManager");
+            }
+            ViewBag.roomTypes = App.MasterData.ListRoomTypes();
+            ViewBag.guests = App.MasterData.ListGuests();
+            ViewBag.reservations = App.Reservations.FindAll();
+            return View("Index");
+        }
+
+        [HttpGet]
+        [Route("forbidden")]
+        public ActionResult Forbidden()
+        {
+            return View("Forbidden");
+        }
+
+        [HttpGet]
+        [Route("error")]
+        public ActionResult ErrorPage()
+        {
+            return View("Error");
+        }
+    }
+
+==================================================
+Part: UserAdminController (CTRL-180)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/UserAdminController.cs
+==================================================
+public class UserAdminController : HotelController
+    {
+        [HttpGet]
+        [Route("admin/users")]
+        public ActionResult List()
+        {
+            ViewBag.items = App.Users.FindAll();
+            ViewBag.roles = System.Enum.GetNames(typeof(UserRole));
+            return View("~/Views/Admin/Users.cshtml");
+        }
+
+        [HttpPost]
+        [Route("admin/users")]
+        public ActionResult Save()
+        {
+            try
+            {
+                long? id = FormLong("user_id");
+                User entity = id.HasValue ? App.Users.FindById(id.Value) : new User();
+                if (entity == null)
+                {
+                    entity = new User();
+                }
+                entity.Username = Form("username").Trim();
+                entity.DisplayName = Form("display_name").Trim();
+                entity.UserRole = StatusCodec.ParseRole(Form("user_role"));
+                entity.Active = Form("active") != null;
+                string password = Form("password");
+                if (!string.IsNullOrEmpty(password) && password.Trim().Length > 0)
+                {
+                    entity.PasswordHash = AuthService.HashPassword(password);
+                }
+                else if (entity.UserId == 0)
+                {
+                    throw new ValidationException("password is required for a new User");
+                }
+                App.Users.Save(entity);
+                return RedirectWithSuccess("/admin/users", "User saved");
+            }
+            catch (System.Exception ex)
+            {
+                return CatchDesk(ex, "/admin/users");
+            }
+        }
+    }
+
+==================================================
+Part: Save (CTRL-182)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/UserAdminController.cs
+==================================================
+[HttpPost]
+        [Route("admin/users")]
+        public ActionResult Save()
+        {
+            try
+            {
+                long? id = FormLong("user_id");
+                User entity = id.HasValue ? App.Users.FindById(id.Value) : new User();
+                if (entity == null)
+                {
+                    entity = new User();
+                }
+                entity.Username = Form("username").Trim();
+                entity.DisplayName = Form("display_name").Trim();
+                entity.UserRole = StatusCodec.ParseRole(Form("user_role"));
+                entity.Active = Form("active") != null;
+                string password = Form("password");
+                if (!string.IsNullOrEmpty(password) && password.Trim().Length > 0)
+                {
+                    entity.PasswordHash = AuthService.HashPassword(password);
+                }
+                else if (entity.UserId == 0)
+                {
+                    throw new ValidationException("password is required for a new User");
+                }
+                App.Users.Save(entity);
+                return RedirectWithSuccess("/admin/users", "User saved");
+            }
+            catch (System.Exception ex)
+            {
+                return CatchDesk(ex, "/admin/users");
+            }
+        }
+
+==================================================
+Part: HelpController (CTRL-183)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/HelpController.cs
+==================================================
+public class HelpController : HotelController
+    {
+        [HttpGet]
+        [Route("help")]
+        public ActionResult Index()
+        {
+            return View("Ops");
+        }
+    }
+
+==================================================
+Part: LoginController (CTRL-185)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/LoginController.cs
+==================================================
+public class LoginController : HotelController
+    {
+        [HttpGet]
+        [Route("login")]
+        public ActionResult LoginForm()
+        {
+            return View("Login");
+        }
+
+        [HttpPost]
+        [Route("login")]
+        public ActionResult Login()
+        {
+            try
+            {
+                User user = App.Auth.Login(Form("username"), Form("password"));
+                Session[AuthService.SESSION_USER] = user;
+                return Redirect("/");
+            }
+            catch (ValidationException ex)
+            {
+                return RedirectWithError("/login", ex.Message);
+            }
+        }
+
+        [HttpPost]
+        [Route("logout")]
+        public ActionResult Logout()
+        {
+            App.Auth.Logout();
+            Session.Clear();
+            Session.Abandon();
+            return Redirect("/login");
+        }
+    }
+
+==================================================
+Part: LoginForm (UI-186)
+Type: ui_screen
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/LoginController.cs
+==================================================
+[HttpGet]
+        [Route("login")]
+        public ActionResult LoginForm()
+        {
+            return View("Login");
+        }
+
+==================================================
+Part: Login (CTRL-187)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/LoginController.cs
+==================================================
+[HttpPost]
+        [Route("login")]
+        public ActionResult Login()
+        {
+            try
+            {
+                User user = App.Auth.Login(Form("username"), Form("password"));
+                Session[AuthService.SESSION_USER] = user;
+                return Redirect("/");
+            }
+            catch (ValidationException ex)
+            {
+                return RedirectWithError("/login", ex.Message);
+            }
+        }
+
+==================================================
+Part: FrontDeskController (CTRL-189)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/FrontDeskController.cs
+==================================================
+public class FrontDeskController : HotelController
+    {
+        [HttpGet]
+        [Route("availability")]
+        public ActionResult AvailabilityForm()
+        {
+            ViewBag.roomTypes = App.MasterData.ListRoomTypes();
+            return View("~/Views/Availability/Index.cshtml");
+        }
+
+        [HttpPost]
+        [Route("availability")]
+        public ActionResult CheckAvailability()
+        {
+            try
+            {
+                long roomTypeId = FormLong("room_type_id").Value;
+                DateTime checkIn = FormDate("check_in_date");
+                DateTime checkOut = FormDate("check_out_date");
+                List<Room> rooms = App.Availability.CheckAvailability(roomTypeId, checkIn, checkOut);
+                List<RatePlan> plans = App.RatePlans.FindByRoomTypeId(roomTypeId);
+                PricingBreakdown quote = null;
+                if (plans.Count > 0)
+                {
+                    quote = App.Pricing.CalculateReservationPrice(roomTypeId, plans[0].RatePlanId, checkIn, checkOut);
+                }
+                ViewBag.rooms = rooms;
+                ViewBag.ratePlans = plans;
+                ViewBag.quote = quote;
+                ViewBag.room_type_id = roomTypeId;
+                ViewBag.check_in_date = checkIn.ToString("yyyy-MM-dd");
+                ViewBag.check_out_date = checkOut.ToString("yyyy-MM-dd");
+                ViewBag.guests = App.MasterData.ListGuests();
+                ViewBag.roomTypes = App.MasterData.ListRoomTypes();
+                return View("~/Views/Availability/Index.cshtml");
+            }
+            catch (ValidationException ex)
+            {
+                return RedirectWithError("/availability", ex.Message);
+            }
+        }
+
+        [HttpPost]
+        [Route("reservations")]
+        public ActionResult CreateReservation()
+        {
+            try
+            {
+                Reservation created = App.ReservationsSvc.CreateReservation(
+                    FormLong("guest_id").Value,
+                    FormLong("room_id").Value,
+                    FormLong("rate_plan_id").Value,
+                    FormDate("check_in_date"),
+                    FormDate("check_out_date"));
+                return RedirectWithSuccess("/reservations", "Reservation created PENDING id=" + created.ReservationId);
+            }
+            catch (System.Exception ex)
+            {
+                return CatchDesk(ex, "/reservations");
+            }
+        }
+
+        [HttpGet]
+        [Route("reservations")]
+        public ActionResult ListReservations()
+        {
+            ViewBag.reservations = App.Reservations.FindAll();
+            return View("~/Views/Reservations/Index.cshtml");
+        }
+
+        [HttpGet]
+        [Route("reservations/{reservation_id:long}")]
+        public ActionResult ShowReservation(long reservation_id)
+        {
+            Reservation reservation = App.Reservations.FindById(reservation_id);
+            if (reservation == null)
+            {
+                throw new ValidationException("Reservation not found");
+            }
+            ViewBag.reservation = reservation;
+            ViewBag.invoice = App.Invoices.FindByReservationId(reservation_id);
+            return View("~/Views/Reservations/Detail.cshtml");
+        }
+
+        [HttpPost]
+        [Route("reservations/{reservation_id:long}/confirm")]
+        public ActionResult Confirm(long reservation_id)
+        {
+            return RunState(reservation_id, delegate
+            {
+                App.ReservationsSvc.ConfirmReservation(reservation_id);
+            }, "Confirmed");
+        }
+
+        [HttpPost]
+        [Route("reservations/{reservation_id:long}/cancel")]
+        public ActionResult Cancel(long reservation_id)
+        {
+            return RunState(reservation_id, delegate
+            {
+                App.ReservationsSvc.CancelReservation(reservation_id);
+            }, "Cancelled");
+        }
+
+        [HttpPost]
+        [Route("reservations/{reservation_id:long}/check-in")]
+        public ActionResult CheckIn(long reservation_id)
+        {
+            return RunState(reservation_id, delegate
+            {
+                App.CheckIn.ProcessCheckIn(reservation_id);
+            }, "Checked in");
+        }
+
+        [HttpPost]
+        [Route("reservations/{reservation_id:long}/check-out")]
+        public ActionResult CheckOut(long reservation_id)
+        {
+            try
+            {
+                Invoice invoice = App.CheckIn.ProcessCheckOut(reservation_id);
+                return RedirectWithSuccess("/invoices/" + invoice.InvoiceId, "Checked out. invoice_id=" + invoice.InvoiceId);
+            }
+            catch (InvalidStateException ex)
+            {
+                return RedirectWithError("/reservations/" + reservation_id, ex.Message);
+            }
+            catch (ValidationException ex)
+            {
+                return RedirectWithError("/reservations/" + reservation_id, ex.Message);
+            }
+        }
+
+        [HttpGet]
+        [Route("invoices/{invoice_id:long}")]
+        public ActionResult ShowInvoice(long invoice_id)
+        {
+            Invoice invoice = App.Invoices.FindById(invoice_id);
+            if (invoice == null)
+            {
+                throw new ValidationException("Invoice not found");
+            }
+            ViewBag.invoice = invoice;
+            ViewBag.lines = App.InvoiceLines.FindByInvoiceId(invoice_id);
+            ViewBag.payments = App.Payments.FindByInvoiceId(invoice_id);
+            ViewBag.remaining = App.Billing.RemainingBalance(invoice);
+            return View("~/Views/Invoices/Detail.cshtml");
+        }
+
+        [HttpGet]
+        [Route("invoices/{invoice_id:long}/print")]
+        public ActionResult PrintInvoice(long invoice_id)
+        {
+            Invoice invoice = App.Invoices.FindById(invoice_id);
+            if (invoice == null)
+            {
+                throw new ValidationException("Invoice not found");
+            }
+            ViewBag.invoice = invoice;
+            ViewBag.lines = App.InvoiceLines.FindByInvoiceId(invoice_id);
+            ViewBag.payments = App.Payments.FindByInvoiceId(invoice_id);
+            ViewBag.remaining = App.Billing.RemainingBalance(invoice);
+            return View("~/Views/Invoices/Print.cshtml");
+        }
+
+        [HttpPost]
+        [Route("invoices/{invoice_id:long}/payments")]
+        public ActionResult Pay(long invoice_id)
+        {
+            try
+            {
+                App.Billing.RecordPayment(invoice_id, decimal.Parse(Form("amount")), Form("payment_method"));
+                return RedirectWithSuccess("/invoices/" + invoice_id, "Payment recorded SUCCESSFUL");
+            }
+            catch (System.Exception ex)
+            {
+                return CatchDesk(ex, "/invoices/" + invoice_id);
+            }
+        }
+
+        [HttpGet]
+        [Route("invoices/{invoice_id:long}/pdf")]
+        public ActionResult Pdf(long invoice_id)
+        {
+            Invoice invoice = App.Invoices.FindById(invoice_id);
+            if (invoice == null)
+            {
+                throw new ValidationException("Invoice not found");
+            }
+            List<InvoiceLineItem> lines = App.InvoiceLines.FindByInvoiceId(invoice_id);
+            List<Payment> payments = App.Payments.FindByInvoiceId(invoice_id);
+            byte[] pdf = App.Pdf.Generate(invoice, lines, payments);
+            return File(pdf, "application/pdf", "invoice-" + invoice_id + ".pdf");
+        }
+
+        private ActionResult RunState(long reservationId, Action work, string ok)
+        {
+            try
+            {
+                work();
+                return RedirectWithSuccess("/reservations/" + reservationId, ok);
+            }
+            catch (InvalidStateException ex)
+            {
+                return RedirectWithError("/reservations/" + reservationId, ex.Message);
+            }
+            catch (ValidationException ex)
+            {
+                return RedirectWithError("/reservations/" + reservationId, ex.Message);
+            }
+        }
+    }
+
+==================================================
+Part: AvailabilityForm (UI-190)
+Type: ui_screen
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/FrontDeskController.cs
+==================================================
+[HttpGet]
+        [Route("availability")]
+        public ActionResult AvailabilityForm()
+        {
+            ViewBag.roomTypes = App.MasterData.ListRoomTypes();
+            return View("~/Views/Availability/Index.cshtml");
+        }
+
+==================================================
+Part: CheckAvailability (CTRL-191)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/FrontDeskController.cs
+==================================================
+[HttpPost]
+        [Route("availability")]
+        public ActionResult CheckAvailability()
+        {
+            try
+            {
+                long roomTypeId = FormLong("room_type_id").Value;
+                DateTime checkIn = FormDate("check_in_date");
+                DateTime checkOut = FormDate("check_out_date");
+                List<Room> rooms = App.Availability.CheckAvailability(roomTypeId, checkIn, checkOut);
+                List<RatePlan> plans = App.RatePlans.FindByRoomTypeId(roomTypeId);
+                PricingBreakdown quote = null;
+                if (plans.Count > 0)
+                {
+                    quote = App.Pricing.CalculateReservationPrice(roomTypeId, plans[0].RatePlanId, checkIn, checkOut);
+                }
+                ViewBag.rooms = rooms;
+                ViewBag.ratePlans = plans;
+                ViewBag.quote = quote;
+                ViewBag.room_type_id = roomTypeId;
+                ViewBag.check_in_date = checkIn.ToString("yyyy-MM-dd");
+                ViewBag.check_out_date = checkOut.ToString("yyyy-MM-dd");
+                ViewBag.guests = App.MasterData.ListGuests();
+                ViewBag.roomTypes = App.MasterData.ListRoomTypes();
+                return View("~/Views/Availability/Index.cshtml");
+            }
+            catch (ValidationException ex)
+            {
+                return RedirectWithError("/availability", ex.Message);
+            }
+        }
+
+==================================================
+Part: CreateReservation (CTRL-192)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/FrontDeskController.cs
+==================================================
+[HttpPost]
+        [Route("reservations")]
+        public ActionResult CreateReservation()
+        {
+            try
+            {
+                Reservation created = App.ReservationsSvc.CreateReservation(
+                    FormLong("guest_id").Value,
+                    FormLong("room_id").Value,
+                    FormLong("rate_plan_id").Value,
+                    FormDate("check_in_date"),
+                    FormDate("check_out_date"));
+                return RedirectWithSuccess("/reservations", "Reservation created PENDING id=" + created.ReservationId);
+            }
+            catch (System.Exception ex)
+            {
+                return CatchDesk(ex, "/reservations");
+            }
+        }
+
+==================================================
+Part: Pay (CTRL-201)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/FrontDeskController.cs
+==================================================
+[HttpPost]
+        [Route("invoices/{invoice_id:long}/payments")]
+        public ActionResult Pay(long invoice_id)
+        {
+            try
+            {
+                App.Billing.RecordPayment(invoice_id, decimal.Parse(Form("amount")), Form("payment_method"));
+                return RedirectWithSuccess("/invoices/" + invoice_id, "Payment recorded SUCCESSFUL");
+            }
+            catch (System.Exception ex)
+            {
+                return CatchDesk(ex, "/invoices/" + invoice_id);
+            }
+        }
+
+==================================================
+Part: HotelController (CTRL-204)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/HotelController.cs
+==================================================
+public abstract class HotelController : Controller
+    {
+        private HotelApp app;
+
+        protected HotelController()
+        {
+            this.app = new HotelApp();
+        }
+
+        protected HotelController(HotelApp app)
+        {
+            this.app = app;
+        }
+
+        protected HotelApp App
+        {
+            get { return this.app; }
+        }
+
+        protected User CurrentStaff
+        {
+            get { return Session == null ? null : Session[AuthService.SESSION_USER] as User; }
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && this.app != null)
+            {
+                this.app.Dispose();
+            }
+            base.Dispose(disposing);
+        }
+
+        protected ActionResult RedirectWithError(string url, string message)
+        {
+            TempData["error"] = message;
+            return Redirect(url);
+        }
+
+        protected ActionResult RedirectWithSuccess(string url, string message)
+        {
+            TempData["success"] = message;
+            return Redirect(url);
+        }
+
+        protected string Form(string name)
+        {
+            return Request[name];
+        }
+
+        protected long? FormLong(string name)
+        {
+            string text = Request[name];
+            if (string.IsNullOrEmpty(text))
+            {
+                return null;
+            }
+            long value;
+            if (long.TryParse(text, out value))
+            {
+                return value;
+            }
+            return null;
+        }
+
+        protected DateTime FormDate(string name)
+        {
+            return DateTime.Parse(Request[name]).Date;
+        }
+
+        protected ActionResult CatchDesk(System.Exception ex, string fallbackUrl)
+        {
+            if (ex is InvalidStateException || ex is ValidationException)
+            {
+                return RedirectWithError(fallbackUrl, ex.Message);
+            }
+            throw ex;
+        }
+    }
+
+==================================================
+Part: Form (UI-208)
+Type: ui_screen
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/HotelController.cs
+==================================================
+protected string Form(string name)
+        {
+            return Request[name];
+        }
+
+==================================================
+Part: FormLong (UI-209)
+Type: ui_screen
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/HotelController.cs
+==================================================
+protected long? FormLong(string name)
+        {
+            string text = Request[name];
+            if (string.IsNullOrEmpty(text))
+            {
+                return null;
+            }
+            long value;
+            if (long.TryParse(text, out value))
+            {
+                return value;
+            }
+            return null;
+        }
+
+==================================================
+Part: FormDate (UI-210)
+Type: ui_screen
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/HotelController.cs
+==================================================
+protected DateTime FormDate(string name)
+        {
+            return DateTime.Parse(Request[name]).Date;
+        }
+
+==================================================
+Part: HotelController (CTRL-212)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/HotelController.cs
+==================================================
+protected HotelController()
+        {
+            this.app = new HotelApp();
+        }
+
+==================================================
+Part: HotelController (CTRL-213)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/HotelController.cs
+==================================================
+protected HotelController(HotelApp app)
+        {
+            this.app = app;
+        }
+
+==================================================
+Part: DeskExceptionFilter (CTRL-225)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Web/DeskExceptionFilter.cs
+==================================================
+public class DeskExceptionFilter : IExceptionFilter
+    {
+        public void OnException(ExceptionContext filterContext)
+        {
+            System.Exception ex = filterContext.Exception;
+            if (!(ex is InvalidStateException) && !(ex is ValidationException))
+            {
+                return;
+            }
+            filterContext.ExceptionHandled = true;
+            string referer = filterContext.HttpContext.Request.Headers["Referer"];
+            if (referer != null && filterContext.HttpContext.Request.HttpMethod == "POST")
+            {
+                filterContext.Controller.TempData["error"] = ex.Message;
+                string path = System.Text.RegularExpressions.Regex.Replace(referer, "^https?://[^/]+", "");
+                if (path.Contains("://"))
+                {
+                    path = "/";
+                }
+                filterContext.Result = new RedirectResult(path);
+                return;
+            }
+            filterContext.Controller.ViewBag.error = ex.Message;
+            filterContext.Result = new ViewResult
+            {
+                ViewName = "~/Views/Home/Error.cshtml",
+                ViewData = filterContext.Controller.ViewData,
+                TempData = filterContext.Controller.TempData
+            };
+        }
+    }
+
+==================================================
+Part: OnException (CTRL-226)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Web/DeskExceptionFilter.cs
+==================================================
+public void OnException(ExceptionContext filterContext)
+        {
+            System.Exception ex = filterContext.Exception;
+            if (!(ex is InvalidStateException) && !(ex is ValidationException))
+            {
+                return;
+            }
+            filterContext.ExceptionHandled = true;
+            string referer = filterContext.HttpContext.Request.Headers["Referer"];
+            if (referer != null && filterContext.HttpContext.Request.HttpMethod == "POST")
+            {
+                filterContext.Controller.TempData["error"] = ex.Message;
+                string path = System.Text.RegularExpressions.Regex.Replace(referer, "^https?://[^/]+", "");
+                if (path.Contains("://"))
+                {
+                    path = "/";
+                }
+                filterContext.Result = new RedirectResult(path);
+                return;
+            }
+            filterContext.Controller.ViewBag.error = ex.Message;
+            filterContext.Result = new ViewResult
+            {
+                ViewName = "~/Views/Home/Error.cshtml",
+                ViewData = filterContext.Controller.ViewData,
+                TempData = filterContext.Controller.TempData
+            };
+        }
+
+==================================================
+Part: CurrentUserFilter (CTRL-232)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Web/LoginGateFilter.cs
+==================================================
+public class CurrentUserFilter : ActionFilterAttribute
+    {
+        public override void OnActionExecuting(ActionExecutingContext filterContext)
+        {
+            HttpSessionStateBase session = filterContext.HttpContext.Session;
+            User user = session == null ? null : session[AuthService.SESSION_USER] as User;
+            filterContext.Controller.ViewBag.currentUser = user;
+            filterContext.Controller.ViewBag.success = filterContext.Controller.TempData["success"];
+            filterContext.Controller.ViewBag.error = filterContext.Controller.TempData["error"];
+        }
+    }
+
+==================================================
+Part: OnActionExecuting (CTRL-233)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Web/LoginGateFilter.cs
+==================================================
+public override void OnActionExecuting(ActionExecutingContext filterContext)
+        {
+            HttpSessionStateBase session = filterContext.HttpContext.Session;
+            User user = session == null ? null : session[AuthService.SESSION_USER] as User;
+            filterContext.Controller.ViewBag.currentUser = user;
+            filterContext.Controller.ViewBag.success = filterContext.Controller.TempData["success"];
+            filterContext.Controller.ViewBag.error = filterContext.Controller.TempData["error"];
+        }

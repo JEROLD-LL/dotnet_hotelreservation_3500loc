@@ -1,0 +1,4 @@
+public InvoiceLineItemRepository(HotelDbContext db)
+        {
+            this.db = db;
+        }

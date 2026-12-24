@@ -1,0 +1,432 @@
+
+==================================================
+Part: SaveRoomType (SVC-127)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/MasterDataService.cs
+==================================================
+public RoomType SaveRoomType(RoomType entity)
+        {
+            CanonicalValidators.RequirePositiveCapacity(entity.Capacity);
+            CanonicalValidators.RequireNonNegativeMoney(entity.BaseRate, "base_rate");
+            return this.roomTypeRepository.Save(entity);
+        }
+
+==================================================
+Part: SaveRoom (SVC-128)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/MasterDataService.cs
+==================================================
+public Room SaveRoom(Room entity)
+        {
+            if (string.IsNullOrEmpty(entity.RoomStatusCode))
+            {
+                entity.RoomStatus = RoomStatus.AVAILABLE;
+            }
+            return this.roomRepository.Save(entity);
+        }
+
+==================================================
+Part: SaveRatePlan (SVC-129)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/MasterDataService.cs
+==================================================
+public RatePlan SaveRatePlan(RatePlan entity)
+        {
+            CanonicalValidators.RequireDiscountPercent(entity.DiscountPercentage);
+            return this.ratePlanRepository.Save(entity);
+        }
+
+==================================================
+Part: SaveSeasonalRate (SVC-130)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/MasterDataService.cs
+==================================================
+public SeasonalRate SaveSeasonalRate(SeasonalRate entity)
+        {
+            if (entity.EndDate < entity.StartDate)
+            {
+                throw new ValidationException("end_date must be on or after start_date");
+            }
+            if (entity.RateMultiplier <= 0m)
+            {
+                throw new ValidationException("rate_multiplier must be > 0");
+            }
+            List<SeasonalRate> existing = this.seasonalRateRepository.FindByRoomTypeId(entity.RoomTypeId);
+            int i;
+            for (i = 0; i < existing.Count; i++)
+            {
+                SeasonalRate other = existing[i];
+                if (entity.SeasonalRateId != 0 && entity.SeasonalRateId == other.SeasonalRateId)
+                {
+                    continue;
+                }
+                if (other.OverlapsWindow(entity.StartDate, entity.EndDate))
+                {
+                    throw new ValidationException("SeasonalRate windows for the same room_type_id must not overlap");
+                }
+            }
+            return this.seasonalRateRepository.Save(entity);
+        }
+
+==================================================
+Part: SaveGuest (SVC-131)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/MasterDataService.cs
+==================================================
+public Guest SaveGuest(Guest entity)
+        {
+            CanonicalValidators.RequireEmail(entity.Email);
+            return this.guestRepository.Save(entity);
+        }
+
+==================================================
+Part: SaveRoomType (CTRL-167)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/AdminController.cs
+==================================================
+[HttpPost]
+        [Route("admin/room-types")]
+        public ActionResult SaveRoomType()
+        {
+            try
+            {
+                long? id = FormLong("room_type_id");
+                RoomType entity = id.HasValue ? App.RoomTypes.FindById(id.Value) : new RoomType();
+                if (entity == null)
+                {
+                    entity = new RoomType();
+                }
+                entity.Name = Form("name");
+                entity.Description = Form("description");
+                entity.Capacity = int.Parse(Form("capacity"));
+                entity.BaseRate = decimal.Parse(Form("base_rate"));
+                App.MasterData.SaveRoomType(entity);
+                return RedirectWithSuccess("/admin/room-types", "RoomType saved");
+            }
+            catch (ValidationException ex)
+            {
+                return RedirectWithError("/admin/room-types", ex.Message);
+            }
+        }
+
+==================================================
+Part: SaveRoom (CTRL-169)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/AdminController.cs
+==================================================
+[HttpPost]
+        [Route("admin/rooms")]
+        public ActionResult SaveRoom()
+        {
+            try
+            {
+                long? id = FormLong("room_id");
+                Room entity = id.HasValue ? App.Rooms.FindById(id.Value) : new Room();
+                if (entity == null)
+                {
+                    entity = new Room();
+                }
+                long roomTypeId = FormLong("room_type_id").Value;
+                RoomType type = App.RoomTypes.FindById(roomTypeId);
+                if (type == null)
+                {
+                    throw new ValidationException("RoomType not found");
+                }
+                entity.RoomType = type;
+                entity.RoomTypeId = type.RoomTypeId;
+                entity.RoomNumber = Form("room_number");
+                entity.Floor = int.Parse(Form("floor"));
+                entity.RoomStatus = StatusCodec.ParseRoom(Form("room_status"));
+                App.MasterData.SaveRoom(entity);
+                return RedirectWithSuccess("/admin/rooms", "Room saved");
+            }
+            catch (System.Exception ex)
+            {
+                return CatchDesk(ex, "/admin/rooms");
+            }
+        }
+
+==================================================
+Part: SaveRatePlan (CTRL-171)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/AdminController.cs
+==================================================
+[HttpPost]
+        [Route("admin/rate-plans")]
+        public ActionResult SaveRatePlan()
+        {
+            try
+            {
+                long? id = FormLong("rate_plan_id");
+                RatePlan entity = id.HasValue ? App.RatePlans.FindById(id.Value) : new RatePlan();
+                if (entity == null)
+                {
+                    entity = new RatePlan();
+                }
+                RoomType type = App.RoomTypes.FindById(FormLong("room_type_id").Value);
+                if (type == null)
+                {
+                    throw new ValidationException("RoomType not found");
+                }
+                entity.RoomType = type;
+                entity.RoomTypeId = type.RoomTypeId;
+                entity.Name = Form("name");
+                entity.Description = Form("description");
+                entity.DiscountPercentage = decimal.Parse(Form("discount_percentage"));
+                App.MasterData.SaveRatePlan(entity);
+                return RedirectWithSuccess("/admin/rate-plans", "RatePlan saved");
+            }
+            catch (System.Exception ex)
+            {
+                return CatchDesk(ex, "/admin/rate-plans");
+            }
+        }
+
+==================================================
+Part: SaveSeasonal (CTRL-173)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/AdminController.cs
+==================================================
+[HttpPost]
+        [Route("admin/seasonal-rates")]
+        public ActionResult SaveSeasonal()
+        {
+            try
+            {
+                long? id = FormLong("seasonal_rate_id");
+                SeasonalRate entity = id.HasValue ? App.SeasonalRates.FindById(id.Value) : new SeasonalRate();
+                if (entity == null)
+                {
+                    entity = new SeasonalRate();
+                }
+                RoomType type = App.RoomTypes.FindById(FormLong("room_type_id").Value);
+                if (type == null)
+                {
+                    throw new ValidationException("RoomType not found");
+                }
+                entity.RoomType = type;
+                entity.RoomTypeId = type.RoomTypeId;
+                entity.StartDate = FormDate("start_date");
+                entity.EndDate = FormDate("end_date");
+                entity.RateMultiplier = decimal.Parse(Form("rate_multiplier"));
+                App.MasterData.SaveSeasonalRate(entity);
+                return RedirectWithSuccess("/admin/seasonal-rates", "SeasonalRate saved");
+            }
+            catch (System.Exception ex)
+            {
+                return CatchDesk(ex, "/admin/seasonal-rates");
+            }
+        }
+
+==================================================
+Part: SaveGuest (CTRL-175)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/AdminController.cs
+==================================================
+[HttpPost]
+        [Route("admin/guests")]
+        public ActionResult SaveGuest()
+        {
+            try
+            {
+                long? id = FormLong("guest_id");
+                Guest entity = new Guest();
+                if (id.HasValue)
+                {
+                    Guest existing = App.Guests.FindById(id.Value);
+                    if (existing != null)
+                    {
+                        entity = existing;
+                    }
+                }
+                entity.FirstName = Form("first_name");
+                entity.LastName = Form("last_name");
+                entity.Email = Form("email");
+                entity.Phone = Form("phone");
+                entity.Address = Form("address");
+                App.MasterData.SaveGuest(entity);
+                return RedirectWithSuccess("/admin/guests", "Guest saved");
+            }
+            catch (System.Exception ex)
+            {
+                return CatchDesk(ex, "/admin/guests");
+            }
+        }
+
+==================================================
+Part: Save (CTRL-182)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/UserAdminController.cs
+==================================================
+[HttpPost]
+        [Route("admin/users")]
+        public ActionResult Save()
+        {
+            try
+            {
+                long? id = FormLong("user_id");
+                User entity = id.HasValue ? App.Users.FindById(id.Value) : new User();
+                if (entity == null)
+                {
+                    entity = new User();
+                }
+                entity.Username = Form("username").Trim();
+                entity.DisplayName = Form("display_name").Trim();
+                entity.UserRole = StatusCodec.ParseRole(Form("user_role"));
+                entity.Active = Form("active") != null;
+                string password = Form("password");
+                if (!string.IsNullOrEmpty(password) && password.Trim().Length > 0)
+                {
+                    entity.PasswordHash = AuthService.HashPassword(password);
+                }
+                else if (entity.UserId == 0)
+                {
+                    throw new ValidationException("password is required for a new User");
+                }
+                App.Users.Save(entity);
+                return RedirectWithSuccess("/admin/users", "User saved");
+            }
+            catch (System.Exception ex)
+            {
+                return CatchDesk(ex, "/admin/users");
+            }
+        }
+
+==================================================
+Part: Save (REPO-239)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/BookingRepositories.cs
+==================================================
+public Reservation Save(Reservation entity)
+        {
+            if (entity.ReservationId == 0)
+            {
+                this.db.Reservations.Add(entity);
+            }
+            else
+            {
+                entity.Version = entity.Version + 1;
+            }
+            this.db.SaveChanges();
+            return entity;
+        }
+
+==================================================
+Part: Save (REPO-248)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/BookingRepositories.cs
+==================================================
+public Invoice Save(Invoice entity)
+        {
+            if (entity.InvoiceId == 0)
+            {
+                this.db.Invoices.Add(entity);
+            }
+            this.db.SaveChanges();
+            return entity;
+        }
+
+==================================================
+Part: Save (REPO-256)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/BookingRepositories.cs
+==================================================
+public Payment Save(Payment entity)
+        {
+            if (entity.PaymentId == 0)
+            {
+                this.db.Payments.Add(entity);
+            }
+            this.db.SaveChanges();
+            return entity;
+        }
+
+==================================================
+Part: Save (REPO-262)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/MasterRepositories.cs
+==================================================
+public RoomType Save(RoomType entity)
+        {
+            if (entity.RoomTypeId == 0)
+            {
+                this.db.RoomTypes.Add(entity);
+            }
+            this.db.SaveChanges();
+            return entity;
+        }
+
+==================================================
+Part: Save (REPO-269)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/MasterRepositories.cs
+==================================================
+public Room Save(Room entity)
+        {
+            if (entity.RoomId == 0)
+            {
+                this.db.Rooms.Add(entity);
+            }
+            this.db.SaveChanges();
+            return entity;
+        }
+
+==================================================
+Part: Save (REPO-275)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/MasterRepositories.cs
+==================================================
+public RatePlan Save(RatePlan entity)
+        {
+            if (entity.RatePlanId == 0)
+            {
+                this.db.RatePlans.Add(entity);
+            }
+            this.db.SaveChanges();
+            return entity;
+        }
+
+==================================================
+Part: Save (REPO-281)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/MasterRepositories.cs
+==================================================
+public SeasonalRate Save(SeasonalRate entity)
+        {
+            if (entity.SeasonalRateId == 0)
+            {
+                this.db.SeasonalRates.Add(entity);
+            }
+            this.db.SaveChanges();
+            return entity;
+        }
+
+==================================================
+Part: Save (REPO-286)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/MasterRepositories.cs
+==================================================
+public Guest Save(Guest entity)
+        {
+            if (entity.GuestId == 0)
+            {
+                this.db.Guests.Add(entity);
+            }
+            this.db.SaveChanges();
+            return entity;
+        }
+
+==================================================
+Part: Save (REPO-293)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/MasterRepositories.cs
+==================================================
+public User Save(User entity)
+        {
+            if (entity.UserId == 0)
+            {
+                this.db.Users.Add(entity);
+            }
+            this.db.SaveChanges();
+            return entity;
+        }

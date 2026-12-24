@@ -1,0 +1,7 @@
+public Room LockById(long roomId)
+        {
+            this.db.Database.SqlQuery<long>(
+                "SELECT room_id FROM dbo.Room WITH (UPDLOCK, ROWLOCK) WHERE room_id = @p0",
+                roomId).ToList();
+            return FindById(roomId);
+        }

@@ -1,0 +1,30 @@
+[HttpPost]
+        [Route("admin/seasonal-rates")]
+        public ActionResult SaveSeasonal()
+        {
+            try
+            {
+                long? id = FormLong("seasonal_rate_id");
+                SeasonalRate entity = id.HasValue ? App.SeasonalRates.FindById(id.Value) : new SeasonalRate();
+                if (entity == null)
+                {
+                    entity = new SeasonalRate();
+                }
+                RoomType type = App.RoomTypes.FindById(FormLong("room_type_id").Value);
+                if (type == null)
+                {
+                    throw new ValidationException("RoomType not found");
+                }
+                entity.RoomType = type;
+                entity.RoomTypeId = type.RoomTypeId;
+                entity.StartDate = FormDate("start_date");
+                entity.EndDate = FormDate("end_date");
+                entity.RateMultiplier = decimal.Parse(Form("rate_multiplier"));
+                App.MasterData.SaveSeasonalRate(entity);
+                return RedirectWithSuccess("/admin/seasonal-rates", "SeasonalRate saved");
+            }
+            catch (System.Exception ex)
+            {
+                return CatchDesk(ex, "/admin/seasonal-rates");
+            }
+        }

@@ -1,0 +1,6 @@
+public void Payment(long invoiceId, long paymentId, string amount)
+        {
+            Trace.TraceInformation(
+                "AUDIT BillingService.recordPayment invoice_id={0} payment_id={1} amount={2} payment_status=SUCCESSFUL",
+                invoiceId, paymentId, amount);
+        }

@@ -1,0 +1,11 @@
+[Test]
+        public void UserSeesFrontDeskOnly()
+        {
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/reservations/1", UserRole.USER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/invoices/2/pdf", UserRole.USER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/availability", UserRole.USER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/admin/guests", UserRole.USER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/api/availability", UserRole.USER));
+            Assert.IsFalse(LoginGateFilter.RoleAllows("/admin/users", UserRole.USER));
+            Assert.IsFalse(LoginGateFilter.RoleAllows("/admin/room-types", UserRole.USER));
+        }

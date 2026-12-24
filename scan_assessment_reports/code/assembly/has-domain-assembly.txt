@@ -1,0 +1,19 @@
+
+==================================================
+Part: HasOverlap (SVC-094)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/AvailabilityService.cs
+==================================================
+public static bool HasOverlap(IList<Reservation> existing, DateTime requestedIn, DateTime requestedOut)
+        {
+            int i;
+            for (i = 0; i < existing.Count; i++)
+            {
+                Reservation row = existing[i];
+                if (row.CheckInDate < requestedOut.Date && row.CheckOutDate > requestedIn.Date)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }

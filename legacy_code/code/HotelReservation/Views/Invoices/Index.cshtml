@@ -1,0 +1,47 @@
+@using System.Collections.Generic
+@using HotelReservation.Controllers
+@using HotelReservation.Domain
+@{
+    ViewBag.Title = "Folios · Hotel Reservation";
+    IList<InvoiceRow> rows = ViewBag.rows as IList<InvoiceRow> ?? new List<InvoiceRow>();
+}
+<header class="hero">
+    <p class="kicker">Invoices</p>
+    <h1>Folios after departure.</h1>
+    <p class="lede">An invoice is created only by check-out. The PDF reprints the same folio — it never inserts a second one.</p>
+</header>
+@if (rows.Count == 0)
+{
+    <div class="empty">
+        <b>No folios yet</b>
+        Check a guest out to mint the first invoice.
+    </div>
+}
+else
+{
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Invoice</th>
+                    <th>Stay</th>
+                    <th>Status</th>
+                    <th class="right">Total</th>
+                    <th class="right">Still due</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (InvoiceRow row in rows)
+            {
+                <tr>
+                    <td><a href="/invoices/@row.Invoice.InvoiceId">#@row.Invoice.InvoiceId</a></td>
+                    <td>@row.Invoice.ReservationId</td>
+                    <td><span class="pill st-@row.Invoice.InvoiceStatus">@row.Invoice.InvoiceStatus</span></td>
+                    <td class="right">@row.Invoice.TotalAmount.ToString("0.00")</td>
+                    <td class="right">@row.Remaining.ToString("0.00")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

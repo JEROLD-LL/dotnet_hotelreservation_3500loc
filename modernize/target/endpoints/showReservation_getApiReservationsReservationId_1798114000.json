@@ -1,0 +1,473 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Hotel Reservation API - Show Reservation",
+    "description": "OpenAPI contract for the **Show Reservation** endpoint migrated from the legacy ASP.NET MVC `FrontDeskController.ShowReservation` action.\n\n**Legacy behavior:** The action calls `App.Reservations.FindById(reservation_id)` (which eager-loads `Guest`, `Room`, `Room.RoomType` and `RatePlan`). If no reservation is found it throws `ValidationException(\"Reservation not found\")`. Otherwise it loads the reservation's invoice through `App.Invoices.FindByReservationId(reservation_id)` (which may be null) and renders the `Views/Reservations/Detail.cshtml` view with `ViewBag.reservation` and `ViewBag.invoice`.\n\nThe migrated API returns the same data as JSON instead of rendering an HTML view.\n\n**Qualified name (legacy unique identifier):** `HotelReservation.Controllers.FrontDeskController.ShowReservation.1.long`",
+    "version": "1.0.0",
+    "license": {
+      "name": "Proprietary"
+    }
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Relative server URL for the migrated Hotel Reservation API"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Reservations",
+      "description": "Operations for managing the lifecycle of hotel reservations"
+    }
+  ],
+  "paths": {
+    "/api/reservations/{reservation_id}": {
+      "get": {
+        "tags": [
+          "Reservations"
+        ],
+        "summary": "Get reservation details",
+        "description": "Returns a single reservation together with its guest, room, room type, rate plan and, when one exists, its invoice (folio).\n\n**Business rules:**\n- The reservation must exist. Otherwise a `ValidationException` (`Reservation not found`) is returned as `404`.\n- `invoice` is `null` when no invoice has been generated for the reservation yet (the legacy `ViewBag.invoice` is null in that case).\n- This is a read-only operation with no side effects.\n\n**Authentication:** Requires an authenticated session (see `security`). Unauthenticated requests are redirected to the login page in the legacy application and receive `401` here.",
+        "operationId": "showReservation(HotelReservation.Controllers.FrontDeskController.ShowReservation.1.long)",
+        "parameters": [
+          {
+            "name": "reservation_id",
+            "in": "path",
+            "description": "Unique identifier of the reservation to retrieve (legacy route constraint `reservation_id:long`).",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1,
+              "example": 42
+            },
+            "example": 42
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reservation found. The body contains the reservation with its guest, room, room type, rate plan and invoice (null when no invoice exists).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservationDetail"
+                },
+                "example": {
+                  "reservationId": 42,
+                  "guest": {
+                    "guestId": 7,
+                    "fullName": "Jane Doe",
+                    "email": "jane.doe@example.com",
+                    "phone": "+1-555-0100"
+                  },
+                  "room": {
+                    "roomId": 101,
+                    "roomNumber": "101",
+                    "floor": 1,
+                    "roomStatus": "OCCUPIED",
+                    "roomType": {
+                      "roomTypeId": 1,
+                      "name": "Standard Double"
+                    }
+                  },
+                  "ratePlan": {
+                    "ratePlanId": 3,
+                    "name": "Flexible",
+                    "discountPercentage": 0
+                  },
+                  "checkInDate": "2025-07-10",
+                  "checkOutDate": "2025-07-12",
+                  "bookingStatus": "CHECKED_IN",
+                  "nightlyRate": 120.00,
+                  "totalAmount": 240.00,
+                  "version": 2,
+                  "invoice": {
+                    "invoiceId": 15,
+                    "reservationId": 42,
+                    "invoiceDate": "2025-07-12",
+                    "subtotal": 240.00,
+                    "taxAmount": 24.00,
+                    "totalAmount": 264.00,
+                    "invoiceStatus": "UNPAID"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failure - the `reservation_id` path value is not a positive integer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "ValidationException",
+                  "message": "reservation_id must be a positive integer"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - no authenticated user session is present (legacy `LoginGateFilter` redirects to `/login`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "Unauthorized",
+                  "message": "Authentication is required"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - the authenticated user is not allowed to access the front desk (legacy `LoginGateFilter` redirects to `/forbidden`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "Forbidden",
+                  "message": "You do not have permission to access this resource"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Reservation not found - legacy `ValidationException(\"Reservation not found\")`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "ValidationException",
+                  "message": "Reservation not found"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error - an unexpected failure occurred while loading the reservation or its invoice.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "InternalServerError",
+                  "message": "An unexpected error occurred"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "cookieAuth": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "ASP.NET_SessionId",
+        "description": "Session cookie. The legacy application stores the logged-in user in the ASP.NET session (`Session[AuthService.SESSION_USER]`); the migrated API keeps the same session-cookie based authentication."
+      }
+    },
+    "schemas": {
+      "ApiError": {
+        "type": "object",
+        "description": "Standard error payload returned for all non-successful responses.",
+        "required": [
+          "error",
+          "message"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Error type or category, e.g. `ValidationException`, `Unauthorized`, `Forbidden`, `InternalServerError`.",
+            "example": "ValidationException"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message.",
+            "example": "Reservation not found"
+          }
+        }
+      },
+      "ReservationDetail": {
+        "type": "object",
+        "description": "Reservation detail view model. Mirrors the data the legacy `Detail.cshtml` view reads from `ViewBag.reservation` and `ViewBag.invoice`.",
+        "required": [
+          "reservationId",
+          "guest",
+          "room",
+          "ratePlan",
+          "checkInDate",
+          "checkOutDate",
+          "bookingStatus",
+          "nightlyRate",
+          "totalAmount",
+          "version",
+          "invoice"
+        ],
+        "properties": {
+          "reservationId": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true,
+            "description": "Unique reservation identifier.",
+            "example": 42
+          },
+          "guest": {
+            "$ref": "#/components/schemas/GuestSummary"
+          },
+          "room": {
+            "$ref": "#/components/schemas/RoomSummary"
+          },
+          "ratePlan": {
+            "$ref": "#/components/schemas/RatePlanSummary"
+          },
+          "checkInDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Check-in date (yyyy-MM-dd).",
+            "example": "2025-07-10"
+          },
+          "checkOutDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Check-out date (yyyy-MM-dd).",
+            "example": "2025-07-12"
+          },
+          "bookingStatus": {
+            "type": "string",
+            "description": "Current booking status (legacy `BookingStatus` enum).",
+            "enum": [
+              "PENDING",
+              "CONFIRMED",
+              "CHECKED_IN",
+              "CHECKED_OUT",
+              "CANCELLED"
+            ],
+            "example": "CHECKED_IN"
+          },
+          "nightlyRate": {
+            "type": "number",
+            "format": "decimal",
+            "description": "Nightly room rate for the stay.",
+            "example": 120.00
+          },
+          "totalAmount": {
+            "type": "number",
+            "format": "decimal",
+            "description": "Total amount for the stay.",
+            "example": 240.00
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Concurrency version of the reservation (legacy `[ConcurrencyCheck]` column).",
+            "example": 2
+          },
+          "invoice": {
+            "nullable": true,
+            "description": "Invoice (folio) for the reservation, or `null` when none has been generated (legacy `ViewBag.invoice` is null).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/InvoiceSummary"
+              }
+            ]
+          }
+        }
+      },
+      "GuestSummary": {
+        "type": "object",
+        "description": "Guest linked to the reservation (legacy `Guest` entity).",
+        "required": [
+          "guestId",
+          "fullName"
+        ],
+        "properties": {
+          "guestId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 7
+          },
+          "fullName": {
+            "type": "string",
+            "description": "Guest full name (legacy `Guest.FullName`).",
+            "example": "Jane Doe"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "nullable": true,
+            "example": "jane.doe@example.com"
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true,
+            "example": "+1-555-0100"
+          }
+        }
+      },
+      "RoomSummary": {
+        "type": "object",
+        "description": "Room assigned to the reservation (legacy `Room` entity).",
+        "required": [
+          "roomId",
+          "roomNumber",
+          "floor",
+          "roomStatus",
+          "roomType"
+        ],
+        "properties": {
+          "roomId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 101
+          },
+          "roomNumber": {
+            "type": "string",
+            "example": "101"
+          },
+          "floor": {
+            "type": "integer",
+            "format": "int32",
+            "example": 1
+          },
+          "roomStatus": {
+            "type": "string",
+            "description": "Current room status (legacy `RoomStatus` enum).",
+            "enum": [
+              "AVAILABLE",
+              "OCCUPIED",
+              "MAINTENANCE",
+              "OUT_OF_SERVICE"
+            ],
+            "example": "OCCUPIED"
+          },
+          "roomType": {
+            "$ref": "#/components/schemas/RoomTypeSummary"
+          }
+        }
+      },
+      "RoomTypeSummary": {
+        "type": "object",
+        "description": "Room type of the assigned room (legacy `RoomType` entity, eager-loaded as `Room.RoomType`).",
+        "required": [
+          "roomTypeId",
+          "name"
+        ],
+        "properties": {
+          "roomTypeId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "example": "Standard Double"
+          }
+        }
+      },
+      "RatePlanSummary": {
+        "type": "object",
+        "description": "Rate plan applied to the reservation (legacy `RatePlan` entity).",
+        "required": [
+          "ratePlanId",
+          "name",
+          "discountPercentage"
+        ],
+        "properties": {
+          "ratePlanId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 3
+          },
+          "name": {
+            "type": "string",
+            "example": "Flexible"
+          },
+          "discountPercentage": {
+            "type": "number",
+            "format": "decimal",
+            "minimum": 0,
+            "maximum": 100,
+            "example": 0
+          }
+        }
+      },
+      "InvoiceSummary": {
+        "type": "object",
+        "description": "Invoice (folio) linked to the reservation (legacy `Invoice` entity returned by `FindByReservationId`).",
+        "required": [
+          "invoiceId",
+          "reservationId",
+          "invoiceDate",
+          "subtotal",
+          "taxAmount",
+          "totalAmount",
+          "invoiceStatus"
+        ],
+        "properties": {
+          "invoiceId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 15
+          },
+          "reservationId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 42
+          },
+          "invoiceDate": {
+            "type": "string",
+            "format": "date",
+            "example": "2025-07-12"
+          },
+          "subtotal": {
+            "type": "number",
+            "format": "decimal",
+            "example": 240.00
+          },
+          "taxAmount": {
+            "type": "number",
+            "format": "decimal",
+            "example": 24.00
+          },
+          "totalAmount": {
+            "type": "number",
+            "format": "decimal",
+            "example": 264.00
+          },
+          "invoiceStatus": {
+            "type": "string",
+            "description": "Current invoice status (legacy `InvoiceStatus` enum).",
+            "enum": [
+              "UNPAID",
+              "PARTIALLY_PAID",
+              "PAID",
+              "CANCELLED"
+            ],
+            "example": "UNPAID"
+          }
+        }
+      }
+    }
+  },
+  "security": [
+    {
+      "cookieAuth": []
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+@using System.Collections.Generic
+@using HotelReservation.Domain
+@{
+    ViewBag.Title = "Find a room · Hotel Reservation";
+    IList<RoomType> roomTypes = ViewBag.roomTypes as IList<RoomType> ?? new List<RoomType>();
+    IList<Room> rooms = ViewBag.rooms as IList<Room>;
+    IList<RatePlan> ratePlans = ViewBag.ratePlans as IList<RatePlan> ?? new List<RatePlan>();
+    IList<Guest> guests = ViewBag.guests as IList<Guest> ?? new List<Guest>();
+    PricingBreakdown quote = ViewBag.quote as PricingBreakdown;
+    object selectedType = ViewBag.room_type_id;
+}
+<header class="hero">
+    <p class="kicker">FR-006 · Availability</p>
+    <h1>Which rooms can take this stay?</h1>
+    <p class="lede">We include AVAILABLE and OCCUPIED rooms if the dates do not overlap an active stay. Maintenance and out-of-service rooms never appear.</p>
+</header>
+<div class="steps">
+    <span class="on">1 · Dates</span>
+    <span class="@(quote != null ? "on" : "")">2 · Quote</span>
+    <span class="@(rooms != null ? "on" : "")">3 · Assign &amp; book</span>
+</div>
+<form class="card grid-form" method="post" action="/availability">
+    <div>
+        <label>Room type <span class="hint">room_type_id</span></label>
+        <select name="room_type_id">
+            @foreach (RoomType t in roomTypes)
+            {
+                bool sel = selectedType != null && t.RoomTypeId.ToString() == selectedType.ToString();
+                <option value="@t.RoomTypeId" @(sel ? "selected=\"selected\"" : "")>@t.Name · base @t.BaseRate.ToString("0.00")</option>
+            }
+        </select>
+    </div>
+    <div>
+        <label>Arrival <span class="hint">check_in_date</span></label>
+        <input type="date" name="check_in_date" value="@ViewBag.check_in_date" required="required" />
+    </div>
+    <div>
+        <label>Departure <span class="hint">check_out_date</span></label>
+        <input type="date" name="check_out_date" value="@ViewBag.check_out_date" required="required" />
+    </div>
+    <div class="full">
+        <button class="role" type="submit">Search free rooms</button>
+    </div>
+</form>
+@if (quote != null)
+{
+    <section class="card">
+        <h3>Stay quote <span class="hint">FR-007 · first RatePlan on this type</span></h3>
+        <div class="quote">
+            <div><span>Nights</span><b>@quote.Nights</b></div>
+            <div><span>Avg nightly</span><b>@quote.NightlyRate.ToString("0.00")</b></div>
+            <div><span>Subtotal</span><b>@quote.Subtotal.ToString("0.00")</b></div>
+            <div><span>Tax 10%</span><b>@quote.TaxAmount.ToString("0.00")</b></div>
+            <div><span>Total</span><b>@quote.TotalAmount.ToString("0.00")</b></div>
+        </div>
+    </section>
+}
+@if (rooms != null)
+{
+    <h2>Rooms you can offer</h2>
+}
+@if (rooms != null && rooms.Count == 0)
+{
+    <div class="empty">
+        <b>Nothing free for those dates</b>
+        Try another type or a different range. Overlap blocks PENDING, CONFIRMED, and CHECKED_IN stays.
+    </div>
+}
+@if (rooms != null && rooms.Count > 0)
+{
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Room</th>
+                    <th>Floor</th>
+                    <th>Tonight’s status</th>
+                    <th>Book as PENDING</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (Room room in rooms)
+            {
+                <tr>
+                    <td>
+                        <b>@room.RoomNumber</b>
+                        <span class="muted"> · #@room.RoomId</span>
+                    </td>
+                    <td>@room.Floor</td>
+                    <td><span class="pill st-@room.RoomStatus">@room.RoomStatus</span></td>
+                    <td>
+                        <form class="inline-book" method="post" action="/reservations">
+                            <input type="hidden" name="room_id" value="@room.RoomId" />
+                            <input type="hidden" name="check_in_date" value="@ViewBag.check_in_date" />
+                            <input type="hidden" name="check_out_date" value="@ViewBag.check_out_date" />
+                            <select name="guest_id" title="Guest">
+                                @foreach (Guest g in guests)
+                                {
+                                    <option value="@g.GuestId">@g.FullName</option>
+                                }
+                            </select>
+                            <select name="rate_plan_id" title="Rate plan">
+                                @foreach (RatePlan p in ratePlans)
+                                {
+                                    <option value="@p.RatePlanId">@p.Name</option>
+                                }
+                            </select>
+                            <button type="submit">Hold room</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

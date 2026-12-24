@@ -1,0 +1,17 @@
+
+==================================================
+Part: OverlapRejectsActiveStay (TEST-017)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/CanonicalWorkflowTest.cs
+==================================================
+[Test]
+        public void OverlapRejectsActiveStay()
+        {
+            this.app.ReservationsSvc.CreateReservation(this.guest.GuestId, this.availableRoom.RoomId, this.rack.RatePlanId,
+                new DateTime(2026, 8, 22), new DateTime(2026, 8, 24));
+            Assert.Throws<ValidationException>(delegate
+            {
+                this.app.ReservationsSvc.CreateReservation(this.guestTwo.GuestId, this.availableRoom.RoomId,
+                    this.rack.RatePlanId, new DateTime(2026, 8, 23), new DateTime(2026, 8, 25));
+            });
+        }

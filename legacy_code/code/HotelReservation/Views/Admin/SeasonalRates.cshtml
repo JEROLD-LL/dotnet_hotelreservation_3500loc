@@ -1,0 +1,56 @@
+@using System.Collections.Generic
+@using HotelReservation.Domain
+@{
+    ViewBag.Title = "Seasonal rates · Hotel Reservation";
+    IList<SeasonalRate> items = ViewBag.items as IList<SeasonalRate> ?? new List<SeasonalRate>();
+    IList<RoomType> roomTypes = ViewBag.roomTypes as IList<RoomType> ?? new List<RoomType>();
+}
+<header class="hero">
+    <p class="kicker">FR-004 · SeasonalRate</p>
+    <h1>High season, quietly.</h1>
+    <p class="lede">A multiplier applies to each night in the window. Two windows for the same room type must not overlap.</p>
+</header>
+<div class="split">
+    <form class="panel grid-form" method="post" action="/admin/seasonal-rates">
+        <div class="full"><h3>Add a window</h3></div>
+        <div class="full">
+            <label>Room type</label>
+            <select name="room_type_id">
+                @foreach (RoomType t in roomTypes)
+                {
+                    <option value="@t.RoomTypeId">@t.Name</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label>From <span class="hint">start_date</span></label>
+            <input type="date" name="start_date" required="required" />
+        </div>
+        <div>
+            <label>To <span class="hint">end_date</span></label>
+            <input type="date" name="end_date" required="required" />
+        </div>
+        <div class="full">
+            <label>Multiplier <span class="hint">1.00 = rack</span></label>
+            <input name="rate_multiplier" value="1.20" />
+        </div>
+        <div class="full"><button class="role" type="submit">Save window</button></div>
+    </form>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Id</th><th>Type</th><th>From</th><th>To</th><th class="right">×</th></tr></thead>
+            <tbody>
+            @foreach (SeasonalRate i in items)
+            {
+                <tr>
+                    <td>@i.SeasonalRateId</td>
+                    <td>@(i.RoomType != null ? i.RoomType.Name : "")</td>
+                    <td>@i.StartDate.ToString("yyyy-MM-dd")</td>
+                    <td>@i.EndDate.ToString("yyyy-MM-dd")</td>
+                    <td class="right">@i.RateMultiplier.ToString("0.0000")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

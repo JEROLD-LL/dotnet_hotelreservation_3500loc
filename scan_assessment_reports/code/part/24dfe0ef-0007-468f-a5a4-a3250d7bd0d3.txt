@@ -1,0 +1,7 @@
+public List<Reservation> FindByRoomIdAndBookingStatusIn(long roomId, IList<BookingStatus> statuses)
+        {
+            List<string> codes = Codes(statuses);
+            return this.db.Reservations
+                .Where(r => r.RoomId == roomId && codes.Contains(r.BookingStatusCode))
+                .ToList();
+        }

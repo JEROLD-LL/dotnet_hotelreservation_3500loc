@@ -1,0 +1,8 @@
+private static string AppendContext(string context, string path)
+        {
+            if (string.IsNullOrEmpty(context) || context == "/")
+            {
+                return path;
+            }
+            return context.TrimEnd('/') + path;
+        }

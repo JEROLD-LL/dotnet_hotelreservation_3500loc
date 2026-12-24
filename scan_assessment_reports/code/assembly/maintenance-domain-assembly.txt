@@ -1,0 +1,22 @@
+
+==================================================
+Part: MaintenanceRoomNeverOfferedOrBooked (TEST-019)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/CanonicalWorkflowTest.cs
+==================================================
+[Test]
+        public void MaintenanceRoomNeverOfferedOrBooked()
+        {
+            List<Room> rooms = this.app.Availability.CheckAvailability(this.standard.RoomTypeId,
+                new DateTime(2026, 8, 22), new DateTime(2026, 8, 24));
+            int i;
+            for (i = 0; i < rooms.Count; i++)
+            {
+                Assert.AreNotEqual(this.maintenanceRoom.RoomId, rooms[i].RoomId);
+            }
+            Assert.Throws<ValidationException>(delegate
+            {
+                this.app.ReservationsSvc.CreateReservation(this.guest.GuestId, this.maintenanceRoom.RoomId,
+                    this.rack.RatePlanId, new DateTime(2026, 8, 22), new DateTime(2026, 8, 24));
+            });
+        }

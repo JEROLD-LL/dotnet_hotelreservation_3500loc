@@ -1,0 +1,164 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Hotel Reservation API - Admin Rate Plans (Save)",
+    "description": "OpenAPI definition migrated from the legacy ASP.NET MVC (.NET 4) action `HotelReservation.Controllers.AdminController.SaveRatePlan`.\n\nThe legacy action creates or updates a rate plan from submitted form fields and then redirects back to the Rate plans admin page (`/admin/rate-plans`). The outcome is communicated through a redirect and a one-time message (TempData), not through a JSON body.\n\n**Behaviour summary:**\n- `rate_plan_id` is optional. When it is missing, not a valid number, or does not match an existing rate plan, a new rate plan is created. Otherwise the existing rate plan is updated.\n- `room_type_id` is required and must reference an existing room type. If the room type is not found, the request is redirected back with the error `RoomType not found`.\n- `discount_percentage` must be between 0 and 100 (inclusive). Otherwise the request is redirected back with the error `discount_percentage must be 0-100`.\n- On success the request is redirected to `/admin/rate-plans` with the success message `RatePlan saved`.\n\n**Access:** only users with the `MANAGER` role may call this endpoint (see `LoginGateFilter.RoleAllows`).",
+    "version": "1.0.0",
+    "license": {
+      "name": "Proprietary",
+      "url": "https://example.com/license"
+    }
+  },
+  "externalDocs": {
+    "description": "Legacy source: AdminController.SaveRatePlan (HotelReservation/Controllers/AdminController.cs)",
+    "url": "https://example.com/docs/hotel-reservation/admin-rate-plans"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Local development server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Admin",
+      "description": "Administrative master-data endpoints (room types, rate plans, seasonal rates, rooms, guests)",
+      "externalDocs": {
+        "description": "Legacy AdminController",
+        "url": "https://example.com/docs/hotel-reservation/admin"
+      }
+    }
+  ],
+  "paths": {
+    "/admin/rate-plans": {
+      "summary": "Save rate plan",
+      "description": "Creates a new rate plan, or updates an existing one when `rate_plan_id` is supplied.",
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Create or update a rate plan",
+        "description": "Creates or updates a rate plan from the submitted form fields, then redirects to the Rate plans admin page (`/admin/rate-plans`).\n\nThe legacy action performs these steps:\n1. Reads `rate_plan_id`. If it is present and matches an existing rate plan, that plan is loaded for update; otherwise a new rate plan is created.\n2. Loads the room type identified by `room_type_id`. If it does not exist, the request fails with `RoomType not found`.\n3. Copies `name`, `description` and `discount_percentage` onto the rate plan.\n4. Validates the discount (0-100) and saves the rate plan through the master-data service.\n\nOn success the response is a redirect to `/admin/rate-plans` with the success message `RatePlan saved`. Business-rule failures (room type not found, discount out of range) are reported as a redirect to `/admin/rate-plans` with an error message. Unexpected failures (for example a missing or non-numeric `room_type_id` or `discount_percentage`) are not handled and result in a server error.\n\n**Authentication:** a logged-in session is required. **Authorization:** the user role must be `MANAGER`.",
+        "operationId": "saveRatePlan(HotelReservation.Controllers.AdminController.SaveRatePlan.0)",
+        "security": [
+          {
+            "sessionCookieAuth": []
+          }
+        ],
+        "requestBody": {
+          "description": "Rate plan form fields, submitted as `application/x-www-form-urlencoded` (legacy HTML form posted to `/admin/rate-plans`).",
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveRatePlanForm"
+              },
+              "examples": {
+                "createNewRatePlan": {
+                  "summary": "Create a new rate plan",
+                  "description": "No `rate_plan_id` is supplied, so a new rate plan is created for room type 1.",
+                  "value": {
+                    "room_type_id": 1,
+                    "name": "Member",
+                    "description": "Ten percent off",
+                    "discount_percentage": 10
+                  }
+                },
+                "updateExistingRatePlan": {
+                  "summary": "Update an existing rate plan",
+                  "description": "`rate_plan_id` identifies the existing rate plan to update.",
+                  "value": {
+                    "rate_plan_id": 1,
+                    "room_type_id": 1,
+                    "name": "Member Plus",
+                    "description": "Fifteen percent off",
+                    "discount_percentage": 15
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "302": {
+            "description": "Redirect to `/admin/rate-plans`. On success the TempData message `success` is set to `RatePlan saved`. On a business-rule failure (`RoomType not found`, `discount_percentage must be 0-100`) the TempData message `error` is set to the validation message. The redirect target is given in the `Location` header.",
+            "headers": {
+              "Location": {
+                "description": "Redirect target. Always `/admin/rate-plans`.",
+                "schema": {
+                  "type": "string",
+                  "example": "/admin/rate-plans"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized. No logged-in user in the session. The legacy application redirects to `/login` instead."
+          },
+          "403": {
+            "description": "Forbidden. The logged-in user does not have the `MANAGER` role. The legacy application redirects to `/forbidden` instead."
+          },
+          "500": {
+            "description": "Internal server error. Returned when `room_type_id` is missing or not numeric, when `discount_percentage` is missing or not a valid decimal number, or when an unexpected failure occurs while saving the rate plan."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "SaveRatePlanForm": {
+        "type": "object",
+        "description": "Form fields accepted by the legacy `SaveRatePlan` action.",
+        "required": [
+          "room_type_id",
+          "name",
+          "description",
+          "discount_percentage"
+        ],
+        "properties": {
+          "rate_plan_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Identifier of the rate plan to update (legacy `rate_plan_id`). Optional. When omitted, empty, not numeric, or not found, a new rate plan is created.",
+            "example": 1
+          },
+          "room_type_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Identifier of the room type the rate plan belongs to (legacy `room_type_id`). Required. Must reference an existing room type.",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Rate plan name (legacy `name`). Required.",
+            "example": "Member"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Rate plan description (legacy `description`). Required.",
+            "example": "Ten percent off"
+          },
+          "discount_percentage": {
+            "type": "number",
+            "format": "double",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Percent-off discount applied to the night rate (legacy `discount_percentage`). Required. Must be between 0 and 100 inclusive.",
+            "example": 10
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "sessionCookieAuth": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "ASP.NET_SessionId",
+        "description": "Session cookie of the logged-in user. The legacy LoginGateFilter reads the authenticated User from the session and requires the MANAGER role for /admin/rate-plans."
+      }
+    }
+  }
+}

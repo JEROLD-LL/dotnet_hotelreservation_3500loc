@@ -1,0 +1,35 @@
+
+==================================================
+Part: ConnectionString (API-008)
+Type: api
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/TestHarness.cs
+==================================================
+public static string ConnectionString()
+        {
+            return ConnectionSettings.Resolve();
+        }
+
+==================================================
+Part: ConnectionSettings (CFG-218)
+Type: configuration
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Data/ConnectionSettings.cs
+==================================================
+public static class ConnectionSettings
+    {
+        public const string EnvVar = "HOTEL_DB";
+
+        public static string Resolve()
+        {
+            string env = Environment.GetEnvironmentVariable(EnvVar);
+            if (!string.IsNullOrEmpty(env))
+            {
+                return env;
+            }
+            ConnectionStringSettings setting = ConfigurationManager.ConnectionStrings["HotelDbContext"];
+            if (setting == null || string.IsNullOrEmpty(setting.ConnectionString))
+            {
+                throw new InvalidOperationException("HotelDbContext connection string is missing.");
+            }
+            return setting.ConnectionString;
+        }
+    }

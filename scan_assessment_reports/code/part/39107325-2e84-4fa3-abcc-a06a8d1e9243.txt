@@ -1,0 +1,9 @@
+public User Save(User entity)
+        {
+            if (entity.UserId == 0)
+            {
+                this.db.Users.Add(entity);
+            }
+            this.db.SaveChanges();
+            return entity;
+        }

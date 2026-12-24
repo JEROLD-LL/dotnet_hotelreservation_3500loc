@@ -1,0 +1,44 @@
+public override void OnActionExecuting(ActionExecutingContext filterContext)
+        {
+            bool authEnabled = true;
+            string setting = ConfigurationManager.AppSettings["hotel.auth.enabled"];
+            if (setting != null && setting.Equals("false", System.StringComparison.OrdinalIgnoreCase))
+            {
+                authEnabled = false;
+            }
+            if (!authEnabled)
+            {
+                return;
+            }
+            HttpRequestBase request = filterContext.HttpContext.Request;
+            string path = request.Path;
+            string context = request.ApplicationPath;
+            if (context != null && context != "/" && path.StartsWith(context))
+            {
+                path = path.Substring(context.Length);
+            }
+            int semi = path.IndexOf(';');
+            if (semi >= 0)
+            {
+                path = path.Substring(0, semi);
+            }
+            if (string.IsNullOrEmpty(path))
+            {
+                path = "/";
+            }
+            if (IsPublic(path))
+            {
+                return;
+            }
+            HttpSessionStateBase session = filterContext.HttpContext.Session;
+            User user = session == null ? null : session[AuthService.SESSION_USER] as User;
+            if (user == null || string.IsNullOrEmpty(user.UserRoleCode))
+            {
+                filterContext.Result = new RedirectResult(AppendContext(context, "/login"));
+                return;
+            }
+            if (!RoleAllows(path, user.UserRole))
+            {
+                filterContext.Result = new RedirectResult(AppendContext(context, "/forbidden"));
+            }
+        }

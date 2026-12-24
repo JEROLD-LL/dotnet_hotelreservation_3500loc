@@ -1,0 +1,5 @@
+private ActionResult JsonNet(object value)
+        {
+            string json = JsonConvert.SerializeObject(value, JsonSettings);
+            return Content(json, "application/json");
+        }

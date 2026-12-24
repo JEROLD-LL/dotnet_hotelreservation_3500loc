@@ -1,0 +1,12 @@
+public Reservation ConfirmReservation(long reservationId)
+        {
+            using (DbContextTransaction scope = LocalTx.Begin(this.db))
+            {
+                Reservation reservation = Load(reservationId);
+                reservation.BookingStatus = ReservationStateMachine.Confirm(reservation.BookingStatus);
+                Reservation saved = this.reservationRepository.Save(reservation);
+                this.auditLog.Confirm(reservationId);
+                LocalTx.Complete(scope);
+                return saved;
+            }
+        }

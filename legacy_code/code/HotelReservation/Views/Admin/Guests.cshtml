@@ -1,0 +1,59 @@
+@using System.Collections.Generic
+@using HotelReservation.Domain
+@{
+    ViewBag.Title = "Guests · Hotel Reservation";
+    IList<Guest> items = ViewBag.items as IList<Guest> ?? new List<Guest>();
+}
+<header class="hero">
+    <p class="kicker">FR-005 · Guest book</p>
+    <h1>People the house is expecting.</h1>
+    <p class="lede">Guests do not log in. Register them here, then pick their name when you hold a room.</p>
+</header>
+<div class="split">
+    <form class="panel grid-form" method="post" action="/admin/guests">
+        <div class="full"><h3>New guest</h3></div>
+        <div>
+            <label>First name</label>
+            <input name="first_name" required="required" />
+        </div>
+        <div>
+            <label>Last name</label>
+            <input name="last_name" required="required" />
+        </div>
+        <div class="full">
+            <label>Email</label>
+            <input name="email" required="required" />
+        </div>
+        <div>
+            <label>Phone</label>
+            <input name="phone" required="required" />
+        </div>
+        <div>
+            <label>Address</label>
+            <input name="address" required="required" />
+        </div>
+        <div class="full"><button class="role" type="submit">Save guest</button></div>
+    </form>
+    <div>
+        <div class="toolbar">
+            <h3>Directory</h3>
+            <input data-filter-table="#guest-table" placeholder="Search name or email" />
+        </div>
+        <div class="table-wrap">
+            <table id="guest-table">
+                <thead><tr><th>Id</th><th>Name</th><th>Email</th><th>Phone</th></tr></thead>
+                <tbody>
+                @foreach (Guest i in items)
+                {
+                    <tr>
+                        <td>@i.GuestId</td>
+                        <td>@i.FullName</td>
+                        <td>@i.Email</td>
+                        <td>@i.Phone</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

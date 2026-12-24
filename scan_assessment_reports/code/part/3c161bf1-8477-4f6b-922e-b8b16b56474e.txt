@@ -1,0 +1,4 @@
+public void CheckIn(long reservationId)
+        {
+            Trace.TraceInformation("AUDIT CheckInService.processCheckIn reservation_id={0}", reservationId);
+        }

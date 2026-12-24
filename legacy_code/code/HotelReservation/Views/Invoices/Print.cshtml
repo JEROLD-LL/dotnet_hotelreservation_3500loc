@@ -1,0 +1,124 @@
+@using System.Collections.Generic
+@using HotelReservation.Domain
+@{
+    Layout = null;
+    Invoice invoice = ViewBag.invoice as Invoice;
+    IList<InvoiceLineItem> lines = ViewBag.lines as IList<InvoiceLineItem> ?? new List<InvoiceLineItem>();
+    IList<Payment> payments = ViewBag.payments as IList<Payment> ?? new List<Payment>();
+    decimal remaining = ViewBag.remaining != null ? (decimal)ViewBag.remaining : 0m;
+    List<Payment> successful = new List<Payment>();
+    foreach (Payment pay in payments)
+    {
+        if (pay.PaymentStatus == PaymentStatus.SUCCESSFUL)
+        {
+            successful.Add(pay);
+        }
+    }
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Guest folio · Hotel Reservation</title>
+    <link rel="stylesheet" href="/css/app.css?v=6" />
+</head>
+<body class="folio-body">
+<article class="folio">
+    <header class="folio-head">
+        <div>
+            <p class="kicker">Staff folio</p>
+            <h1>Hotel Reservation System</h1>
+            <p class="muted">Guest invoice · one property</p>
+        </div>
+        <div class="folio-id">
+            <p class="kicker">Folio</p>
+            <p class="folio-number">#@invoice.InvoiceId</p>
+            <span class="pill st-@invoice.InvoiceStatus">@invoice.InvoiceStatus</span>
+            <p class="muted">Issued @invoice.InvoiceDate.ToString("d MMMM yyyy")</p>
+        </div>
+    </header>
+    <div class="folio-rule"></div>
+    <section class="folio-grid">
+        <div>
+            <p class="kicker">Billed to</p>
+            <h2>@invoice.Reservation.Guest.FullName</h2>
+            <p>@invoice.Reservation.Guest.Email</p>
+            <p>@invoice.Reservation.Guest.Phone</p>
+            <p class="muted">@invoice.Reservation.Guest.Address</p>
+        </div>
+        <div>
+            <p class="kicker">Stay</p>
+            <h2>Room @invoice.Reservation.Room.RoomNumber</h2>
+            <p>@invoice.Reservation.Room.RoomType.Name</p>
+            <p>@invoice.Reservation.CheckInDate.ToString("yyyy-MM-dd") → @invoice.Reservation.CheckOutDate.ToString("yyyy-MM-dd")</p>
+            <p class="muted">Reservation #@invoice.ReservationId · tax 10%</p>
+        </div>
+    </section>
+    <h3>Charges</h3>
+    <table class="folio-table">
+        <thead>
+            <tr>
+                <th>Description</th>
+                <th>Qty</th>
+                <th class="right">Unit</th>
+                <th class="right">Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (InvoiceLineItem line in lines)
+        {
+            <tr>
+                <td>@line.Description</td>
+                <td>@line.Quantity</td>
+                <td class="right">@line.UnitPrice.ToString("0.00")</td>
+                <td class="right">@line.Amount.ToString("0.00")</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    <aside class="folio-totals">
+        <div><span>Subtotal</span><strong>@invoice.Subtotal.ToString("0.00")</strong></div>
+        <div><span>Tax</span><strong>@invoice.TaxAmount.ToString("0.00")</strong></div>
+        <div class="folio-grand"><span>Total</span><strong>@invoice.TotalAmount.ToString("0.00")</strong></div>
+        <div><span>Balance due</span><strong>@remaining.ToString("0.00")</strong></div>
+    </aside>
+    <h3>Payments</h3>
+    <p class="muted">Only SUCCESSFUL payments reduce the balance.</p>
+    @if (successful.Count == 0)
+    {
+        <p class="muted">No SUCCESSFUL payments yet.</p>
+    }
+    else
+    {
+        <table class="folio-table">
+            <thead>
+                <tr>
+                    <th>When</th>
+                    <th>Method</th>
+                    <th class="right">Amount</th>
+                    <th>Reference</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (Payment p in successful)
+            {
+                <tr>
+                    <td>@p.PaymentDate.ToString("d MMM yyyy, HH:mm")</td>
+                    <td>@p.PaymentMethod</td>
+                    <td class="right">@p.Amount.ToString("0.00")</td>
+                    <td>@p.TransactionReference</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+    <p class="folio-thanks">Thank you for staying with us. This folio is created at check-out; the PDF reprints the same invoice.</p>
+    <p class="no-print">
+        <a class="btn role" href="/invoices/@invoice.InvoiceId/pdf">Download PDF</a>
+        <a class="btn ghost" href="javascript:window.print()">Print</a>
+        <a class="btn ghost" href="/invoices/@invoice.InvoiceId">Back to folio</a>
+    </p>
+</article>
+</body>
+</html>

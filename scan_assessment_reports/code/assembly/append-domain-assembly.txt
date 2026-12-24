@@ -1,0 +1,14 @@
+
+==================================================
+Part: AppendContext (CTRL-231)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Web/LoginGateFilter.cs
+==================================================
+private static string AppendContext(string context, string path)
+        {
+            if (string.IsNullOrEmpty(context) || context == "/")
+            {
+                return path;
+            }
+            return context.TrimEnd('/') + path;
+        }

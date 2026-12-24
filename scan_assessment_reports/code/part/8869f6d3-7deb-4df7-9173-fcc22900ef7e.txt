@@ -1,0 +1,16 @@
+public Invoice ProcessCheckOut(long reservationId)
+        {
+            using (DbContextTransaction scope = LocalTx.Begin(this.db))
+            {
+                Reservation reservation = Load(reservationId);
+                reservation.BookingStatus = ReservationStateMachine.CheckOut(reservation.BookingStatus);
+                Room room = reservation.Room;
+                room.RoomStatus = RoomStatus.AVAILABLE;
+                this.roomRepository.Save(room);
+                this.reservationRepository.Save(reservation);
+                Invoice invoice = this.billingService.GenerateInvoice(reservationId);
+                this.auditLog.CheckOut(reservationId, invoice.InvoiceId);
+                LocalTx.Complete(scope);
+                return invoice;
+            }
+        }

@@ -1,0 +1,14 @@
+[Test]
+        public void OverpayInsertsNoPaymentRow()
+        {
+            Invoice invoice = this.app.CheckIn.ProcessCheckOut(StayCheckedIn().ReservationId);
+            int before = this.app.Payments.FindByInvoiceId(invoice.InvoiceId).Count;
+            decimal tooMuch = invoice.TotalAmount + 10.00m;
+            Assert.Throws<ValidationException>(delegate
+            {
+                this.app.Billing.RecordPayment(invoice.InvoiceId, tooMuch, "CARD");
+            });
+            int after = this.app.Payments.FindByInvoiceId(invoice.InvoiceId).Count;
+            Assert.AreEqual(before, after);
+            Assert.AreEqual(InvoiceStatus.UNPAID, this.app.Invoices.FindById(invoice.InvoiceId).InvoiceStatus);
+        }

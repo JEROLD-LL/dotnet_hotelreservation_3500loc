@@ -1,0 +1,364 @@
+
+==================================================
+Part: UserSeesFrontDeskOnly (TEST-047)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/LoginInterceptorTest.cs
+==================================================
+[Test]
+        public void UserSeesFrontDeskOnly()
+        {
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/reservations/1", UserRole.USER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/invoices/2/pdf", UserRole.USER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/availability", UserRole.USER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/admin/guests", UserRole.USER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/api/availability", UserRole.USER));
+            Assert.IsFalse(LoginGateFilter.RoleAllows("/admin/users", UserRole.USER));
+            Assert.IsFalse(LoginGateFilter.RoleAllows("/admin/room-types", UserRole.USER));
+        }
+
+==================================================
+Part: FrontDeskWorkflowFacade (SVC-082)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/FrontDeskWorkflowFacade.cs
+==================================================
+public class FrontDeskWorkflowFacade
+    {
+        private readonly AvailabilityService availabilityService;
+        private readonly PricingEngine pricingEngine;
+        private readonly ReservationService reservationService;
+        private readonly CheckInService checkInService;
+        private readonly BillingService billingService;
+        private readonly InvoiceRepository invoiceRepository;
+
+        public FrontDeskWorkflowFacade(
+            AvailabilityService availabilityService,
+            PricingEngine pricingEngine,
+            ReservationService reservationService,
+            CheckInService checkInService,
+            BillingService billingService,
+            InvoiceRepository invoiceRepository)
+        {
+            this.availabilityService = availabilityService;
+            this.pricingEngine = pricingEngine;
+            this.reservationService = reservationService;
+            this.checkInService = checkInService;
+            this.billingService = billingService;
+            this.invoiceRepository = invoiceRepository;
+        }
+
+        public Invoice BookConfirmStayAndInvoice(long guestId, long roomTypeId, long ratePlanId, DateTime checkInDate, DateTime checkOutDate)
+        {
+            List<Room> rooms = this.availabilityService.CheckAvailability(roomTypeId, checkInDate, checkOutDate);
+            if (rooms.Count == 0)
+            {
+                throw new ValidationException("No rooms available");
+            }
+            this.pricingEngine.CalculateReservationPrice(roomTypeId, ratePlanId, checkInDate, checkOutDate);
+            Reservation pending = this.reservationService.CreateReservation(
+                guestId, rooms[0].RoomId, ratePlanId, checkInDate, checkOutDate);
+            this.reservationService.ConfirmReservation(pending.ReservationId);
+            this.checkInService.ProcessCheckIn(pending.ReservationId);
+            return this.checkInService.ProcessCheckOut(pending.ReservationId);
+        }
+
+        public Payment PayExactRemaining(long invoiceId, string method)
+        {
+            Invoice invoice = this.invoiceRepository.FindById(invoiceId);
+            if (invoice == null)
+            {
+                throw new ValidationException("Invoice not found: " + invoiceId);
+            }
+            decimal remaining = this.billingService.RemainingBalance(invoice);
+            return this.billingService.RecordPayment(invoiceId, remaining, method);
+        }
+    }
+
+==================================================
+Part: FrontDeskWorkflowFacade (SVC-085)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/FrontDeskWorkflowFacade.cs
+==================================================
+public FrontDeskWorkflowFacade(
+            AvailabilityService availabilityService,
+            PricingEngine pricingEngine,
+            ReservationService reservationService,
+            CheckInService checkInService,
+            BillingService billingService,
+            InvoiceRepository invoiceRepository)
+        {
+            this.availabilityService = availabilityService;
+            this.pricingEngine = pricingEngine;
+            this.reservationService = reservationService;
+            this.checkInService = checkInService;
+            this.billingService = billingService;
+            this.invoiceRepository = invoiceRepository;
+        }
+
+==================================================
+Part: FrontDeskController (CTRL-189)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/FrontDeskController.cs
+==================================================
+public class FrontDeskController : HotelController
+    {
+        [HttpGet]
+        [Route("availability")]
+        public ActionResult AvailabilityForm()
+        {
+            ViewBag.roomTypes = App.MasterData.ListRoomTypes();
+            return View("~/Views/Availability/Index.cshtml");
+        }
+
+        [HttpPost]
+        [Route("availability")]
+        public ActionResult CheckAvailability()
+        {
+            try
+            {
+                long roomTypeId = FormLong("room_type_id").Value;
+                DateTime checkIn = FormDate("check_in_date");
+                DateTime checkOut = FormDate("check_out_date");
+                List<Room> rooms = App.Availability.CheckAvailability(roomTypeId, checkIn, checkOut);
+                List<RatePlan> plans = App.RatePlans.FindByRoomTypeId(roomTypeId);
+                PricingBreakdown quote = null;
+                if (plans.Count > 0)
+                {
+                    quote = App.Pricing.CalculateReservationPrice(roomTypeId, plans[0].RatePlanId, checkIn, checkOut);
+                }
+                ViewBag.rooms = rooms;
+                ViewBag.ratePlans = plans;
+                ViewBag.quote = quote;
+                ViewBag.room_type_id = roomTypeId;
+                ViewBag.check_in_date = checkIn.ToString("yyyy-MM-dd");
+                ViewBag.check_out_date = checkOut.ToString("yyyy-MM-dd");
+                ViewBag.guests = App.MasterData.ListGuests();
+                ViewBag.roomTypes = App.MasterData.ListRoomTypes();
+                return View("~/Views/Availability/Index.cshtml");
+            }
+            catch (ValidationException ex)
+            {
+                return RedirectWithError("/availability", ex.Message);
+            }
+        }
+
+        [HttpPost]
+        [Route("reservations")]
+        public ActionResult CreateReservation()
+        {
+            try
+            {
+                Reservation created = App.ReservationsSvc.CreateReservation(
+                    FormLong("guest_id").Value,
+                    FormLong("room_id").Value,
+                    FormLong("rate_plan_id").Value,
+                    FormDate("check_in_date"),
+                    FormDate("check_out_date"));
+                return RedirectWithSuccess("/reservations", "Reservation created PENDING id=" + created.ReservationId);
+            }
+            catch (System.Exception ex)
+            {
+                return CatchDesk(ex, "/reservations");
+            }
+        }
+
+        [HttpGet]
+        [Route("reservations")]
+        public ActionResult ListReservations()
+        {
+            ViewBag.reservations = App.Reservations.FindAll();
+            return View("~/Views/Reservations/Index.cshtml");
+        }
+
+        [HttpGet]
+        [Route("reservations/{reservation_id:long}")]
+        public ActionResult ShowReservation(long reservation_id)
+        {
+            Reservation reservation = App.Reservations.FindById(reservation_id);
+            if (reservation == null)
+            {
+                throw new ValidationException("Reservation not found");
+            }
+            ViewBag.reservation = reservation;
+            ViewBag.invoice = App.Invoices.FindByReservationId(reservation_id);
+            return View("~/Views/Reservations/Detail.cshtml");
+        }
+
+        [HttpPost]
+        [Route("reservations/{reservation_id:long}/confirm")]
+        public ActionResult Confirm(long reservation_id)
+        {
+            return RunState(reservation_id, delegate
+            {
+                App.ReservationsSvc.ConfirmReservation(reservation_id);
+            }, "Confirmed");
+        }
+
+        [HttpPost]
+        [Route("reservations/{reservation_id:long}/cancel")]
+        public ActionResult Cancel(long reservation_id)
+        {
+            return RunState(reservation_id, delegate
+            {
+                App.ReservationsSvc.CancelReservation(reservation_id);
+            }, "Cancelled");
+        }
+
+        [HttpPost]
+        [Route("reservations/{reservation_id:long}/check-in")]
+        public ActionResult CheckIn(long reservation_id)
+        {
+            return RunState(reservation_id, delegate
+            {
+                App.CheckIn.ProcessCheckIn(reservation_id);
+            }, "Checked in");
+        }
+
+        [HttpPost]
+        [Route("reservations/{reservation_id:long}/check-out")]
+        public ActionResult CheckOut(long reservation_id)
+        {
+            try
+            {
+                Invoice invoice = App.CheckIn.ProcessCheckOut(reservation_id);
+                return RedirectWithSuccess("/invoices/" + invoice.InvoiceId, "Checked out. invoice_id=" + invoice.InvoiceId);
+            }
+            catch (InvalidStateException ex)
+            {
+                return RedirectWithError("/reservations/" + reservation_id, ex.Message);
+            }
+            catch (ValidationException ex)
+            {
+                return RedirectWithError("/reservations/" + reservation_id, ex.Message);
+            }
+        }
+
+        [HttpGet]
+        [Route("invoices/{invoice_id:long}")]
+        public ActionResult ShowInvoice(long invoice_id)
+        {
+            Invoice invoice = App.Invoices.FindById(invoice_id);
+            if (invoice == null)
+            {
+                throw new ValidationException("Invoice not found");
+            }
+            ViewBag.invoice = invoice;
+            ViewBag.lines = App.InvoiceLines.FindByInvoiceId(invoice_id);
+            ViewBag.payments = App.Payments.FindByInvoiceId(invoice_id);
+            ViewBag.remaining = App.Billing.RemainingBalance(invoice);
+            return View("~/Views/Invoices/Detail.cshtml");
+        }
+
+        [HttpGet]
+        [Route("invoices/{invoice_id:long}/print")]
+        public ActionResult PrintInvoice(long invoice_id)
+        {
+            Invoice invoice = App.Invoices.FindById(invoice_id);
+            if (invoice == null)
+            {
+                throw new ValidationException("Invoice not found");
+            }
+            ViewBag.invoice = invoice;
+            ViewBag.lines = App.InvoiceLines.FindByInvoiceId(invoice_id);
+            ViewBag.payments = App.Payments.FindByInvoiceId(invoice_id);
+            ViewBag.remaining = App.Billing.RemainingBalance(invoice);
+            return View("~/Views/Invoices/Print.cshtml");
+        }
+
+        [HttpPost]
+        [Route("invoices/{invoice_id:long}/payments")]
+        public ActionResult Pay(long invoice_id)
+        {
+            try
+            {
+                App.Billing.RecordPayment(invoice_id, decimal.Parse(Form("amount")), Form("payment_method"));
+                return RedirectWithSuccess("/invoices/" + invoice_id, "Payment recorded SUCCESSFUL");
+            }
+            catch (System.Exception ex)
+            {
+                return CatchDesk(ex, "/invoices/" + invoice_id);
+            }
+        }
+
+        [HttpGet]
+        [Route("invoices/{invoice_id:long}/pdf")]
+        public ActionResult Pdf(long invoice_id)
+        {
+            Invoice invoice = App.Invoices.FindById(invoice_id);
+            if (invoice == null)
+            {
+                throw new ValidationException("Invoice not found");
+            }
+            List<InvoiceLineItem> lines = App.InvoiceLines.FindByInvoiceId(invoice_id);
+            List<Payment> payments = App.Payments.FindByInvoiceId(invoice_id);
+            byte[] pdf = App.Pdf.Generate(invoice, lines, payments);
+            return File(pdf, "application/pdf", "invoice-" + invoice_id + ".pdf");
+        }
+
+        private ActionResult RunState(long reservationId, Action work, string ok)
+        {
+            try
+            {
+                work();
+                return RedirectWithSuccess("/reservations/" + reservationId, ok);
+            }
+            catch (InvalidStateException ex)
+            {
+                return RedirectWithError("/reservations/" + reservationId, ex.Message);
+            }
+            catch (ValidationException ex)
+            {
+                return RedirectWithError("/reservations/" + reservationId, ex.Message);
+            }
+        }
+    }
+
+==================================================
+Part: CatchDesk (CTRL-211)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/HotelController.cs
+==================================================
+protected ActionResult CatchDesk(System.Exception ex, string fallbackUrl)
+        {
+            if (ex is InvalidStateException || ex is ValidationException)
+            {
+                return RedirectWithError(fallbackUrl, ex.Message);
+            }
+            throw ex;
+        }
+
+==================================================
+Part: DeskExceptionFilter (CTRL-225)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Web/DeskExceptionFilter.cs
+==================================================
+public class DeskExceptionFilter : IExceptionFilter
+    {
+        public void OnException(ExceptionContext filterContext)
+        {
+            System.Exception ex = filterContext.Exception;
+            if (!(ex is InvalidStateException) && !(ex is ValidationException))
+            {
+                return;
+            }
+            filterContext.ExceptionHandled = true;
+            string referer = filterContext.HttpContext.Request.Headers["Referer"];
+            if (referer != null && filterContext.HttpContext.Request.HttpMethod == "POST")
+            {
+                filterContext.Controller.TempData["error"] = ex.Message;
+                string path = System.Text.RegularExpressions.Regex.Replace(referer, "^https?://[^/]+", "");
+                if (path.Contains("://"))
+                {
+                    path = "/";
+                }
+                filterContext.Result = new RedirectResult(path);
+                return;
+            }
+            filterContext.Controller.ViewBag.error = ex.Message;
+            filterContext.Result = new ViewResult
+            {
+                ViewName = "~/Views/Home/Error.cshtml",
+                ViewData = filterContext.Controller.ViewData,
+                TempData = filterContext.Controller.TempData
+            };
+        }
+    }

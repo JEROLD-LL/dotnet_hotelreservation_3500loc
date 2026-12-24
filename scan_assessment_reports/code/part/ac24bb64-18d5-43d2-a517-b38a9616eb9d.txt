@@ -1,0 +1,6 @@
+[HttpPost]
+        [Route("api/reservations/{reservation_id:long}/check-in")]
+        public ActionResult CheckIn(long reservation_id)
+        {
+            return ApiState(delegate { return App.CheckIn.ProcessCheckIn(reservation_id); });
+        }

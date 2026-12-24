@@ -1,0 +1,259 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Hotel Reservation API",
+    "description": "Migrated API for the Hotel Reservation monolith. This document currently describes the admin master-data endpoint for saving (creating or updating) room types.\n\n**Source:** `HotelReservation.Controllers.AdminController.SaveRoomType.0` (legacy ASP.NET MVC, .NET Framework 4).",
+    "version": "1.0.0",
+    "license": {
+      "name": "Proprietary"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000",
+      "description": "Local development server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Admin Room Types",
+      "description": "Admin master-data operations for room types (catalogue of room types used by quotes and availability)."
+    }
+  ],
+  "paths": {
+    "/admin/room-types": {
+      "summary": "Room types catalogue",
+      "description": "Admin resource representing the room type catalogue.",
+      "post": {
+        "tags": [
+          "Admin Room Types"
+        ],
+        "summary": "Create or update a room type",
+        "description": "Saves a room type in the catalogue. When `roomTypeId` is omitted a new room type is created. When `roomTypeId` is supplied and matches an existing room type, that room type is updated. When `roomTypeId` is supplied but no room type with that id exists, the legacy behaviour is preserved and a new room type is created with a database-generated id.\n\nLegacy behaviour: `AdminController.SaveRoomType()` (`[HttpPost] [Route(\"admin/room-types\")]`) read the form fields `room_type_id`, `name`, `description`, `capacity` and `base_rate`. It loaded the entity through `App.RoomTypes.FindById(id)` when `room_type_id` was present (falling back to a new `RoomType` when not found), assigned the fields, and called `App.MasterData.SaveRoomType(entity)`. `MasterDataService.SaveRoomType` validates `capacity >= 1` (`\"capacity must be at least 1\"`) and `base_rate >= 0` (`\"base_rate must be >= 0\"`), then `RoomTypeRepository.Save` adds the entity when `RoomTypeId == 0` and calls `SaveChanges()`. On success the legacy code redirected to `/admin/room-types` with the success message `RoomType saved`; on a `ValidationException` it redirected to the same URL with the validation message as an error.\n\nIn the migrated API the same operation accepts a JSON body and returns the saved room type (HTTP 201 when created, HTTP 200 when an existing room type was updated) instead of a redirect.\n\n**Authentication:** requires an authenticated staff session (legacy `LoginGateFilter`, session cookie `ASP.NET_SessionId`). Only the `MANAGER` role may call this operation; the `ADMIN` and `USER` roles are denied.",
+        "operationId": "saveAdminRoomType(HotelReservation.Controllers.AdminController.SaveRoomType.0)",
+        "security": [
+          {
+            "staffSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "description": "The room type to create or update. `name`, `description`, `capacity` and `baseRate` are sent on every call. `roomTypeId` is omitted to create a room type and supplied to update one.",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "description",
+                  "capacity",
+                  "baseRate"
+                ],
+                "properties": {
+                  "roomTypeId": {
+                    "type": "integer",
+                    "format": "int64",
+                    "description": "Identifier of the existing room type to update (legacy form field `room_type_id`). Omit to create a new room type.",
+                    "example": 3
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120,
+                    "description": "Display name of the room type (legacy form field `name`, required column).",
+                    "example": "Executive Suite"
+                  },
+                  "description": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "description": "Free-text description of the room type (legacy form field `description`, required column).",
+                    "example": "Separate lounge area, king bed, city view"
+                  },
+                  "capacity": {
+                    "type": "integer",
+                    "format": "int32",
+                    "minimum": 1,
+                    "description": "Guest capacity of the room type (legacy form field `capacity`). Must be at least 1.",
+                    "example": 2
+                  },
+                  "baseRate": {
+                    "type": "number",
+                    "format": "double",
+                    "minimum": 0,
+                    "description": "Base nightly rate of the room type (legacy form field `base_rate`, decimal). Must be zero or greater.",
+                    "example": 310.00
+                  }
+                }
+              },
+              "example": {
+                "name": "Executive Suite",
+                "description": "Separate lounge area, king bed, city view",
+                "capacity": 2,
+                "baseRate": 310.00
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "An existing room type was updated. The saved room type is returned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoomType"
+                },
+                "example": {
+                  "roomTypeId": 3,
+                  "name": "Executive Suite",
+                  "description": "Separate lounge area, king bed, city view",
+                  "capacity": 2,
+                  "baseRate": 310.00
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "A new room type was created. The saved room type, including its generated `roomTypeId`, is returned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoomType"
+                },
+                "example": {
+                  "roomTypeId": 4,
+                  "name": "Executive Suite",
+                  "description": "Separate lounge area, king bed, city view",
+                  "capacity": 2,
+                  "baseRate": 310.00
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failure or malformed input. Legacy equivalents: `ValidationException` from `CanonicalValidators` (`capacity must be at least 1`, `base_rate must be >= 0`) and missing or non-numeric `capacity` / `base_rate` values. Missing `name` or `description` is also rejected.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "message": "capacity must be at least 1"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No authenticated staff session. Legacy equivalent: `LoginGateFilter` redirected the request to `/login`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "message": "Authentication is required."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated user does not have the MANAGER role required for `/admin/room-types`. Legacy equivalent: `LoginGateFilter` redirected the request to `/forbidden`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "message": "You do not have permission to access this resource."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error while saving the room type to the data store, or any unexpected failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "message": "An unexpected error occurred while saving the room type."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "staffSessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "ASP.NET_SessionId",
+        "description": "Authenticated staff session cookie issued by the login endpoint. Legacy ASP.NET session used by LoginGateFilter."
+      }
+    },
+    "schemas": {
+      "RoomType": {
+        "type": "object",
+        "description": "A room type in the catalogue (legacy domain entity `HotelReservation.Domain.RoomType`).",
+        "required": [
+          "roomTypeId",
+          "name",
+          "description",
+          "capacity",
+          "baseRate"
+        ],
+        "properties": {
+          "roomTypeId": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true,
+            "description": "Unique identifier of the room type (legacy column `room_type_id`, identity-generated).",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Display name of the room type (legacy column `name`, required).",
+            "example": "Deluxe"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Free-text description of the room type (legacy column `description`, required).",
+            "example": "King bed, extra space"
+          },
+          "capacity": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Guest capacity of the room type (legacy column `capacity`).",
+            "example": 2
+          },
+          "baseRate": {
+            "type": "number",
+            "format": "double",
+            "description": "Base nightly rate of the room type (legacy column `base_rate`, decimal).",
+            "example": 150.00
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "description": "Generic error payload returned for failed requests.",
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message.",
+            "example": "An unexpected error occurred."
+          }
+        }
+      }
+    }
+  }
+}

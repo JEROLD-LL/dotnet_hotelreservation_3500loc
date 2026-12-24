@@ -1,0 +1,15 @@
+
+==================================================
+Part: HeadCell (UTIL-299)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Pdf/InvoicePdfGenerator.cs
+==================================================
+private PdfPCell HeadCell(string text, Font font, int align)
+        {
+            PdfPCell cell = new PdfPCell(new Phrase(text, font));
+            cell.BackgroundColor = Navy;
+            cell.HorizontalAlignment = align;
+            cell.Padding = 7;
+            cell.Border = Rectangle.NO_BORDER;
+            return cell;
+        }

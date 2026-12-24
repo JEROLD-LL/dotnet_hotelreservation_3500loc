@@ -1,0 +1,23 @@
+
+==================================================
+Part: OnModelCreating (REPO-215)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Data/HotelDbContext.cs
+==================================================
+protected override void OnModelCreating(DbModelBuilder modelBuilder)
+        {
+            modelBuilder.Conventions.Remove<PluralizingTableNameConvention>();
+            modelBuilder.Entity<User>().ToTable("User");
+            modelBuilder.Entity<Reservation>()
+                .Property(r => r.Version)
+                .IsConcurrencyToken();
+            modelBuilder.Entity<Invoice>()
+                .HasMany(i => i.LineItems)
+                .WithRequired(l => l.Invoice)
+                .HasForeignKey(l => l.InvoiceId);
+            modelBuilder.Entity<Invoice>()
+                .HasMany(i => i.Payments)
+                .WithRequired(p => p.Invoice)
+                .HasForeignKey(p => p.InvoiceId);
+            base.OnModelCreating(modelBuilder);
+        }

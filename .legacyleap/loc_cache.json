@@ -1,0 +1,109 @@
+{
+  "code_count": 3625,
+  "documentation_count": 56,
+  "empty_count": 1886,
+  "string_count": 53,
+  "file_count": 71,
+  "source_count": 3678,
+  "test_code_count": 0,
+  "test_documentation_count": 0,
+  "test_empty_count": 0,
+  "test_string_count": 0,
+  "test_file_count": 0,
+  "test_source_count": 0,
+  "languages": [
+    {
+      "language": "Docker",
+      "code_count": 16,
+      "documentation_count": 5,
+      "empty_count": 2,
+      "string_count": 0,
+      "file_count": 1,
+      "source_count": 16
+    },
+    {
+      "language": "C#",
+      "code_count": 2742,
+      "documentation_count": 0,
+      "empty_count": 1682,
+      "string_count": 16,
+      "file_count": 60,
+      "source_count": 2758
+    },
+    {
+      "language": "aspx-vb",
+      "code_count": 1,
+      "documentation_count": 0,
+      "empty_count": 0,
+      "string_count": 0,
+      "file_count": 1,
+      "source_count": 1
+    },
+    {
+      "language": "Transact-SQL",
+      "code_count": 186,
+      "documentation_count": 3,
+      "empty_count": 27,
+      "string_count": 3,
+      "file_count": 2,
+      "source_count": 189
+    },
+    {
+      "language": "CSS+Lasso",
+      "code_count": 469,
+      "documentation_count": 0,
+      "empty_count": 83,
+      "string_count": 0,
+      "file_count": 1,
+      "source_count": 469
+    },
+    {
+      "language": "JavaScript",
+      "code_count": 83,
+      "documentation_count": 0,
+      "empty_count": 40,
+      "string_count": 0,
+      "file_count": 1,
+      "source_count": 83
+    },
+    {
+      "language": "Markdown",
+      "code_count": 0,
+      "documentation_count": 34,
+      "empty_count": 29,
+      "string_count": 32,
+      "file_count": 1,
+      "source_count": 32
+    },
+    {
+      "language": "YAML",
+      "code_count": 32,
+      "documentation_count": 13,
+      "empty_count": 5,
+      "string_count": 2,
+      "file_count": 2,
+      "source_count": 34
+    },
+    {
+      "language": "Batchfile",
+      "code_count": 78,
+      "documentation_count": 0,
+      "empty_count": 15,
+      "string_count": 0,
+      "file_count": 1,
+      "source_count": 78
+    },
+    {
+      "language": "Bash",
+      "code_count": 18,
+      "documentation_count": 1,
+      "empty_count": 3,
+      "string_count": 0,
+      "file_count": 1,
+      "source_count": 18
+    }
+  ],
+  "test_languages": [],
+  "scan_duration_ms": 1652,
+  "scanned_at": "2026-12-24T08:59:22.907518Z"
+}

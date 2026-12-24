@@ -1,0 +1,4 @@
+public RatePlan FindById(long ratePlanId)
+        {
+            return this.db.RatePlans.Include("RoomType").FirstOrDefault(p => p.RatePlanId == ratePlanId);
+        }

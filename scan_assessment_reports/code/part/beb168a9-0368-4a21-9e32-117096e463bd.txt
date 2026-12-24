@@ -1,0 +1,7 @@
+public static void RequirePositiveCapacity(int? capacity)
+        {
+            if (!capacity.HasValue || capacity.Value < 1)
+            {
+                throw new ValidationException("capacity must be at least 1");
+            }
+        }

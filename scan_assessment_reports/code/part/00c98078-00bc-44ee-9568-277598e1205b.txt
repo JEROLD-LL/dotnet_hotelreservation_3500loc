@@ -1,0 +1,9 @@
+[HttpPost]
+        [Route("reservations/{reservation_id:long}/check-in")]
+        public ActionResult CheckIn(long reservation_id)
+        {
+            return RunState(reservation_id, delegate
+            {
+                App.CheckIn.ProcessCheckIn(reservation_id);
+            }, "Checked in");
+        }

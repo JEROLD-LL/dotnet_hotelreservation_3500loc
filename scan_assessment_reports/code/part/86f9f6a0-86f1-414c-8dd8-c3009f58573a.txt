@@ -1,0 +1,4 @@
+protected HotelController()
+        {
+            this.app = new HotelApp();
+        }

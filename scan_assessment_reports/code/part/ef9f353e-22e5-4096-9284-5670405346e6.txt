@@ -1,0 +1,17 @@
+protected override void OnModelCreating(DbModelBuilder modelBuilder)
+        {
+            modelBuilder.Conventions.Remove<PluralizingTableNameConvention>();
+            modelBuilder.Entity<User>().ToTable("User");
+            modelBuilder.Entity<Reservation>()
+                .Property(r => r.Version)
+                .IsConcurrencyToken();
+            modelBuilder.Entity<Invoice>()
+                .HasMany(i => i.LineItems)
+                .WithRequired(l => l.Invoice)
+                .HasForeignKey(l => l.InvoiceId);
+            modelBuilder.Entity<Invoice>()
+                .HasMany(i => i.Payments)
+                .WithRequired(p => p.Invoice)
+                .HasForeignKey(p => p.InvoiceId);
+            base.OnModelCreating(modelBuilder);
+        }

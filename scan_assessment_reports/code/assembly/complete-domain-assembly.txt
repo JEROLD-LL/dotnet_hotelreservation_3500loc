@@ -1,0 +1,13 @@
+
+==================================================
+Part: Complete (SVC-125)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/ReservationService.cs
+==================================================
+public static void Complete(DbContextTransaction scope)
+        {
+            if (scope != null)
+            {
+                scope.Commit();
+            }
+        }

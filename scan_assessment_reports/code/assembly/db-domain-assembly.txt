@@ -1,0 +1,324 @@
+
+==================================================
+Part: CheckInRequiresAvailableRoomAndBusinessDateWindow (UI-021)
+Type: ui_screen
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/CanonicalWorkflowTest.cs
+==================================================
+[Test]
+        public void CheckInRequiresAvailableRoomAndBusinessDateWindow()
+        {
+            Reservation reservation = this.app.ReservationsSvc.CreateReservation(this.guest.GuestId, this.availableRoom.RoomId,
+                this.rack.RatePlanId, new DateTime(2026, 8, 22), new DateTime(2026, 8, 24));
+            this.app.ReservationsSvc.ConfirmReservation(reservation.ReservationId);
+            this.app.BusinessDate.SetClock(new DateTime(2026, 8, 21, 10, 0, 0, DateTimeKind.Utc));
+            Assert.Throws<InvalidStateException>(delegate
+            {
+                this.app.CheckIn.ProcessCheckIn(reservation.ReservationId);
+            });
+            this.app.BusinessDate.SetClock(new DateTime(2026, 8, 22, 10, 0, 0, DateTimeKind.Utc));
+            Reservation inHouse = this.app.CheckIn.ProcessCheckIn(reservation.ReservationId);
+            Assert.AreEqual(BookingStatus.CHECKED_IN, inHouse.BookingStatus);
+            Assert.AreEqual(RoomStatus.OCCUPIED, this.app.Rooms.FindById(this.availableRoom.RoomId).RoomStatus);
+        }
+
+==================================================
+Part: Db (TEST-032)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/AuthMvcTest.cs
+==================================================
+[OneTimeSetUp]
+        public void Db()
+        {
+            TestHarness.EnsureSchema();
+        }
+
+==================================================
+Part: HotelDbContext (REPO-214)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Data/HotelDbContext.cs
+==================================================
+public class HotelDbContext : DbContext
+    {
+        public HotelDbContext()
+            : base(ConnectionSettings.Resolve())
+        {
+            this.Configuration.LazyLoadingEnabled = false;
+            this.Configuration.ProxyCreationEnabled = false;
+            Database.SetInitializer<HotelDbContext>(null);
+        }
+
+        public HotelDbContext(string nameOrConnectionString)
+            : base(nameOrConnectionString)
+        {
+            this.Configuration.LazyLoadingEnabled = false;
+            this.Configuration.ProxyCreationEnabled = false;
+            Database.SetInitializer<HotelDbContext>(null);
+        }
+
+        public DbSet<RoomType> RoomTypes { get; set; }
+        public DbSet<Room> Rooms { get; set; }
+        public DbSet<RatePlan> RatePlans { get; set; }
+        public DbSet<SeasonalRate> SeasonalRates { get; set; }
+        public DbSet<Guest> Guests { get; set; }
+        public DbSet<Reservation> Reservations { get; set; }
+        public DbSet<Invoice> Invoices { get; set; }
+        public DbSet<InvoiceLineItem> InvoiceLineItems { get; set; }
+        public DbSet<Payment> Payments { get; set; }
+        public DbSet<User> Users { get; set; }
+
+        protected override void OnModelCreating(DbModelBuilder modelBuilder)
+        {
+            modelBuilder.Conventions.Remove<PluralizingTableNameConvention>();
+            modelBuilder.Entity<User>().ToTable("User");
+            modelBuilder.Entity<Reservation>()
+                .Property(r => r.Version)
+                .IsConcurrencyToken();
+            modelBuilder.Entity<Invoice>()
+                .HasMany(i => i.LineItems)
+                .WithRequired(l => l.Invoice)
+                .HasForeignKey(l => l.InvoiceId);
+            modelBuilder.Entity<Invoice>()
+                .HasMany(i => i.Payments)
+                .WithRequired(p => p.Invoice)
+                .HasForeignKey(p => p.InvoiceId);
+            base.OnModelCreating(modelBuilder);
+        }
+    }
+
+==================================================
+Part: HotelDbContext (REPO-216)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Data/HotelDbContext.cs
+==================================================
+public HotelDbContext()
+            : base(ConnectionSettings.Resolve())
+        {
+            this.Configuration.LazyLoadingEnabled = false;
+            this.Configuration.ProxyCreationEnabled = false;
+            Database.SetInitializer<HotelDbContext>(null);
+        }
+
+==================================================
+Part: HotelDbContext (REPO-217)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Data/HotelDbContext.cs
+==================================================
+public HotelDbContext(string nameOrConnectionString)
+            : base(nameOrConnectionString)
+        {
+            this.Configuration.LazyLoadingEnabled = false;
+            this.Configuration.ProxyCreationEnabled = false;
+            Database.SetInitializer<HotelDbContext>(null);
+        }
+
+==================================================
+Part: FindById (REPO-235)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/BookingRepositories.cs
+==================================================
+public Reservation FindById(long reservationId)
+        {
+            return this.db.Reservations
+                .Include("Guest")
+                .Include("Room")
+                .Include("Room.RoomType")
+                .Include("RatePlan")
+                .FirstOrDefault(r => r.ReservationId == reservationId);
+        }
+
+==================================================
+Part: FindByRoomIdAndBookingStatusIn (REPO-237)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/BookingRepositories.cs
+==================================================
+public List<Reservation> FindByRoomIdAndBookingStatusIn(long roomId, IList<BookingStatus> statuses)
+        {
+            List<string> codes = Codes(statuses);
+            return this.db.Reservations
+                .Where(r => r.RoomId == roomId && codes.Contains(r.BookingStatusCode))
+                .ToList();
+        }
+
+==================================================
+Part: FindById (REPO-244)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/BookingRepositories.cs
+==================================================
+public Invoice FindById(long invoiceId)
+        {
+            return this.db.Invoices
+                .Include("Reservation")
+                .Include("Reservation.Guest")
+                .Include("Reservation.Room")
+                .Include("Reservation.Room.RoomType")
+                .Include("Reservation.RatePlan")
+                .Include("LineItems")
+                .FirstOrDefault(i => i.InvoiceId == invoiceId);
+        }
+
+==================================================
+Part: FindByReservationId (REPO-245)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/BookingRepositories.cs
+==================================================
+public Invoice FindByReservationId(long reservationId)
+        {
+            return this.db.Invoices
+                .Include("Reservation")
+                .Include("LineItems")
+                .FirstOrDefault(i => i.ReservationId == reservationId);
+        }
+
+==================================================
+Part: FindByInvoiceId (REPO-251)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/BookingRepositories.cs
+==================================================
+public List<InvoiceLineItem> FindByInvoiceId(long invoiceId)
+        {
+            return this.db.InvoiceLineItems
+                .Where(l => l.InvoiceId == invoiceId)
+                .OrderBy(l => l.InvoiceLineItemId)
+                .ToList();
+        }
+
+==================================================
+Part: FindByInvoiceId (REPO-254)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/BookingRepositories.cs
+==================================================
+public List<Payment> FindByInvoiceId(long invoiceId)
+        {
+            return this.db.Payments
+                .Where(p => p.InvoiceId == invoiceId)
+                .OrderBy(p => p.PaymentId)
+                .ToList();
+        }
+
+==================================================
+Part: FindByInvoiceIdAndPaymentStatus (REPO-255)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/BookingRepositories.cs
+==================================================
+public List<Payment> FindByInvoiceIdAndPaymentStatus(long invoiceId, PaymentStatus status)
+        {
+            string code = StatusCodec.Code(status);
+            return this.db.Payments
+                .Where(p => p.InvoiceId == invoiceId && p.PaymentStatusCode == code)
+                .ToList();
+        }
+
+==================================================
+Part: FindById (REPO-259)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/MasterRepositories.cs
+==================================================
+public RoomType FindById(long roomTypeId)
+        {
+            return this.db.RoomTypes.Find(roomTypeId);
+        }
+
+==================================================
+Part: FindById (REPO-265)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/MasterRepositories.cs
+==================================================
+public Room FindById(long roomId)
+        {
+            return this.db.Rooms.Include("RoomType").FirstOrDefault(r => r.RoomId == roomId);
+        }
+
+==================================================
+Part: FindByRoomTypeIdAndRoomStatusIn (REPO-267)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/MasterRepositories.cs
+==================================================
+public List<Room> FindByRoomTypeIdAndRoomStatusIn(long roomTypeId, IList<RoomStatus> statuses)
+        {
+            List<string> codes = new List<string>();
+            int i;
+            for (i = 0; i < statuses.Count; i++)
+            {
+                codes.Add(StatusCodec.Code(statuses[i]));
+            }
+            return this.db.Rooms.Include("RoomType")
+                .Where(r => r.RoomTypeId == roomTypeId && codes.Contains(r.RoomStatusCode))
+                .OrderBy(r => r.RoomNumber)
+                .ToList();
+        }
+
+==================================================
+Part: FindById (REPO-272)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/MasterRepositories.cs
+==================================================
+public RatePlan FindById(long ratePlanId)
+        {
+            return this.db.RatePlans.Include("RoomType").FirstOrDefault(p => p.RatePlanId == ratePlanId);
+        }
+
+==================================================
+Part: FindByRoomTypeId (REPO-274)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/MasterRepositories.cs
+==================================================
+public List<RatePlan> FindByRoomTypeId(long roomTypeId)
+        {
+            return this.db.RatePlans.Include("RoomType")
+                .Where(p => p.RoomTypeId == roomTypeId)
+                .OrderBy(p => p.RatePlanId)
+                .ToList();
+        }
+
+==================================================
+Part: FindById (REPO-278)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/MasterRepositories.cs
+==================================================
+public SeasonalRate FindById(long seasonalRateId)
+        {
+            return this.db.SeasonalRates.Include("RoomType").FirstOrDefault(s => s.SeasonalRateId == seasonalRateId);
+        }
+
+==================================================
+Part: FindByRoomTypeId (REPO-280)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/MasterRepositories.cs
+==================================================
+public List<SeasonalRate> FindByRoomTypeId(long roomTypeId)
+        {
+            return this.db.SeasonalRates.Include("RoomType")
+                .Where(s => s.RoomTypeId == roomTypeId)
+                .OrderBy(s => s.StartDate)
+                .ToList();
+        }
+
+==================================================
+Part: FindById (REPO-284)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/MasterRepositories.cs
+==================================================
+public Guest FindById(long guestId)
+        {
+            return this.db.Guests.Find(guestId);
+        }
+
+==================================================
+Part: FindById (REPO-289)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/MasterRepositories.cs
+==================================================
+public User FindById(long userId)
+        {
+            return this.db.Users.Find(userId);
+        }
+
+==================================================
+Part: FindByUsername (REPO-290)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/MasterRepositories.cs
+==================================================
+public User FindByUsername(string username)
+        {
+            return this.db.Users.FirstOrDefault(u => u.Username == username);
+        }

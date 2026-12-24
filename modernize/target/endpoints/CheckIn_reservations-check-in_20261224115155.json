@@ -1,0 +1,162 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Hotel Reservation API - Front Desk Check-In",
+    "description": "Front desk operation that checks a **confirmed** reservation in and marks its room as occupied.\n\nMigrated from the legacy ASP.NET MVC 4 (.NET Framework 4) action `HotelReservation.Controllers.FrontDeskController.CheckIn`, which calls `CheckInService.ProcessCheckIn(reservationId)` through the private `RunState` helper.\n\n**Legacy qualified name:** `HotelReservation.Controllers.FrontDeskController.CheckIn.1.long`\n\n**Business rules enforced by `ProcessCheckIn`:**\n- The reservation must exist (otherwise `ValidationException`: `Reservation not found: {id}`).\n- `booking_status` must be `CONFIRMED` (otherwise `InvalidStateException`).\n- The room's `room_status` must be `AVAILABLE` (otherwise `InvalidStateException`).\n- The business date must be within `[check_in_date, check_out_date)` (otherwise `InvalidStateException`).\n\n**On success:** the reservation becomes `CHECKED_IN`, the room becomes `OCCUPIED`, the action is audited, and the client is redirected to `/reservations/{reservation_id}` with the success message `Checked in`.\n\n**On business-rule failure:** the client is redirected to `/reservations/{reservation_id}` with the error message from the exception.",
+    "license": {
+      "name": "Proprietary"
+    },
+    "version": "1.0.0"
+  },
+  "externalDocs": {
+    "description": "OpenAPI 3.0.3 specification",
+    "url": "https://spec.openapis.org/oas/v3.0.3"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000",
+      "description": "Local development server (assumed; adjust for the target host)"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Reservations",
+      "description": "Reservation lifecycle operations performed at the front desk (confirm, cancel, check-in, check-out)"
+    }
+  ],
+  "paths": {
+    "/reservations/{reservation_id}/check-in": {
+      "summary": "Check in a confirmed reservation",
+      "description": "Transitions a reservation from `CONFIRMED` to `CHECKED_IN` and sets its room to `OCCUPIED`.",
+      "post": {
+        "tags": [
+          "Reservations"
+        ],
+        "summary": "Check in reservation",
+        "description": "Checks in the reservation identified by `reservation_id`. The request has no body.\n\nLegacy behavior (`FrontDeskController.CheckIn` -> `RunState` -> `CheckInService.ProcessCheckIn`):\n1. Loads the reservation. If not found, a validation error is returned (`Reservation not found: {id}`).\n2. Applies the state machine (`ReservationStateMachine.CheckIn`): the booking must be `CONFIRMED`.\n3. Requires the room to be `AVAILABLE`.\n4. Requires the business date to be within `[check_in_date, check_out_date)`.\n5. Saves reservation status `CHECKED_IN` and room status `OCCUPIED` in a single transaction, and writes an audit entry.\n\nThe legacy action does not return a JSON body. It responds with a redirect to `/reservations/{reservation_id}`. Success and handled business-rule failures both use this redirect and differ only in the flash message (`success` = `Checked in`, `error` = exception message).",
+        "operationId": "checkInReservation(HotelReservation.Controllers.FrontDeskController.CheckIn.1.long)",
+        "parameters": [
+          {
+            "name": "reservation_id",
+            "in": "path",
+            "description": "Identifier of the reservation to check in. Legacy route constraint `{reservation_id:long}`; values that are not a valid 64-bit integer do not match the route.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 101
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Redirect to `/reservations/{reservation_id}`. Returned both when the check-in succeeds (flash message `success`: `Checked in`) and when a handled business-rule error occurs (flash message `error`: the exception message, e.g. `Reservation not found: 101`, `processCheckIn requires booking_status CONFIRMED, found PENDING`, `processCheckIn requires Room.room_status AVAILABLE, found OCCUPIED`, or `processCheckIn requires business_date in [check_in_date, check_out_date)`).",
+            "headers": {
+              "Location": {
+                "description": "Relative URL of the reservation detail page",
+                "schema": {
+                  "type": "string"
+                },
+                "example": "/reservations/101"
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated - no logged-in staff session. Legacy `LoginGateFilter` redirects to `/login`; the API target returns 401.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "message": "Authentication is required."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - the logged-in role is not allowed to use `/reservations` routes. Legacy `LoginGateFilter.RoleAllows` permits only the `USER` role for this path (ADMIN and MANAGER are redirected to `/forbidden`); the API target returns 403.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 403,
+                  "error": "Forbidden",
+                  "message": "The current role is not allowed to perform this operation."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route did not match - `reservation_id` is not a valid int64 value. Legacy ASP.NET routing returns 404 before the action runs."
+          },
+          "500": {
+            "description": "Unhandled server error. Any exception other than `InvalidStateException` or `ValidationException` is not handled by `DeskExceptionFilter` and surfaces as a server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 500,
+                  "error": "Internal Server Error",
+                  "message": "An unexpected error occurred."
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ErrorResponse": {
+        "type": "object",
+        "description": "Error payload used by the API target for 401, 403 and 500 responses. The legacy application uses redirects and error pages instead of a JSON error body.",
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "status": {
+            "type": "integer",
+            "description": "HTTP status code",
+            "example": 500
+          },
+          "error": {
+            "type": "string",
+            "description": "HTTP reason phrase",
+            "example": "Internal Server Error"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message",
+            "example": "An unexpected error occurred."
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "sessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "ASP.NET_SessionId",
+        "description": "Staff session cookie. The legacy application authenticates the user by storing the logged-in User in the ASP.NET session (`AuthService.SESSION_USER`). The cookie name is the ASP.NET default and is an assumption."
+      }
+    }
+  },
+  "security": [
+    {
+      "sessionCookie": []
+    }
+  ]
+}

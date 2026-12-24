@@ -1,0 +1,10 @@
+
+==================================================
+Part: ExistsByReservationId (REPO-246)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/BookingRepositories.cs
+==================================================
+public bool ExistsByReservationId(long reservationId)
+        {
+            return this.db.Invoices.Any(i => i.ReservationId == reservationId);
+        }

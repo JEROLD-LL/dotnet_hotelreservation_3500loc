@@ -1,0 +1,15 @@
+private ActionResult ApiState(Func<Reservation> work)
+        {
+            try
+            {
+                return JsonNet(work());
+            }
+            catch (ValidationException ex)
+            {
+                return ApiError(HttpStatusCode.BadRequest, "ValidationException", ex.Message);
+            }
+            catch (InvalidStateException ex)
+            {
+                return ApiError(HttpStatusCode.Conflict, "InvalidStateException", ex.Message);
+            }
+        }

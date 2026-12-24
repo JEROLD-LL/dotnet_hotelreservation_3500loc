@@ -1,0 +1,96 @@
+
+==================================================
+Part: RequirePositiveCapacity (REPO-139)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/CanonicalValidators.cs
+==================================================
+public static void RequirePositiveCapacity(int? capacity)
+        {
+            if (!capacity.HasValue || capacity.Value < 1)
+            {
+                throw new ValidationException("capacity must be at least 1");
+            }
+        }
+
+==================================================
+Part: RequireNonNegativeMoney (UI-140)
+Type: ui_screen
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/CanonicalValidators.cs
+==================================================
+public static void RequireNonNegativeMoney(decimal? value, string field)
+        {
+            if (!value.HasValue || value.Value < 0m)
+            {
+                throw new ValidationException(field + " must be >= 0");
+            }
+        }
+
+==================================================
+Part: RequireDiscountPercent (UI-141)
+Type: ui_screen
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/CanonicalValidators.cs
+==================================================
+public static void RequireDiscountPercent(decimal? discount)
+        {
+            if (!discount.HasValue || discount.Value < 0m || discount.Value > 100m)
+            {
+                throw new ValidationException("discount_percentage must be 0-100");
+            }
+        }
+
+==================================================
+Part: RequireStayDates (UI-142)
+Type: ui_screen
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/CanonicalValidators.cs
+==================================================
+public static void RequireStayDates(DateTime? checkInDate, DateTime? checkOutDate)
+        {
+            if (!checkInDate.HasValue || !checkOutDate.HasValue)
+            {
+                throw new ValidationException("check_in_date and check_out_date are required");
+            }
+            if (!(checkOutDate.Value.Date > checkInDate.Value.Date))
+            {
+                throw new ValidationException("check_out_date must be after check_in_date");
+            }
+        }
+
+==================================================
+Part: RequireEmail (UI-143)
+Type: ui_screen
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/CanonicalValidators.cs
+==================================================
+public static void RequireEmail(string email)
+        {
+            if (string.IsNullOrEmpty(email) || email.Trim().Length == 0 || email.IndexOf('@') < 1)
+            {
+                throw new ValidationException("email is required");
+            }
+        }
+
+==================================================
+Part: RequirePositiveAmount (REPO-146)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/CanonicalValidators.cs
+==================================================
+public static void RequirePositiveAmount(decimal? amount)
+        {
+            if (!amount.HasValue || amount.Value <= 0m)
+            {
+                throw new ValidationException("amount must be greater than 0");
+            }
+        }
+
+==================================================
+Part: RequirePaymentMethod (UI-147)
+Type: ui_screen
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/CanonicalValidators.cs
+==================================================
+public static string RequirePaymentMethod(string paymentMethod)
+        {
+            if (string.IsNullOrEmpty(paymentMethod) || paymentMethod.Trim().Length == 0)
+            {
+                return "CASH";
+            }
+            return paymentMethod.Trim();
+        }

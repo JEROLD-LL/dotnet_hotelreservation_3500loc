@@ -1,0 +1,4 @@
+public List<RoomType> FindAll()
+        {
+            return this.db.RoomTypes.OrderBy(t => t.RoomTypeId).ToList();
+        }

@@ -1,0 +1,16 @@
+public static void ClearOperationalData()
+        {
+            using (SqlConnection conn = new SqlConnection(ConnectionString()))
+            {
+                conn.Open();
+                using (SqlCommand cmd = conn.CreateCommand())
+                {
+                    cmd.CommandText =
+                        "DELETE FROM dbo.Payment; " +
+                        "DELETE FROM dbo.InvoiceLineItem; " +
+                        "DELETE FROM dbo.Invoice; " +
+                        "DELETE FROM dbo.Reservation;";
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }

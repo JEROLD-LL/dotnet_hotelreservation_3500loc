@@ -1,0 +1,4 @@
+public static string Code(BookingStatus status)
+        {
+            return status.ToString();
+        }

@@ -1,0 +1,21 @@
+private void AddTotalRow(PdfPTable table, string name, string value, Font nameFont, Font valueFont, bool emphasize)
+        {
+            PdfPCell k = new PdfPCell(new Phrase(name, nameFont));
+            PdfPCell v = new PdfPCell(new Phrase(value, valueFont));
+            k.Border = Rectangle.NO_BORDER;
+            v.Border = Rectangle.NO_BORDER;
+            v.HorizontalAlignment = Element.ALIGN_RIGHT;
+            k.Padding = 4;
+            v.Padding = 4;
+            if (emphasize)
+            {
+                k.BackgroundColor = Cream;
+                v.BackgroundColor = Cream;
+                k.PaddingTop = 7;
+                v.PaddingTop = 7;
+                k.PaddingBottom = 7;
+                v.PaddingBottom = 7;
+            }
+            table.AddCell(k);
+            table.AddCell(v);
+        }

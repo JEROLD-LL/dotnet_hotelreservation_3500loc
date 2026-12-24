@@ -1,0 +1,35 @@
+
+==================================================
+Part: ApiState (API-158)
+Type: api
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/HotelApiController.cs
+==================================================
+private ActionResult ApiState(Func<Reservation> work)
+        {
+            try
+            {
+                return JsonNet(work());
+            }
+            catch (ValidationException ex)
+            {
+                return ApiError(HttpStatusCode.BadRequest, "ValidationException", ex.Message);
+            }
+            catch (InvalidStateException ex)
+            {
+                return ApiError(HttpStatusCode.Conflict, "InvalidStateException", ex.Message);
+            }
+        }
+
+==================================================
+Part: ApiError (API-160)
+Type: api
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/HotelApiController.cs
+==================================================
+private ActionResult ApiError(HttpStatusCode status, string error, string message)
+        {
+            Response.StatusCode = (int)status;
+            Dictionary<string, string> body = new Dictionary<string, string>();
+            body.Add("error", error);
+            body.Add("message", message);
+            return JsonNet(body);
+        }

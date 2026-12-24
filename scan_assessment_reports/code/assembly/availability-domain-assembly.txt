@@ -1,0 +1,195 @@
+
+==================================================
+Part: Availability (SVC-067)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/OperationAuditLog.cs
+==================================================
+public void Availability(long roomTypeId, string checkIn, string checkOut, int rooms)
+        {
+            Trace.TraceInformation(
+                "AUDIT AvailabilityService.checkAvailability room_type_id={0} check_in_date={1} check_out_date={2} rooms={3}",
+                roomTypeId, checkIn, checkOut, rooms);
+        }
+
+==================================================
+Part: AvailabilityService (SVC-091)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/AvailabilityService.cs
+==================================================
+public class AvailabilityService
+    {
+        private readonly RoomRepository roomRepository;
+        private readonly ReservationRepository reservationRepository;
+        private readonly OperationAuditLog auditLog;
+
+        public AvailabilityService(RoomRepository roomRepository, ReservationRepository reservationRepository, OperationAuditLog auditLog)
+        {
+            this.roomRepository = roomRepository;
+            this.reservationRepository = reservationRepository;
+            this.auditLog = auditLog;
+        }
+
+        public List<Room> CheckAvailability(long roomTypeId, DateTime checkInDate, DateTime checkOutDate)
+        {
+            ValidateDates(checkInDate, checkOutDate);
+            List<RoomStatus> allowed = new List<RoomStatus>();
+            allowed.Add(RoomStatus.AVAILABLE);
+            allowed.Add(RoomStatus.OCCUPIED);
+            List<Room> candidates = this.roomRepository.FindByRoomTypeIdAndRoomStatusIn(roomTypeId, allowed);
+            List<Room> result = new List<Room>();
+            List<BookingStatus> active = ActiveStatuses();
+            int i;
+            for (i = 0; i < candidates.Count; i++)
+            {
+                Room room = candidates[i];
+                List<Reservation> activeRows = this.reservationRepository.FindByRoomIdAndBookingStatusIn(room.RoomId, active);
+                if (!HasOverlap(activeRows, checkInDate, checkOutDate))
+                {
+                    result.Add(room);
+                }
+            }
+            this.auditLog.Availability(roomTypeId, checkInDate.ToString("yyyy-MM-dd"), checkOutDate.ToString("yyyy-MM-dd"), result.Count);
+            return result;
+        }
+
+        public static void ValidateDates(DateTime checkInDate, DateTime checkOutDate)
+        {
+            CanonicalValidators.RequireStayDates(checkInDate, checkOutDate);
+        }
+
+        public static bool HasOverlap(IList<Reservation> existing, DateTime requestedIn, DateTime requestedOut)
+        {
+            int i;
+            for (i = 0; i < existing.Count; i++)
+            {
+                Reservation row = existing[i];
+                if (row.CheckInDate < requestedOut.Date && row.CheckOutDate > requestedIn.Date)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private static List<BookingStatus> ActiveStatuses()
+        {
+            List<BookingStatus> active = new List<BookingStatus>();
+            active.Add(BookingStatus.PENDING);
+            active.Add(BookingStatus.CONFIRMED);
+            active.Add(BookingStatus.CHECKED_IN);
+            return active;
+        }
+    }
+
+==================================================
+Part: CheckAvailability (SVC-092)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/AvailabilityService.cs
+==================================================
+public List<Room> CheckAvailability(long roomTypeId, DateTime checkInDate, DateTime checkOutDate)
+        {
+            ValidateDates(checkInDate, checkOutDate);
+            List<RoomStatus> allowed = new List<RoomStatus>();
+            allowed.Add(RoomStatus.AVAILABLE);
+            allowed.Add(RoomStatus.OCCUPIED);
+            List<Room> candidates = this.roomRepository.FindByRoomTypeIdAndRoomStatusIn(roomTypeId, allowed);
+            List<Room> result = new List<Room>();
+            List<BookingStatus> active = ActiveStatuses();
+            int i;
+            for (i = 0; i < candidates.Count; i++)
+            {
+                Room room = candidates[i];
+                List<Reservation> activeRows = this.reservationRepository.FindByRoomIdAndBookingStatusIn(room.RoomId, active);
+                if (!HasOverlap(activeRows, checkInDate, checkOutDate))
+                {
+                    result.Add(room);
+                }
+            }
+            this.auditLog.Availability(roomTypeId, checkInDate.ToString("yyyy-MM-dd"), checkOutDate.ToString("yyyy-MM-dd"), result.Count);
+            return result;
+        }
+
+==================================================
+Part: AvailabilityService (SVC-096)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/AvailabilityService.cs
+==================================================
+public AvailabilityService(RoomRepository roomRepository, ReservationRepository reservationRepository, OperationAuditLog auditLog)
+        {
+            this.roomRepository = roomRepository;
+            this.reservationRepository = reservationRepository;
+            this.auditLog = auditLog;
+        }
+
+==================================================
+Part: Availability (CTRL-150)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/HotelApiController.cs
+==================================================
+[HttpGet]
+        [Route("api/availability")]
+        public ActionResult Availability()
+        {
+            try
+            {
+                List<Room> rooms = App.Availability.CheckAvailability(
+                    FormLong("room_type_id").Value,
+                    FormDate("check_in_date"),
+                    FormDate("check_out_date"));
+                return JsonNet(rooms);
+            }
+            catch (ValidationException ex)
+            {
+                return ApiError(HttpStatusCode.BadRequest, "ValidationException", ex.Message);
+            }
+        }
+
+==================================================
+Part: AvailabilityForm (UI-190)
+Type: ui_screen
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/FrontDeskController.cs
+==================================================
+[HttpGet]
+        [Route("availability")]
+        public ActionResult AvailabilityForm()
+        {
+            ViewBag.roomTypes = App.MasterData.ListRoomTypes();
+            return View("~/Views/Availability/Index.cshtml");
+        }
+
+==================================================
+Part: CheckAvailability (CTRL-191)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/FrontDeskController.cs
+==================================================
+[HttpPost]
+        [Route("availability")]
+        public ActionResult CheckAvailability()
+        {
+            try
+            {
+                long roomTypeId = FormLong("room_type_id").Value;
+                DateTime checkIn = FormDate("check_in_date");
+                DateTime checkOut = FormDate("check_out_date");
+                List<Room> rooms = App.Availability.CheckAvailability(roomTypeId, checkIn, checkOut);
+                List<RatePlan> plans = App.RatePlans.FindByRoomTypeId(roomTypeId);
+                PricingBreakdown quote = null;
+                if (plans.Count > 0)
+                {
+                    quote = App.Pricing.CalculateReservationPrice(roomTypeId, plans[0].RatePlanId, checkIn, checkOut);
+                }
+                ViewBag.rooms = rooms;
+                ViewBag.ratePlans = plans;
+                ViewBag.quote = quote;
+                ViewBag.room_type_id = roomTypeId;
+                ViewBag.check_in_date = checkIn.ToString("yyyy-MM-dd");
+                ViewBag.check_out_date = checkOut.ToString("yyyy-MM-dd");
+                ViewBag.guests = App.MasterData.ListGuests();
+                ViewBag.roomTypes = App.MasterData.ListRoomTypes();
+                return View("~/Views/Availability/Index.cshtml");
+            }
+            catch (ValidationException ex)
+            {
+                return RedirectWithError("/availability", ex.Message);
+            }
+        }

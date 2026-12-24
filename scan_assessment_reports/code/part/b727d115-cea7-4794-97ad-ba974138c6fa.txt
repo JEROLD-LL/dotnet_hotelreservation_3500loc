@@ -1,0 +1,8 @@
+public static UserRole ParseRole(string value)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                throw new ArgumentException("user_role is required");
+            }
+            return (UserRole)Enum.Parse(typeof(UserRole), value);
+        }

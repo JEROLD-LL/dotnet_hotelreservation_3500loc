@@ -1,0 +1,12 @@
+[Test]
+        public void PricingUsesTaxTenPercentAndAverageNightlyRate()
+        {
+            PricingBreakdown breakdown = this.app.Pricing.CalculateReservationPrice(
+                this.standard.RoomTypeId, this.rack.RatePlanId,
+                new DateTime(2026, 8, 22), new DateTime(2026, 8, 24));
+            Assert.AreEqual(2, breakdown.Nights);
+            Assert.AreEqual(200.00m, breakdown.Subtotal);
+            Assert.AreEqual(20.00m, breakdown.TaxAmount);
+            Assert.AreEqual(220.00m, breakdown.TotalAmount);
+            Assert.AreEqual(100.00m, breakdown.NightlyRate);
+        }

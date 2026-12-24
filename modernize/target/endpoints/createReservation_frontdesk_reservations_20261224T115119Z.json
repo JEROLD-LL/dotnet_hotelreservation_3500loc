@@ -1,0 +1,224 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Hotel Reservation API - Front Desk Reservations",
+    "description": "Migrated endpoint from the legacy ASP.NET MVC `FrontDeskController.CreateReservation` action (POST `reservations`).\n\nCreates a new reservation in `PENDING` status for a guest, room, and rate plan over a check-in/check-out date range. The legacy action responded with a redirect to `/reservations` carrying a TempData flash message; this contract documents the equivalent outcome as HTTP status codes with a JSON body.\n\n**Qualified name (legacy):** `HotelReservation.Controllers.FrontDeskController.CreateReservation.0`",
+    "termsOfService": "https://spec.openapis.org/oas/v3.0.3",
+    "contact": {
+      "name": "Hotel Reservation Modernization Team",
+      "url": "https://spec.openapis.org/oas/v3.0.3",
+      "email": "modernization@example.com"
+    },
+    "license": {
+      "name": "Proprietary",
+      "url": "https://spec.openapis.org/oas/v3.0.3"
+    },
+    "version": "1.0.0"
+  },
+  "externalDocs": {
+    "description": "OpenAPI 3.0.3 specification",
+    "url": "https://spec.openapis.org/oas/v3.0.3"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000",
+      "description": "Local development server for the migrated Hotel Reservation application"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Reservations",
+      "description": "Reservation management operations used by front-desk staff",
+      "externalDocs": {
+        "description": "OpenAPI 3.0.3 specification",
+        "url": "https://spec.openapis.org/oas/v3.0.3"
+      }
+    }
+  ],
+  "paths": {
+    "/reservations": {
+      "summary": "Reservations collection",
+      "description": "Collection resource for reservations. Supports creating a new reservation in PENDING status.",
+      "post": {
+        "tags": [
+          "Reservations"
+        ],
+        "summary": "Create a PENDING reservation",
+        "description": "Creates a reservation for a guest on a room using a rate plan for the given check-in and check-out dates.\n\nBusiness rules carried over from the legacy `ReservationService.CreateReservation`:\n- `check_out_date` must be after `check_in_date` (validated by `AvailabilityService.ValidateDates`).\n- The guest, rate plan, and room must exist.\n- The room must not be in `MAINTENANCE` or `OUT_OF_SERVICE` status.\n- The rate plan must apply to the room's room type.\n- The room must not have an overlapping reservation in `PENDING`, `CONFIRMED`, or `CHECKED_IN` status (double booking).\n- The reservation is saved with booking status `PENDING`, version `1`, and the calculated nightly rate and total amount.\n\nOn success the legacy action redirected to `/reservations` with the flash message `Reservation created PENDING id={reservationId}`.\n\nAccess requires an authenticated session with the `USER` role (legacy `LoginGateFilter`).",
+        "operationId": "createReservation(HotelReservation.Controllers.FrontDeskController.CreateReservation.0)",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "description": "Reservation details submitted as form fields. All fields are mandatory: the legacy action reads each one with `FormLong(...).Value` or `FormDate(...)` without a fallback.",
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "guest_id",
+                  "room_id",
+                  "rate_plan_id",
+                  "check_in_date",
+                  "check_out_date"
+                ],
+                "properties": {
+                  "guest_id": {
+                    "type": "integer",
+                    "format": "int64",
+                    "description": "Identifier of the guest making the reservation. Must reference an existing guest.",
+                    "minimum": 1,
+                    "example": 1
+                  },
+                  "room_id": {
+                    "type": "integer",
+                    "format": "int64",
+                    "description": "Identifier of the room to reserve. Must reference an existing room that is not in MAINTENANCE or OUT_OF_SERVICE status.",
+                    "minimum": 1,
+                    "example": 101
+                  },
+                  "rate_plan_id": {
+                    "type": "integer",
+                    "format": "int64",
+                    "description": "Identifier of the rate plan used for pricing. Must reference an existing rate plan that applies to the room's room type.",
+                    "minimum": 1,
+                    "example": 1
+                  },
+                  "check_in_date": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "Check-in date (yyyy-MM-dd). Must be earlier than check_out_date.",
+                    "example": "2026-07-01"
+                  },
+                  "check_out_date": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "Check-out date (yyyy-MM-dd). Must be later than check_in_date.",
+                    "example": "2026-07-05"
+                  }
+                }
+              },
+              "example": {
+                "guest_id": 1,
+                "room_id": 101,
+                "rate_plan_id": 1,
+                "check_in_date": "2026-07-01",
+                "check_out_date": "2026-07-05"
+              }
+            }
+          }
+        },
+        "responses": {
+          "302": {
+            "description": "Reservation created with status PENDING. Legacy behaviour: redirect to `/reservations` with the flash message `Reservation created PENDING id={reservationId}`.",
+            "headers": {
+              "Location": {
+                "description": "URL the client is redirected to after the reservation is created",
+                "schema": {
+                  "type": "string",
+                  "example": "/reservations"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation or invalid-state failure (legacy `ValidationException` / `InvalidStateException`), such as guest, rate plan, or room not found, room under maintenance or out of service, rate plan not applicable to the room type, invalid date range, or overlapping active reservation (double booking). Legacy behaviour: redirect to `/reservations` with the error message.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "ValidationException",
+                  "message": "DoubleBooking: overlapping active Reservation for room_id 101"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No authenticated user session was found. Legacy behaviour: redirect to `/login`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Unauthorized",
+                  "message": "Authentication required. Log in before creating a reservation."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated user does not have the USER role required for `/reservations`. Legacy behaviour: redirect to `/forbidden`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Forbidden",
+                  "message": "The current user is not allowed to access this resource."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unhandled server error. Legacy behaviour: exceptions other than ValidationException or InvalidStateException are rethrown. This also covers missing or non-numeric numeric form fields and missing or unparseable date fields, which throw in the legacy code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "InternalServerError",
+                  "message": "An unexpected error occurred while creating the reservation."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ErrorResponse": {
+        "type": "object",
+        "description": "Error payload returned for failed reservation requests",
+        "required": [
+          "error",
+          "message"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Error category or exception name",
+            "example": "ValidationException"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message",
+            "example": "DoubleBooking: overlapping active Reservation for room_id 101"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "sessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "ASP.NET_SessionId",
+        "description": "Session cookie that identifies the logged-in staff user. The user must have the USER role."
+      }
+    }
+  },
+  "security": [
+    {
+      "sessionCookie": []
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+private string PhoneLine(Reservation stay)
+        {
+            string phone = stay.Guest.Phone;
+            if (string.IsNullOrEmpty(phone) || phone.Trim().Length == 0)
+            {
+                return "";
+            }
+            return phone;
+        }

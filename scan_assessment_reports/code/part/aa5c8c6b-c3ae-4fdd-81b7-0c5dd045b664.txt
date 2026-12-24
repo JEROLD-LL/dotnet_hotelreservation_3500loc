@@ -1,0 +1,12 @@
+[Test]
+        public void AdminSeesRoomsAndUsersOnly()
+        {
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/", UserRole.ADMIN));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/", UserRole.MANAGER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/", UserRole.USER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/help", UserRole.ADMIN));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/admin/rooms", UserRole.ADMIN));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/admin/users", UserRole.ADMIN));
+            Assert.IsFalse(LoginGateFilter.RoleAllows("/reservations", UserRole.ADMIN));
+            Assert.IsFalse(LoginGateFilter.RoleAllows("/admin/room-types", UserRole.ADMIN));
+        }

@@ -1,0 +1,7 @@
+public PricingEngine(RoomTypeRepository roomTypeRepository, RatePlanRepository ratePlanRepository, SeasonalRateRepository seasonalRateRepository, OperationAuditLog auditLog)
+        {
+            this.roomTypeRepository = roomTypeRepository;
+            this.ratePlanRepository = ratePlanRepository;
+            this.seasonalRateRepository = seasonalRateRepository;
+            this.auditLog = auditLog;
+        }

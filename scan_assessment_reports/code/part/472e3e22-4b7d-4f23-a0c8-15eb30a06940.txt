@@ -1,0 +1,19 @@
+internal static class LocalTx
+    {
+        public static DbContextTransaction Begin(HotelDbContext db)
+        {
+            if (db.Database.CurrentTransaction != null)
+            {
+                return null;
+            }
+            return db.Database.BeginTransaction();
+        }
+
+        public static void Complete(DbContextTransaction scope)
+        {
+            if (scope != null)
+            {
+                scope.Commit();
+            }
+        }
+    }

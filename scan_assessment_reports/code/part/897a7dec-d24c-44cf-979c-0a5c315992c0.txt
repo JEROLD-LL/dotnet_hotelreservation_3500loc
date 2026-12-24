@@ -1,0 +1,11 @@
+public static void RequireStayDates(DateTime? checkInDate, DateTime? checkOutDate)
+        {
+            if (!checkInDate.HasValue || !checkOutDate.HasValue)
+            {
+                throw new ValidationException("check_in_date and check_out_date are required");
+            }
+            if (!(checkOutDate.Value.Date > checkInDate.Value.Date))
+            {
+                throw new ValidationException("check_out_date must be after check_in_date");
+            }
+        }

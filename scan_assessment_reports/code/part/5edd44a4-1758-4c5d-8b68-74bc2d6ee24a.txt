@@ -1,0 +1,8 @@
+[HttpGet]
+        [Route("admin/seasonal-rates")]
+        public ActionResult Seasonal()
+        {
+            ViewBag.items = App.MasterData.ListSeasonalRates();
+            ViewBag.roomTypes = App.MasterData.ListRoomTypes();
+            return View("SeasonalRates");
+        }

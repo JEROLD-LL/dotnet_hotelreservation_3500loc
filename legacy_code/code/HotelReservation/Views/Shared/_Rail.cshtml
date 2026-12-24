@@ -1,0 +1,91 @@
+@using HotelReservation.Domain
+@{
+    User currentUser = ViewBag.currentUser as User;
+    string role = currentUser != null ? currentUser.UserRole.ToString() : "USER";
+}
+<aside class="rail">
+    <a class="brand" href="/">
+        <span class="mark">H</span>
+        <span>
+            <strong>Hotel Reservation</strong>
+            <small>Staff system</small>
+        </span>
+    </a>
+    @if (role == "ADMIN")
+    {
+        <p class="rail-kicker">Property admin</p>
+    }
+    else if (role == "MANAGER")
+    {
+        <p class="rail-kicker">Revenue office</p>
+    }
+    else
+    {
+        <p class="rail-kicker">Front desk</p>
+    }
+    <nav>
+        <a href="/">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 11.5 12 4l8 7.5V20H4z"/></svg>
+            Home
+        </a>
+        @if (role == "USER" || currentUser == null)
+        {
+            <a href="/availability">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>
+                Find a room
+            </a>
+            <a href="/reservations">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 7h12v12H6z"/><path d="M9 4v4M15 4v4M8 12h8"/></svg>
+                Stays
+            </a>
+            <a href="/admin/guests">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.2"/><path d="M5 19c1.2-3 3.6-4.5 7-4.5S17.8 16 19 19"/></svg>
+                Guests
+            </a>
+            <a href="/invoices">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 4h10l3 4v12H4V8z"/><path d="M8 13h8M8 17h5"/></svg>
+                Folios
+            </a>
+        }
+        @if (role == "MANAGER")
+        {
+            <a href="/admin/room-types">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V8l8-4 8 4v11"/><path d="M9 19v-6h6v6"/></svg>
+                Room types
+            </a>
+            <a href="/admin/rate-plans">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 7h14M5 12h10M5 17h7"/></svg>
+                Rate plans
+            </a>
+            <a href="/admin/seasonal-rates">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 16c3-8 13-8 16 0"/><path d="M12 5v3"/></svg>
+                Seasonal rates
+            </a>
+        }
+        @if (role == "ADMIN")
+        {
+            <a href="/admin/rooms">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V9l8-5 8 5v11"/><path d="M10 20v-6h4v6"/></svg>
+                Rooms
+            </a>
+            <a href="/admin/users">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="9" r="2.5"/><circle cx="16" cy="10" r="2"/><path d="M4 19c.8-3 2.8-4.5 5-4.5s4.2 1.5 5 4.5M14 19c.4-1.8 1.5-2.8 3-2.8 1.4 0 2.4.8 3 2.8"/></svg>
+                Staff
+            </a>
+        }
+        <a href="/help">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M9.5 10a2.5 2.5 0 1 1 4.3 1.7c-.8.8-1.8 1.1-1.8 2.3"/><path d="M12 17h.01"/></svg>
+            How it works
+        </a>
+    </nav>
+    @if (currentUser != null)
+    {
+        <div class="rail-foot">
+            <span class="who">@currentUser.DisplayName</span>
+            <span class="who-role">@currentUser.UserRole</span>
+            <form method="post" action="/logout">
+                <button type="submit" class="btn-signout">Sign out</button>
+            </form>
+        </div>
+    }
+</aside>

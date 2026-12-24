@@ -1,0 +1,66 @@
+
+==================================================
+Part: ConfirmCancelAndIllegalTransitionsThrowInvalidStateException (TEST-020)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/CanonicalWorkflowTest.cs
+==================================================
+[Test]
+        public void ConfirmCancelAndIllegalTransitionsThrowInvalidStateException()
+        {
+            Reservation pending = this.app.ReservationsSvc.CreateReservation(this.guest.GuestId, this.availableRoom.RoomId,
+                this.rack.RatePlanId, new DateTime(2026, 8, 22), new DateTime(2026, 8, 24));
+            Assert.Throws<InvalidStateException>(delegate
+            {
+                this.app.CheckIn.ProcessCheckIn(pending.ReservationId);
+            });
+            Reservation confirmed = this.app.ReservationsSvc.ConfirmReservation(pending.ReservationId);
+            Assert.AreEqual(BookingStatus.CONFIRMED, confirmed.BookingStatus);
+            Assert.Throws<InvalidStateException>(delegate
+            {
+                this.app.ReservationsSvc.ConfirmReservation(confirmed.ReservationId);
+            });
+            Reservation cancelled = this.app.ReservationsSvc.CancelReservation(confirmed.ReservationId);
+            Assert.AreEqual(BookingStatus.CANCELLED, cancelled.BookingStatus);
+            Assert.Throws<InvalidStateException>(delegate
+            {
+                this.app.ReservationsSvc.CancelReservation(cancelled.ReservationId);
+            });
+        }
+
+==================================================
+Part: InvalidStateException (UTIL-059)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Exception/InvalidStateException.cs
+==================================================
+public class InvalidStateException : System.Exception
+    {
+        public InvalidStateException(string message)
+            : base(message)
+        {
+        }
+
+        public InvalidStateException(string message, System.Exception inner)
+            : base(message, inner)
+        {
+        }
+    }
+
+==================================================
+Part: InvalidStateException (UTIL-060)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Exception/InvalidStateException.cs
+==================================================
+public InvalidStateException(string message)
+            : base(message)
+        {
+        }
+
+==================================================
+Part: InvalidStateException (UTIL-061)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Exception/InvalidStateException.cs
+==================================================
+public InvalidStateException(string message, System.Exception inner)
+            : base(message, inner)
+        {
+        }

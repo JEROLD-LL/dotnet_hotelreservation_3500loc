@@ -1,0 +1,214 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Hotel Reservation - Admin Users API",
+    "description": "Endpoint contract migrated from the legacy ASP.NET MVC `UserAdminController.Save` action (`HotelReservation.Controllers.UserAdminController.Save.0`).\n\nThe operation creates a new staff user or updates an existing one. The legacy implementation accepted `application/x-www-form-urlencoded` form data and answered with a redirect; this contract keeps the same request shape and maps the outcomes to HTTP status codes.",
+    "version": "1.0.0",
+    "license": {
+      "name": "Proprietary"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000",
+      "description": "Local development server (assumed; adjust to the target host)"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Admin Users",
+      "description": "Maintenance of staff user accounts (ADMIN role only)"
+    }
+  ],
+  "paths": {
+    "/admin/users": {
+      "post": {
+        "tags": [
+          "Admin Users"
+        ],
+        "summary": "Create or update a staff user",
+        "description": "Creates a new staff user, or updates an existing one when `user_id` identifies an existing user.\n\n**Behaviour**\n\n- `username` and `display_name` are trimmed before they are stored.\n- `user_role` must be one of `ADMIN`, `MANAGER` or `USER`.\n- `active` is a checkbox-style field: when the field is present in the form the user is activated, when it is absent the user is deactivated.\n- `password` is hashed with SHA-256 (lowercase hex) before storage. It is required when a new user is created. When updating, a blank or whitespace-only `password` keeps the existing password hash.\n- If `user_id` is absent, blank, not a number, or does not match an existing user, a new user is created and `password` is therefore required.\n\n**Authorization**\n\nOnly authenticated staff with the `ADMIN` role may call this operation.",
+        "operationId": "saveAdminUser(HotelReservation.Controllers.UserAdminController.Save.0)",
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "requestBody": {
+          "description": "Form fields describing the staff user to create or update.",
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveAdminUserRequest"
+              },
+              "example": {
+                "user_id": 5,
+                "username": "jdoe",
+                "display_name": "Jane Doe",
+                "user_role": "MANAGER",
+                "active": true,
+                "password": "S3cure-pass!"
+              }
+            }
+          }
+        },
+        "responses": {
+          "302": {
+            "description": "User saved successfully. Redirects to `/admin/users` with the flash message `User saved`.",
+            "headers": {
+              "Location": {
+                "description": "Redirect target after a successful save",
+                "schema": {
+                  "type": "string",
+                  "example": "/admin/users"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failure. Examples: a new user without a `password`, a missing or blank `username` / `display_name`, a `user_role` that is missing or not one of `ADMIN`, `MANAGER`, `USER`, or a business rule violation raised while saving.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 400,
+                  "message": "password is required for a new User"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized. No authenticated staff user is present in the session. (The legacy LoginGateFilter redirects to `/login`.)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 401,
+                  "message": "Authentication is required"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. The authenticated user does not have the `ADMIN` role required for `/admin/users`. (The legacy LoginGateFilter redirects to `/forbidden`.)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 403,
+                  "message": "Access to this resource is forbidden for the current role"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected internal server error (for example an unexpected database failure while saving the user).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "status": 500,
+                  "message": "An unexpected error occurred while saving the user"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "SaveAdminUserRequest": {
+        "type": "object",
+        "description": "Form fields accepted by the legacy `UserAdminController.Save` action.",
+        "required": [
+          "username",
+          "display_name",
+          "user_role"
+        ],
+        "properties": {
+          "user_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Identifier of the existing user to update. Omit (or leave blank) to create a new user. An id that does not match an existing user results in a new user being created.",
+            "example": 5
+          },
+          "username": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "Login name of the staff user. Leading and trailing whitespace is trimmed.",
+            "example": "jdoe"
+          },
+          "display_name": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Display name of the staff user. Leading and trailing whitespace is trimmed.",
+            "example": "Jane Doe"
+          },
+          "user_role": {
+            "type": "string",
+            "enum": [
+              "ADMIN",
+              "MANAGER",
+              "USER"
+            ],
+            "description": "Role assigned to the staff user.",
+            "example": "MANAGER"
+          },
+          "active": {
+            "type": "boolean",
+            "default": false,
+            "description": "Checkbox semantics: the user is active when this field is present in the form (any submitted value, e.g. `on` or `true`); it is inactive when the field is omitted.",
+            "example": true
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "writeOnly": true,
+            "description": "Plain-text password. Hashed with SHA-256 before storage and never returned. Required when creating a new user; optional when updating an existing user (blank keeps the current password).",
+            "example": "S3cure-pass!"
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "description": "Error payload returned for failed requests.",
+        "required": [
+          "status",
+          "message"
+        ],
+        "properties": {
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "description": "HTTP status code of the error.",
+            "example": 400
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message.",
+            "example": "password is required for a new User"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "cookieAuth": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "ASP.NET_SessionId",
+        "description": "Session cookie identifying the authenticated staff user. The operation requires the ADMIN role."
+      }
+    }
+  }
+}

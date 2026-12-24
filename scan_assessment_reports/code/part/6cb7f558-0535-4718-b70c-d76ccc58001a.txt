@@ -1,0 +1,4 @@
+private string Money(decimal amount)
+        {
+            return amount.ToString("0.00");
+        }

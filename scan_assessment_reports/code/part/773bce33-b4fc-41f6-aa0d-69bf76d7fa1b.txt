@@ -1,0 +1,14 @@
+[HttpGet]
+        [Route("invoices/{invoice_id:long}/pdf")]
+        public ActionResult Pdf(long invoice_id)
+        {
+            Invoice invoice = App.Invoices.FindById(invoice_id);
+            if (invoice == null)
+            {
+                throw new ValidationException("Invoice not found");
+            }
+            List<InvoiceLineItem> lines = App.InvoiceLines.FindByInvoiceId(invoice_id);
+            List<Payment> payments = App.Payments.FindByInvoiceId(invoice_id);
+            byte[] pdf = App.Pdf.Generate(invoice, lines, payments);
+            return File(pdf, "application/pdf", "invoice-" + invoice_id + ".pdf");
+        }

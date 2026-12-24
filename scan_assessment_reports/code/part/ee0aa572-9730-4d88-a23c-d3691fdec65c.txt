@@ -1,0 +1,7 @@
+[Test]
+        public void LoginRejectsEmptyCredentialsWithoutTouchingStore()
+        {
+            AuthService auth = new AuthService(null);
+            Assert.Throws<ValidationException>(delegate { auth.Login("", "x"); });
+            Assert.Throws<ValidationException>(delegate { auth.Login("user", ""); });
+        }

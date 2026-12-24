@@ -1,0 +1,8 @@
+public static BookingStatus Cancel(BookingStatus current)
+        {
+            if (current != BookingStatus.PENDING && current != BookingStatus.CONFIRMED)
+            {
+                throw new InvalidStateException("cancelReservation requires PENDING or CONFIRMED, found " + current);
+            }
+            return BookingStatus.CANCELLED;
+        }

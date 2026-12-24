@@ -1,0 +1,307 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Hotel Reservation API - Payments",
+    "description": "OpenAPI definition for the invoice payment endpoint migrated from the legacy ASP.NET MVC `HotelApiController.Pay` action.\n\nThe endpoint records a payment against an invoice. The invoice must be in `UNPAID` or `PARTIALLY_PAID` status, the amount must be greater than 0 and must not exceed the remaining balance, and the payment method defaults to `CASH` when blank.",
+    "termsOfService": "https://example.com/terms",
+    "contact": {
+      "name": "Hotel Reservation Engineering Team",
+      "url": "https://example.com/contact",
+      "email": "engineering@example.com"
+    },
+    "license": {
+      "name": "Proprietary",
+      "url": "https://example.com/license"
+    },
+    "version": "1.0.0"
+  },
+  "externalDocs": {
+    "description": "Hotel Reservation legacy-to-modern migration documentation",
+    "url": "https://example.com/docs/hotel-reservation-migration"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000",
+      "description": "Local development server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Payments",
+      "description": "Operations for recording payments against guest invoices",
+      "externalDocs": {
+        "description": "Invoice and payment workflow",
+        "url": "https://example.com/docs/hotel-reservation-migration/payments"
+      }
+    }
+  ],
+  "paths": {
+    "/api/invoices/{invoice_id}/payments": {
+      "post": {
+        "tags": [
+          "Payments"
+        ],
+        "summary": "Record a payment against an invoice",
+        "description": "Records a payment for the invoice identified by `invoice_id`.\n\nBusiness rules (from the legacy `BillingService.RecordPayment`):\n- The invoice must exist, otherwise a `400` error is returned with the message `Invoice not found: {invoice_id}`.\n- The invoice status must be `UNPAID` or `PARTIALLY_PAID`, otherwise a `400` error is returned.\n- `amount` must be greater than 0, otherwise a `400` error is returned.\n- `amount` must not exceed the remaining balance of the invoice, otherwise a `400` error is returned.\n- `payment_method` is trimmed; a blank value defaults to `CASH`.\n- On success the payment is stored with status `SUCCESSFUL`, the invoice becomes `PAID` when the remaining balance reaches zero, otherwise `PARTIALLY_PAID`, and the payment is written to the operation audit log.\n\nAuthentication is required (session cookie) and the user must have the `USER` role.",
+        "operationId": "payInvoice(HotelReservation.Controllers.HotelApiController.Pay.1.long)",
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "invoice_id",
+            "in": "path",
+            "description": "Identifier of the invoice to pay.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1,
+              "example": 2
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Payment details submitted as an HTML form (`application/x-www-form-urlencoded`), matching the legacy `Form(\"amount\")` and `Form(\"payment_method\")` reads.",
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "amount"
+                ],
+                "properties": {
+                  "amount": {
+                    "type": "number",
+                    "format": "double",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "description": "Amount to pay. Must be greater than 0 and must not exceed the invoice's remaining balance. Values are parsed as decimal numbers and rounded to 2 decimal places.",
+                    "example": 150.00
+                  },
+                  "payment_method": {
+                    "type": "string",
+                    "maxLength": 40,
+                    "default": "CASH",
+                    "description": "Payment method label (for example `CASH` or `CARD`). Leading and trailing whitespace is removed. A blank value is stored as `CASH`.",
+                    "example": "CARD"
+                  }
+                }
+              },
+              "example": {
+                "amount": 150.00,
+                "payment_method": "CARD"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Payment recorded successfully. Returns the stored payment with status `SUCCESSFUL`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Payment"
+                },
+                "example": {
+                  "paymentId": 101,
+                  "invoiceId": 2,
+                  "amount": 150.00,
+                  "paymentMethod": "CARD",
+                  "paymentStatusCode": "SUCCESSFUL",
+                  "paymentStatus": "SUCCESSFUL",
+                  "paymentDate": "2026-12-24",
+                  "transactionReference": "PAY-3fa85f64a1b2"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failure. Returned when the invoice does not exist, the invoice is not in `UNPAID` or `PARTIALLY_PAID` status, the amount is not greater than 0, or the amount exceeds the remaining balance.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "invoiceNotFound": {
+                    "summary": "Invoice does not exist",
+                    "value": {
+                      "error": "ValidationException",
+                      "message": "Invoice not found: 999"
+                    }
+                  },
+                  "invalidInvoiceStatus": {
+                    "summary": "Invoice already paid",
+                    "value": {
+                      "error": "ValidationException",
+                      "message": "recordPayment requires UNPAID or PARTIALLY_PAID, found PAID"
+                    }
+                  },
+                  "nonPositiveAmount": {
+                    "summary": "Amount is not greater than 0",
+                    "value": {
+                      "error": "ValidationException",
+                      "message": "amount must be greater than 0"
+                    }
+                  },
+                  "amountExceedsBalance": {
+                    "summary": "Amount exceeds remaining balance",
+                    "value": {
+                      "error": "ValidationException",
+                      "message": "amount exceeds remaining balance 100.00"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated. The legacy application does not return HTTP 401; it redirects (302) to `/login` when no logged-in session exists."
+          },
+          "403": {
+            "description": "Authenticated user does not have the `USER` role (ADMIN and MANAGER roles are not allowed on `/api/` paths). The legacy application does not return HTTP 403; it redirects (302) to `/forbidden`."
+          },
+          "409": {
+            "description": "Invalid state conflict raised as `InvalidStateException` during payment processing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "InvalidStateException",
+                  "message": "Invoice state conflict"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unhandled server error. Occurs when the `amount` form field is missing or cannot be parsed as a decimal number (the legacy action does not catch `FormatException` or `ArgumentNullException`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "InternalServerError",
+                  "message": "An unexpected error occurred while recording the payment."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Payment": {
+        "type": "object",
+        "description": "A payment recorded against an invoice. Properties are serialized in camelCase; `paymentStatus` is serialized as the enum name.",
+        "required": [
+          "paymentId",
+          "invoiceId",
+          "amount",
+          "paymentMethod",
+          "paymentStatusCode",
+          "paymentStatus",
+          "paymentDate",
+          "transactionReference"
+        ],
+        "properties": {
+          "paymentId": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true,
+            "description": "Unique payment identifier generated by the data store.",
+            "example": 101
+          },
+          "invoiceId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Identifier of the invoice the payment was applied to.",
+            "example": 2
+          },
+          "amount": {
+            "type": "number",
+            "format": "double",
+            "description": "Amount paid, rounded to 2 decimal places.",
+            "example": 150.00
+          },
+          "paymentMethod": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Payment method used (for example `CASH` or `CARD`).",
+            "example": "CARD"
+          },
+          "paymentStatusCode": {
+            "type": "string",
+            "maxLength": 32,
+            "description": "Stored status code of the payment.",
+            "example": "SUCCESSFUL"
+          },
+          "paymentStatus": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "SUCCESSFUL",
+              "FAILED",
+              "REFUNDED"
+            ],
+            "description": "Payment status enum name. A recorded payment is always `SUCCESSFUL`.",
+            "example": "SUCCESSFUL"
+          },
+          "paymentDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Date the payment was recorded, serialized as `yyyy-MM-dd`.",
+            "example": "2026-12-24"
+          },
+          "transactionReference": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "Unique transaction reference in the form `PAY-` followed by 12 characters.",
+            "example": "PAY-3fa85f64a1b2"
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "description": "Error body returned by the API when a request fails.",
+        "required": [
+          "error",
+          "message"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Exception type name that caused the error.",
+            "example": "ValidationException"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message.",
+            "example": "amount must be greater than 0"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "cookieAuth": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "ASP.NET_SessionId",
+        "description": "Session cookie issued after login. The session user must have the USER role."
+      }
+    }
+  },
+  "security": [
+    {
+      "cookieAuth": []
+    }
+  ]
+}

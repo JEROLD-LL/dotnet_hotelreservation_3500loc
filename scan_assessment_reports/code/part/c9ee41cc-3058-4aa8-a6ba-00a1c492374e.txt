@@ -1,0 +1,8 @@
+protected ActionResult CatchDesk(System.Exception ex, string fallbackUrl)
+        {
+            if (ex is InvalidStateException || ex is ValidationException)
+            {
+                return RedirectWithError(fallbackUrl, ex.Message);
+            }
+            throw ex;
+        }

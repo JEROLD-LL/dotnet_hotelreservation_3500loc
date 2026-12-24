@@ -1,0 +1,7 @@
+[HttpGet]
+        [Route("admin/guests")]
+        public ActionResult Guests()
+        {
+            ViewBag.items = App.MasterData.ListGuests();
+            return View("Guests");
+        }

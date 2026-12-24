@@ -1,0 +1,685 @@
+
+==================================================
+Part: AuthMvcTest (TEST-031)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/AuthMvcTest.cs
+==================================================
+[TestFixture]
+    public class AuthMvcTest
+    {
+        [OneTimeSetUp]
+        public void Db()
+        {
+            TestHarness.EnsureSchema();
+        }
+
+        [Test]
+        public void DemoStaffCanLogInAndInactiveIsRejected()
+        {
+            using (HotelApp app = new HotelApp(new HotelReservation.Data.HotelDbContext(TestHarness.ConnectionString())))
+            {
+                User admin = app.Auth.Login("admin", "admin123");
+                Assert.AreEqual(UserRole.ADMIN, admin.UserRole);
+                Assert.AreEqual("", admin.PasswordHash);
+                User manager = app.Auth.Login("manager", "manager123");
+                Assert.AreEqual(UserRole.MANAGER, manager.UserRole);
+                User user = app.Auth.Login("user", "user123");
+                Assert.AreEqual(UserRole.USER, user.UserRole);
+                Assert.Throws<ValidationException>(delegate { app.Auth.Login("user", "wrong"); });
+            }
+        }
+
+        [Test]
+        public void CrossRolePrefixesAreForbidden()
+        {
+            Assert.IsFalse(HotelReservation.Web.LoginGateFilter.RoleAllows("/admin/rooms", UserRole.USER));
+            Assert.IsFalse(HotelReservation.Web.LoginGateFilter.RoleAllows("/reservations", UserRole.MANAGER));
+            Assert.IsFalse(HotelReservation.Web.LoginGateFilter.RoleAllows("/availability", UserRole.ADMIN));
+            Assert.IsTrue(HotelReservation.Web.LoginGateFilter.RoleAllows("/forbidden", UserRole.ADMIN));
+        }
+    }
+
+==================================================
+Part: DemoStaffCanLogInAndInactiveIsRejected (TEST-033)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/AuthMvcTest.cs
+==================================================
+[Test]
+        public void DemoStaffCanLogInAndInactiveIsRejected()
+        {
+            using (HotelApp app = new HotelApp(new HotelReservation.Data.HotelDbContext(TestHarness.ConnectionString())))
+            {
+                User admin = app.Auth.Login("admin", "admin123");
+                Assert.AreEqual(UserRole.ADMIN, admin.UserRole);
+                Assert.AreEqual("", admin.PasswordHash);
+                User manager = app.Auth.Login("manager", "manager123");
+                Assert.AreEqual(UserRole.MANAGER, manager.UserRole);
+                User user = app.Auth.Login("user", "user123");
+                Assert.AreEqual(UserRole.USER, user.UserRole);
+                Assert.Throws<ValidationException>(delegate { app.Auth.Login("user", "wrong"); });
+            }
+        }
+
+==================================================
+Part: AuthServiceTest (SVC-035)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/AuthServiceTest.cs
+==================================================
+[TestFixture]
+    public class AuthServiceTest
+    {
+        [Test]
+        public void HashPasswordIsSha256HexOfKnownDemoPasswords()
+        {
+            Assert.AreEqual("240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9", AuthService.HashPassword("admin123"));
+            Assert.AreEqual("866485796cfa8d7c0cf7111640205b83076433547577511d81f8030ae99ecea5", AuthService.HashPassword("manager123"));
+            Assert.AreEqual("e606e38b0d8c19b24cf0ee3808183162ea7cd63ff7912dbb22b5e803286b4446", AuthService.HashPassword("user123"));
+        }
+
+        [Test]
+        public void LoginRejectsEmptyCredentialsWithoutTouchingStore()
+        {
+            AuthService auth = new AuthService(null);
+            Assert.Throws<ValidationException>(delegate { auth.Login("", "x"); });
+            Assert.Throws<ValidationException>(delegate { auth.Login("user", ""); });
+        }
+    }
+
+==================================================
+Part: LoginRejectsEmptyCredentialsWithoutTouchingStore (REPO-037)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/AuthServiceTest.cs
+==================================================
+[Test]
+        public void LoginRejectsEmptyCredentialsWithoutTouchingStore()
+        {
+            AuthService auth = new AuthService(null);
+            Assert.Throws<ValidationException>(delegate { auth.Login("", "x"); });
+            Assert.Throws<ValidationException>(delegate { auth.Login("user", ""); });
+        }
+
+==================================================
+Part: LoginInterceptorTest (TEST-044)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/LoginInterceptorTest.cs
+==================================================
+[TestFixture]
+    public class LoginInterceptorTest
+    {
+        [Test]
+        public void AdminSeesRoomsAndUsersOnly()
+        {
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/", UserRole.ADMIN));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/", UserRole.MANAGER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/", UserRole.USER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/help", UserRole.ADMIN));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/admin/rooms", UserRole.ADMIN));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/admin/users", UserRole.ADMIN));
+            Assert.IsFalse(LoginGateFilter.RoleAllows("/reservations", UserRole.ADMIN));
+            Assert.IsFalse(LoginGateFilter.RoleAllows("/admin/room-types", UserRole.ADMIN));
+        }
+
+        [Test]
+        public void ManagerSeesPricingMasterDataOnly()
+        {
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/admin/room-types", UserRole.MANAGER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/admin/seasonal-rates", UserRole.MANAGER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/admin/rate-plans", UserRole.MANAGER));
+            Assert.IsFalse(LoginGateFilter.RoleAllows("/admin/rooms", UserRole.MANAGER));
+            Assert.IsFalse(LoginGateFilter.RoleAllows("/reservations", UserRole.MANAGER));
+            Assert.IsFalse(LoginGateFilter.RoleAllows("/api/availability", UserRole.MANAGER));
+        }
+
+        [Test]
+        public void UserSeesFrontDeskOnly()
+        {
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/reservations/1", UserRole.USER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/invoices/2/pdf", UserRole.USER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/availability", UserRole.USER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/admin/guests", UserRole.USER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/api/availability", UserRole.USER));
+            Assert.IsFalse(LoginGateFilter.RoleAllows("/admin/users", UserRole.USER));
+            Assert.IsFalse(LoginGateFilter.RoleAllows("/admin/room-types", UserRole.USER));
+        }
+
+        [Test]
+        public void PublicPathsDoNotRequireARole()
+        {
+            Assert.IsTrue(LoginGateFilter.IsPublic("/login"));
+            Assert.IsTrue(LoginGateFilter.IsPublic("/logout"));
+            Assert.IsTrue(LoginGateFilter.IsPublic("/css/app.css"));
+            Assert.IsTrue(LoginGateFilter.IsPublic("/js/app.js"));
+            Assert.IsFalse(LoginGateFilter.IsPublic("/"));
+            Assert.IsFalse(LoginGateFilter.IsPublic("/reservations"));
+        }
+    }
+
+==================================================
+Part: AdminSeesRoomsAndUsersOnly (TEST-045)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/LoginInterceptorTest.cs
+==================================================
+[Test]
+        public void AdminSeesRoomsAndUsersOnly()
+        {
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/", UserRole.ADMIN));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/", UserRole.MANAGER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/", UserRole.USER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/help", UserRole.ADMIN));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/admin/rooms", UserRole.ADMIN));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/admin/users", UserRole.ADMIN));
+            Assert.IsFalse(LoginGateFilter.RoleAllows("/reservations", UserRole.ADMIN));
+            Assert.IsFalse(LoginGateFilter.RoleAllows("/admin/room-types", UserRole.ADMIN));
+        }
+
+==================================================
+Part: UserSeesFrontDeskOnly (TEST-047)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/LoginInterceptorTest.cs
+==================================================
+[Test]
+        public void UserSeesFrontDeskOnly()
+        {
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/reservations/1", UserRole.USER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/invoices/2/pdf", UserRole.USER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/availability", UserRole.USER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/admin/guests", UserRole.USER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/api/availability", UserRole.USER));
+            Assert.IsFalse(LoginGateFilter.RoleAllows("/admin/users", UserRole.USER));
+            Assert.IsFalse(LoginGateFilter.RoleAllows("/admin/room-types", UserRole.USER));
+        }
+
+==================================================
+Part: RegisterRoutes (UTIL-063)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/App_Start/RouteConfig.cs
+==================================================
+public static void RegisterRoutes(RouteCollection routes)
+        {
+            routes.IgnoreRoute("{resource}.axd/{*pathInfo}");
+            routes.IgnoreRoute("css/{*pathInfo}");
+            routes.IgnoreRoute("js/{*pathInfo}");
+            routes.MapMvcAttributeRoutes();
+        }
+
+==================================================
+Part: RegisterGlobalFilters (PRT-065)
+Type: middlewares
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/App_Start/RouteConfig.cs
+==================================================
+public static void RegisterGlobalFilters(GlobalFilterCollection filters)
+        {
+            filters.Add(new HandleErrorAttribute());
+            filters.Add(new HotelReservation.Web.LoginGateFilter());
+            filters.Add(new HotelReservation.Web.CurrentUserFilter());
+            filters.Add(new HotelReservation.Web.DeskExceptionFilter());
+        }
+
+==================================================
+Part: AuthService (SVC-102)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/AuthService.cs
+==================================================
+public class AuthService
+    {
+        public const string SESSION_USER = "currentUser";
+
+        private readonly UserRepository userRepository;
+
+        public AuthService(UserRepository userRepository)
+        {
+            this.userRepository = userRepository;
+        }
+
+        public User Login(string username, string password)
+        {
+            if (string.IsNullOrEmpty(username) || username.Trim().Length == 0 || string.IsNullOrEmpty(password))
+            {
+                throw new ValidationException("username and password are required");
+            }
+            User user = this.userRepository.FindByUsername(username.Trim());
+            if (user == null)
+            {
+                throw new ValidationException("Invalid username or password");
+            }
+            if (!user.IsActive())
+            {
+                throw new ValidationException("User is inactive");
+            }
+            if (HashPassword(password) != user.PasswordHash)
+            {
+                throw new ValidationException("Invalid username or password");
+            }
+            User sessionUser = new User();
+            sessionUser.UserId = user.UserId;
+            sessionUser.Username = user.Username;
+            sessionUser.DisplayName = user.DisplayName;
+            sessionUser.UserRole = user.UserRole;
+            sessionUser.Active = true;
+            sessionUser.PasswordHash = "";
+            return sessionUser;
+        }
+
+        public void Logout()
+        {
+        }
+
+        public static string HashPassword(string password)
+        {
+            SHA256 sha = SHA256.Create();
+            try
+            {
+                byte[] bytes = sha.ComputeHash(Encoding.UTF8.GetBytes(password));
+                StringBuilder hex = new StringBuilder();
+                int i;
+                for (i = 0; i < bytes.Length; i++)
+                {
+                    hex.Append(bytes[i].ToString("x2"));
+                }
+                return hex.ToString();
+            }
+            finally
+            {
+                sha.Dispose();
+            }
+        }
+    }
+
+==================================================
+Part: Login (SVC-103)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/AuthService.cs
+==================================================
+public User Login(string username, string password)
+        {
+            if (string.IsNullOrEmpty(username) || username.Trim().Length == 0 || string.IsNullOrEmpty(password))
+            {
+                throw new ValidationException("username and password are required");
+            }
+            User user = this.userRepository.FindByUsername(username.Trim());
+            if (user == null)
+            {
+                throw new ValidationException("Invalid username or password");
+            }
+            if (!user.IsActive())
+            {
+                throw new ValidationException("User is inactive");
+            }
+            if (HashPassword(password) != user.PasswordHash)
+            {
+                throw new ValidationException("Invalid username or password");
+            }
+            User sessionUser = new User();
+            sessionUser.UserId = user.UserId;
+            sessionUser.Username = user.Username;
+            sessionUser.DisplayName = user.DisplayName;
+            sessionUser.UserRole = user.UserRole;
+            sessionUser.Active = true;
+            sessionUser.PasswordHash = "";
+            return sessionUser;
+        }
+
+==================================================
+Part: AuthService (SVC-106)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/AuthService.cs
+==================================================
+public AuthService(UserRepository userRepository)
+        {
+            this.userRepository = userRepository;
+        }
+
+==================================================
+Part: UserAdminController (CTRL-180)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/UserAdminController.cs
+==================================================
+public class UserAdminController : HotelController
+    {
+        [HttpGet]
+        [Route("admin/users")]
+        public ActionResult List()
+        {
+            ViewBag.items = App.Users.FindAll();
+            ViewBag.roles = System.Enum.GetNames(typeof(UserRole));
+            return View("~/Views/Admin/Users.cshtml");
+        }
+
+        [HttpPost]
+        [Route("admin/users")]
+        public ActionResult Save()
+        {
+            try
+            {
+                long? id = FormLong("user_id");
+                User entity = id.HasValue ? App.Users.FindById(id.Value) : new User();
+                if (entity == null)
+                {
+                    entity = new User();
+                }
+                entity.Username = Form("username").Trim();
+                entity.DisplayName = Form("display_name").Trim();
+                entity.UserRole = StatusCodec.ParseRole(Form("user_role"));
+                entity.Active = Form("active") != null;
+                string password = Form("password");
+                if (!string.IsNullOrEmpty(password) && password.Trim().Length > 0)
+                {
+                    entity.PasswordHash = AuthService.HashPassword(password);
+                }
+                else if (entity.UserId == 0)
+                {
+                    throw new ValidationException("password is required for a new User");
+                }
+                App.Users.Save(entity);
+                return RedirectWithSuccess("/admin/users", "User saved");
+            }
+            catch (System.Exception ex)
+            {
+                return CatchDesk(ex, "/admin/users");
+            }
+        }
+    }
+
+==================================================
+Part: LoginController (CTRL-185)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/LoginController.cs
+==================================================
+public class LoginController : HotelController
+    {
+        [HttpGet]
+        [Route("login")]
+        public ActionResult LoginForm()
+        {
+            return View("Login");
+        }
+
+        [HttpPost]
+        [Route("login")]
+        public ActionResult Login()
+        {
+            try
+            {
+                User user = App.Auth.Login(Form("username"), Form("password"));
+                Session[AuthService.SESSION_USER] = user;
+                return Redirect("/");
+            }
+            catch (ValidationException ex)
+            {
+                return RedirectWithError("/login", ex.Message);
+            }
+        }
+
+        [HttpPost]
+        [Route("logout")]
+        public ActionResult Logout()
+        {
+            App.Auth.Logout();
+            Session.Clear();
+            Session.Abandon();
+            return Redirect("/login");
+        }
+    }
+
+==================================================
+Part: LoginForm (UI-186)
+Type: ui_screen
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/LoginController.cs
+==================================================
+[HttpGet]
+        [Route("login")]
+        public ActionResult LoginForm()
+        {
+            return View("Login");
+        }
+
+==================================================
+Part: Login (CTRL-187)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/LoginController.cs
+==================================================
+[HttpPost]
+        [Route("login")]
+        public ActionResult Login()
+        {
+            try
+            {
+                User user = App.Auth.Login(Form("username"), Form("password"));
+                Session[AuthService.SESSION_USER] = user;
+                return Redirect("/");
+            }
+            catch (ValidationException ex)
+            {
+                return RedirectWithError("/login", ex.Message);
+            }
+        }
+
+==================================================
+Part: LoginGateFilter (CTRL-227)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Web/LoginGateFilter.cs
+==================================================
+public class LoginGateFilter : ActionFilterAttribute
+    {
+        public override void OnActionExecuting(ActionExecutingContext filterContext)
+        {
+            bool authEnabled = true;
+            string setting = ConfigurationManager.AppSettings["hotel.auth.enabled"];
+            if (setting != null && setting.Equals("false", System.StringComparison.OrdinalIgnoreCase))
+            {
+                authEnabled = false;
+            }
+            if (!authEnabled)
+            {
+                return;
+            }
+            HttpRequestBase request = filterContext.HttpContext.Request;
+            string path = request.Path;
+            string context = request.ApplicationPath;
+            if (context != null && context != "/" && path.StartsWith(context))
+            {
+                path = path.Substring(context.Length);
+            }
+            int semi = path.IndexOf(';');
+            if (semi >= 0)
+            {
+                path = path.Substring(0, semi);
+            }
+            if (string.IsNullOrEmpty(path))
+            {
+                path = "/";
+            }
+            if (IsPublic(path))
+            {
+                return;
+            }
+            HttpSessionStateBase session = filterContext.HttpContext.Session;
+            User user = session == null ? null : session[AuthService.SESSION_USER] as User;
+            if (user == null || string.IsNullOrEmpty(user.UserRoleCode))
+            {
+                filterContext.Result = new RedirectResult(AppendContext(context, "/login"));
+                return;
+            }
+            if (!RoleAllows(path, user.UserRole))
+            {
+                filterContext.Result = new RedirectResult(AppendContext(context, "/forbidden"));
+            }
+        }
+
+        public static bool IsPublic(string path)
+        {
+            return path == "/login"
+                || path == "/logout"
+                || path == "/error"
+                || path.StartsWith("/css/")
+                || path.StartsWith("/js/")
+                || path.StartsWith("/h2-console");
+        }
+
+        public static bool RoleAllows(string path, UserRole role)
+        {
+            if (path == "/" || path == "/logout" || path == "/forbidden" || path == "/help")
+            {
+                return true;
+            }
+            if (role == UserRole.ADMIN)
+            {
+                return path.StartsWith("/admin/rooms") || path.StartsWith("/admin/users");
+            }
+            if (role == UserRole.MANAGER)
+            {
+                return path.StartsWith("/admin/room-types")
+                    || path.StartsWith("/admin/rate-plans")
+                    || path.StartsWith("/admin/seasonal-rates");
+            }
+            if (role == UserRole.USER)
+            {
+                return path.StartsWith("/availability")
+                    || path.StartsWith("/reservations")
+                    || path.StartsWith("/admin/guests")
+                    || path.StartsWith("/invoices")
+                    || path.StartsWith("/api/");
+            }
+            return false;
+        }
+
+        private static string AppendContext(string context, string path)
+        {
+            if (string.IsNullOrEmpty(context) || context == "/")
+            {
+                return path;
+            }
+            return context.TrimEnd('/') + path;
+        }
+    }
+
+==================================================
+Part: CurrentUserFilter (CTRL-232)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Web/LoginGateFilter.cs
+==================================================
+public class CurrentUserFilter : ActionFilterAttribute
+    {
+        public override void OnActionExecuting(ActionExecutingContext filterContext)
+        {
+            HttpSessionStateBase session = filterContext.HttpContext.Session;
+            User user = session == null ? null : session[AuthService.SESSION_USER] as User;
+            filterContext.Controller.ViewBag.currentUser = user;
+            filterContext.Controller.ViewBag.success = filterContext.Controller.TempData["success"];
+            filterContext.Controller.ViewBag.error = filterContext.Controller.TempData["error"];
+        }
+    }
+
+==================================================
+Part: UserRepository (REPO-288)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/MasterRepositories.cs
+==================================================
+public class UserRepository
+    {
+        private readonly HotelDbContext db;
+
+        public UserRepository(HotelDbContext db)
+        {
+            this.db = db;
+        }
+
+        public User FindById(long userId)
+        {
+            return this.db.Users.Find(userId);
+        }
+
+        public User FindByUsername(string username)
+        {
+            return this.db.Users.FirstOrDefault(u => u.Username == username);
+        }
+
+        public List<User> FindAll()
+        {
+            return this.db.Users.OrderBy(u => u.Username).ToList();
+        }
+
+        public long Count()
+        {
+            return this.db.Users.Count();
+        }
+
+        public User Save(User entity)
+        {
+            if (entity.UserId == 0)
+            {
+                this.db.Users.Add(entity);
+            }
+            this.db.SaveChanges();
+            return entity;
+        }
+    }
+
+==================================================
+Part: FindByUsername (REPO-290)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/MasterRepositories.cs
+==================================================
+public User FindByUsername(string username)
+        {
+            return this.db.Users.FirstOrDefault(u => u.Username == username);
+        }
+
+==================================================
+Part: UserRepository (REPO-294)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/MasterRepositories.cs
+==================================================
+public UserRepository(HotelDbContext db)
+        {
+            this.db = db;
+        }
+
+==================================================
+Part: User (PRT-321)
+Type: model
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Domain/User.cs
+==================================================
+[Table("User")]
+    public class User
+    {
+        [Key]
+        [Column("user_id")]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public long UserId { get; set; }
+
+        [Column("username")]
+        [Required]
+        [MaxLength(80)]
+        public string Username { get; set; }
+
+        [Column("password_hash")]
+        [Required]
+        [MaxLength(128)]
+        public string PasswordHash { get; set; }
+
+        [Column("display_name")]
+        [Required]
+        [MaxLength(120)]
+        public string DisplayName { get; set; }
+
+        [Column("user_role")]
+        [Required]
+        [MaxLength(32)]
+        public string UserRoleCode { get; set; }
+
+        [NotMapped]
+        public UserRole UserRole
+        {
+            get { return StatusCodec.ParseRole(this.UserRoleCode); }
+            set { this.UserRoleCode = StatusCodec.Code(value); }
+        }
+
+        [Column("active")]
+        public bool Active { get; set; }
+
+        public bool IsActive()
+        {
+            return this.Active;
+        }
+    }

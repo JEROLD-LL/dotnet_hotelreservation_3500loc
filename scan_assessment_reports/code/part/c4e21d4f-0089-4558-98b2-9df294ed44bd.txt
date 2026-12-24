@@ -1,0 +1,9 @@
+[Test]
+        public void CheckInRequiresConfirmed()
+        {
+            Assert.AreEqual(BookingStatus.CHECKED_IN, ReservationStateMachine.CheckIn(BookingStatus.CONFIRMED));
+            Assert.Throws<InvalidStateException>(delegate
+            {
+                ReservationStateMachine.CheckIn(BookingStatus.PENDING);
+            });
+        }

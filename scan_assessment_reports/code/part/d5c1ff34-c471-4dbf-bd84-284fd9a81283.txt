@@ -1,0 +1,52 @@
+public class InvoiceRepository
+    {
+        private readonly HotelDbContext db;
+
+        public InvoiceRepository(HotelDbContext db)
+        {
+            this.db = db;
+        }
+
+        public Invoice FindById(long invoiceId)
+        {
+            return this.db.Invoices
+                .Include("Reservation")
+                .Include("Reservation.Guest")
+                .Include("Reservation.Room")
+                .Include("Reservation.Room.RoomType")
+                .Include("Reservation.RatePlan")
+                .Include("LineItems")
+                .FirstOrDefault(i => i.InvoiceId == invoiceId);
+        }
+
+        public Invoice FindByReservationId(long reservationId)
+        {
+            return this.db.Invoices
+                .Include("Reservation")
+                .Include("LineItems")
+                .FirstOrDefault(i => i.ReservationId == reservationId);
+        }
+
+        public bool ExistsByReservationId(long reservationId)
+        {
+            return this.db.Invoices.Any(i => i.ReservationId == reservationId);
+        }
+
+        public List<Invoice> FindAll()
+        {
+            return this.db.Invoices
+                .Include("Reservation")
+                .OrderByDescending(i => i.InvoiceId)
+                .ToList();
+        }
+
+        public Invoice Save(Invoice entity)
+        {
+            if (entity.InvoiceId == 0)
+            {
+                this.db.Invoices.Add(entity);
+            }
+            this.db.SaveChanges();
+            return entity;
+        }
+    }

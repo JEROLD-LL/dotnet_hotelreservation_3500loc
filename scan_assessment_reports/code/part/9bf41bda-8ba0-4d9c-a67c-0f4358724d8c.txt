@@ -1,0 +1,27 @@
+public Reservation ProcessCheckIn(long reservationId)
+        {
+            using (DbContextTransaction scope = LocalTx.Begin(this.db))
+            {
+                Reservation reservation = Load(reservationId);
+                BookingStatus next = ReservationStateMachine.CheckIn(reservation.BookingStatus);
+                Room room = reservation.Room;
+                if (room.RoomStatus != RoomStatus.AVAILABLE)
+                {
+                    throw new InvalidStateException(
+                        "processCheckIn requires Room.room_status AVAILABLE, found " + room.RoomStatus);
+                }
+                DateTime businessDate = this.businessDateService.Today();
+                if (businessDate < reservation.CheckInDate || !(businessDate < reservation.CheckOutDate))
+                {
+                    throw new InvalidStateException(
+                        "processCheckIn requires business_date in [check_in_date, check_out_date)");
+                }
+                reservation.BookingStatus = next;
+                room.RoomStatus = RoomStatus.OCCUPIED;
+                this.roomRepository.Save(room);
+                Reservation saved = this.reservationRepository.Save(reservation);
+                this.auditLog.CheckIn(reservationId);
+                LocalTx.Complete(scope);
+                return saved;
+            }
+        }

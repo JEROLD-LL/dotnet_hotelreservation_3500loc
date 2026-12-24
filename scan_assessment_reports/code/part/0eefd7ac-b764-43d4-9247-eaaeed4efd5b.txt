@@ -1,0 +1,35 @@
+public class PaymentRepository
+    {
+        private readonly HotelDbContext db;
+
+        public PaymentRepository(HotelDbContext db)
+        {
+            this.db = db;
+        }
+
+        public List<Payment> FindByInvoiceId(long invoiceId)
+        {
+            return this.db.Payments
+                .Where(p => p.InvoiceId == invoiceId)
+                .OrderBy(p => p.PaymentId)
+                .ToList();
+        }
+
+        public List<Payment> FindByInvoiceIdAndPaymentStatus(long invoiceId, PaymentStatus status)
+        {
+            string code = StatusCodec.Code(status);
+            return this.db.Payments
+                .Where(p => p.InvoiceId == invoiceId && p.PaymentStatusCode == code)
+                .ToList();
+        }
+
+        public Payment Save(Payment entity)
+        {
+            if (entity.PaymentId == 0)
+            {
+                this.db.Payments.Add(entity);
+            }
+            this.db.SaveChanges();
+            return entity;
+        }
+    }

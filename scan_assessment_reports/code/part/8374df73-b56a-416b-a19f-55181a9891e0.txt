@@ -1,0 +1,6 @@
+public bool IsActiveForOverlap()
+        {
+            return this.BookingStatus == BookingStatus.PENDING
+                || this.BookingStatus == BookingStatus.CONFIRMED
+                || this.BookingStatus == BookingStatus.CHECKED_IN;
+        }

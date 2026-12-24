@@ -1,0 +1,6 @@
+public void CheckOut(long reservationId, long invoiceId)
+        {
+            Trace.TraceInformation(
+                "AUDIT CheckInService.processCheckOut reservation_id={0} invoice_id={1}",
+                reservationId, invoiceId);
+        }

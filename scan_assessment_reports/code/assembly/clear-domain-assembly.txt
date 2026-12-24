@@ -1,0 +1,22 @@
+
+==================================================
+Part: ClearOperationalData (REPO-011)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/TestHarness.cs
+==================================================
+public static void ClearOperationalData()
+        {
+            using (SqlConnection conn = new SqlConnection(ConnectionString()))
+            {
+                conn.Open();
+                using (SqlCommand cmd = conn.CreateCommand())
+                {
+                    cmd.CommandText =
+                        "DELETE FROM dbo.Payment; " +
+                        "DELETE FROM dbo.InvoiceLineItem; " +
+                        "DELETE FROM dbo.Invoice; " +
+                        "DELETE FROM dbo.Reservation;";
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }

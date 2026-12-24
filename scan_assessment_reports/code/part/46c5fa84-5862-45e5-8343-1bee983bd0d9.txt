@@ -1,0 +1,10 @@
+private static List<string> Codes(IList<BookingStatus> statuses)
+        {
+            List<string> codes = new List<string>();
+            int i;
+            for (i = 0; i < statuses.Count; i++)
+            {
+                codes.Add(StatusCodec.Code(statuses[i]));
+            }
+            return codes;
+        }

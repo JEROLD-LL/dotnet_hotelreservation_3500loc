@@ -1,0 +1,6 @@
+[HttpPost]
+        [Route("api/reservations/{reservation_id:long}/cancel")]
+        public ActionResult Cancel(long reservation_id)
+        {
+            return ApiState(delegate { return App.ReservationsSvc.CancelReservation(reservation_id); });
+        }

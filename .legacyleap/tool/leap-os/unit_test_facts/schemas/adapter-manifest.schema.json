@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "unit_test_facts/adapter-manifest.schema.json",
+  "title": "Unit test adapter manifest",
+  "description": "Describes one stack (a legacy source stack or a target stack) to the core pipeline. Stored as config/unit-test-adapter-<name>.yml and validated after loading as JSON. The core reads this instead of hard-coding any language.",
+  "type": "object",
+  "required": ["schema_version", "name", "role", "language", "test_framework", "file_extension", "agents", "run", "naming", "ctc_tag"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "name": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "role": { "enum": ["source", "target"] },
+    "language": { "type": "string" },
+    "framework": { "type": "string", "description": "Application framework, when it matters for structure." },
+    "test_framework": { "type": "string" },
+    "file_extension": { "type": "string", "pattern": "^\\.[a-z0-9]+$" },
+    "match": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Lowercase words that identify this stack when found in the project's stack description (legacy_backend, target_backend_technology and similar metadata values)."
+    },
+    "mcm_language_names": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Values of the MCM identity.language field this adapter handles (source role)."
+    },
+    "unit_kind_hints": {
+      "type": "object",
+      "description": "Maps MCM part kinds, or stack constructs, to neutral unit kinds. Hints only; the classifier agent decides.",
+      "additionalProperties": { "enum": ["pure-function", "service", "entity", "data-access", "ui-handler", "batch-job"] }
+    },
+    "isolation_strategies": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Ways the stack can run a unit without real I/O (source role). An empty list means nothing can be executed and every case is specified."
+    },
+    "agents": {
+      "type": "object",
+      "description": "Agent names that implement this adapter. Source: renderer, harness, runner, validator. Target: skeleton, renderer, runner, supplemental.",
+      "additionalProperties": { "type": "string" }
+    },
+    "run": {
+      "type": "object",
+      "required": ["command"],
+      "additionalProperties": false,
+      "properties": {
+        "command": { "type": "string", "description": "How tests are run, with {project} and {filter} placeholders." },
+        "result_format": { "type": "string" },
+        "build_command": { "type": "string" }
+      }
+    },
+    "docker": {
+      "type": "object",
+      "required": ["image"],
+      "additionalProperties": false,
+      "description": "Docker configuration for running tests when the native runtime is not available on the host.",
+      "properties": {
+        "image": { "type": "string", "description": "Docker image name to build and tag, e.g. legacyleap-mystack-test." },
+        "dockerfile_path": { "type": "string", "description": "Path to the Dockerfile, relative to the workspace root (TUI_ROOT)." }
+      }
+    },
+    "naming": {
+      "type": "object",
+      "required": ["test_name", "test_file"],
+      "additionalProperties": false,
+      "properties": {
+        "test_name": { "type": "string", "description": "Pattern for test names, e.g. <Unit>_<Scenario>_<Outcome>." },
+        "test_file": { "type": "string", "description": "Pattern for test file names." }
+      }
+    },
+    "ctc_tag": {
+      "type": "string",
+      "description": "How a test is tagged with its case id, with {id} as placeholder."
+    },
+    "supplemental_tag": { "type": "string" },
+    "structure_rules": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Plain-sentence rules for where target files live (target role). Read by the binding designer."
+    },
+    "standards": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Standards files, relative to leap-os/standards, the agents must read."
+    }
+  }
+}

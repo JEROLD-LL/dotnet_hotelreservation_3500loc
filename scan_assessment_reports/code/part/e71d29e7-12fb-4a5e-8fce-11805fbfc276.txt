@@ -1,0 +1,17 @@
+public class InvoiceLineItemRepository
+    {
+        private readonly HotelDbContext db;
+
+        public InvoiceLineItemRepository(HotelDbContext db)
+        {
+            this.db = db;
+        }
+
+        public List<InvoiceLineItem> FindByInvoiceId(long invoiceId)
+        {
+            return this.db.InvoiceLineItems
+                .Where(l => l.InvoiceId == invoiceId)
+                .OrderBy(l => l.InvoiceLineItemId)
+                .ToList();
+        }
+    }

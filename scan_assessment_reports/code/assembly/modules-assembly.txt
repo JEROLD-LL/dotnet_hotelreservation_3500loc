@@ -1,0 +1,31 @@
+
+==================================================
+Part: SqlFolder (PRT-009)
+Type: module
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/TestHarness.cs
+==================================================
+public static string SqlFolder()
+        {
+            string dir = TestContextDir();
+            int i;
+            for (i = 0; i < 8; i++)
+            {
+                string candidate = Path.Combine(dir, "HotelReservation", "Sql");
+                if (File.Exists(Path.Combine(candidate, "schema.sql")))
+                {
+                    return candidate;
+                }
+                string sibling = Path.Combine(dir, "Sql");
+                if (File.Exists(Path.Combine(sibling, "schema.sql")))
+                {
+                    return sibling;
+                }
+                DirectoryInfo parent = Directory.GetParent(dir);
+                if (parent == null)
+                {
+                    break;
+                }
+                dir = parent.FullName;
+            }
+            throw new DirectoryNotFoundException("Could not locate HotelReservation/Sql");
+        }

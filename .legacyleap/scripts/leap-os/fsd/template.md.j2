@@ -1,0 +1,145 @@
+{% set summary = functional_specification_document.document_summary %}
+# {{ summary.application_name }} — Business Functional Specification
+
+**System / application name:** {{ summary.application_name }}
+
+**Document purpose:** {{ summary.document_purpose }}
+
+**Analysis date:** {{ summary.analysis_date }}
+
+**Source of analysis:** {{ summary.source_of_analysis }}
+
+**Intended audience:** {{ summary.intended_audience }}
+
+---
+
+**Executive overview**
+
+{{ summary.executive_overview }}
+
+---
+
+## Business Overview
+
+### What This System Does
+
+{% if functional_specification_document.business_overview.what_this_system_does %}
+{{ functional_specification_document.business_overview.what_this_system_does.content }}
+{% endif %}
+
+### Who Uses It
+
+{% if functional_specification_document.business_overview.who_uses_it %}
+{{ functional_specification_document.business_overview.who_uses_it.content }}
+{% endif %}
+
+### Business Value
+
+{% if functional_specification_document.business_overview.business_value %}
+{{ functional_specification_document.business_overview.business_value.content }}
+{% endif %}
+
+## Functional Capabilities
+
+### Core Business Functions
+
+{% if functional_specification_document.functional_capabilities.core_business_functions %}
+{{ functional_specification_document.functional_capabilities.core_business_functions.content }}
+{% endif %}
+
+### Feature Specifications
+
+{% if functional_specification_document.functional_capabilities.feature_specifications %}
+{{ functional_specification_document.functional_capabilities.feature_specifications.content }}
+{% endif %}
+
+## User Journeys
+
+{% if functional_specification_document.user_journeys and functional_specification_document.user_journeys.primary_user_journeys and functional_specification_document.user_journeys.primary_user_journeys.journey_blocks %}
+{% set journey_blocks = functional_specification_document.user_journeys.primary_user_journeys.journey_blocks %}
+{% for block in journey_blocks %}
+{% if block.journey_type == "primary" %}
+### {{ block.journey_name }}
+
+{{ block.text_content }}
+
+{% for sub_block in journey_blocks %}
+{% if sub_block.journey_type == "sub_journey" and sub_block.parent_journey == block.journey_name %}
+**{{ sub_block.journey_name }}**
+
+{{ sub_block.text_content }}
+
+{% endif %}
+{% endfor %}
+{% endif %}
+{% endfor %}
+{% endif %}
+
+### User Actions and Outcomes
+
+{% if functional_specification_document.user_journeys and functional_specification_document.user_journeys.user_actions_and_outcomes %}
+{{ functional_specification_document.user_journeys.user_actions_and_outcomes.content }}
+{% endif %}
+
+## Business Rules and Processes
+
+### Business Logic
+
+{% if functional_specification_document.business_rules_and_processes.business_logic %}
+{{ functional_specification_document.business_rules_and_processes.business_logic.content }}
+{% endif %}
+
+### Validation Rules
+
+{% if functional_specification_document.business_rules_and_processes.validation_rules %}
+{{ functional_specification_document.business_rules_and_processes.validation_rules.content }}
+{% endif %}
+
+### Decision Points
+
+{% if functional_specification_document.business_rules_and_processes.decision_points %}
+{{ functional_specification_document.business_rules_and_processes.decision_points.content }}
+{% endif %}
+
+## Data and Information
+
+### Business Data Types
+
+{% if functional_specification_document.data_and_information.business_data_types %}
+{{ functional_specification_document.data_and_information.business_data_types.content }}
+{% endif %}
+
+### Information Flow
+
+{% if functional_specification_document.data_and_information.information_flow %}
+{{ functional_specification_document.data_and_information.information_flow.content }}
+{% endif %}
+
+## Business Interfaces
+
+### User Interactions
+
+{% if functional_specification_document.business_interfaces.user_interactions %}
+{{ functional_specification_document.business_interfaces.user_interactions.content }}
+{% endif %}
+
+### External Business Connections
+
+{% if functional_specification_document.business_interfaces.external_business_connections %}
+{{ functional_specification_document.business_interfaces.external_business_connections.content }}
+{% endif %}
+
+## Glossary
+
+{% if functional_specification_document.glossary and functional_specification_document.glossary.terms %}
+{% for term in functional_specification_document.glossary.terms %}
+### {{ term.name }}
+
+{{ term.text }}
+
+{% endfor %}
+{% elif functional_specification_document.glossary %}
+{{ functional_specification_document.glossary.content }}
+{% endif %}
+
+*This document was automatically generated from system analysis and is intended for business stakeholders, product owners, and business analysts.*

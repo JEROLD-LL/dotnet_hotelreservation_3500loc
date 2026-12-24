@@ -1,0 +1,445 @@
+
+==================================================
+Part: StayDatesMustHaveCheckoutAfterCheckin (TEST-002)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/CanonicalValidatorsTest.cs
+==================================================
+[Test]
+        public void StayDatesMustHaveCheckoutAfterCheckin()
+        {
+            CanonicalValidators.RequireStayDates(new DateTime(2026, 8, 22), new DateTime(2026, 8, 24));
+            Assert.Throws<ValidationException>(delegate
+            {
+                CanonicalValidators.RequireStayDates(new DateTime(2026, 8, 24), new DateTime(2026, 8, 22));
+            });
+            Assert.Throws<ValidationException>(delegate
+            {
+                CanonicalValidators.RequireStayDates(new DateTime(2026, 8, 22), new DateTime(2026, 8, 22));
+            });
+        }
+
+==================================================
+Part: CheckInRequiresAvailableRoomAndBusinessDateWindow (UI-021)
+Type: ui_screen
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/CanonicalWorkflowTest.cs
+==================================================
+[Test]
+        public void CheckInRequiresAvailableRoomAndBusinessDateWindow()
+        {
+            Reservation reservation = this.app.ReservationsSvc.CreateReservation(this.guest.GuestId, this.availableRoom.RoomId,
+                this.rack.RatePlanId, new DateTime(2026, 8, 22), new DateTime(2026, 8, 24));
+            this.app.ReservationsSvc.ConfirmReservation(reservation.ReservationId);
+            this.app.BusinessDate.SetClock(new DateTime(2026, 8, 21, 10, 0, 0, DateTimeKind.Utc));
+            Assert.Throws<InvalidStateException>(delegate
+            {
+                this.app.CheckIn.ProcessCheckIn(reservation.ReservationId);
+            });
+            this.app.BusinessDate.SetClock(new DateTime(2026, 8, 22, 10, 0, 0, DateTimeKind.Utc));
+            Reservation inHouse = this.app.CheckIn.ProcessCheckIn(reservation.ReservationId);
+            Assert.AreEqual(BookingStatus.CHECKED_IN, inHouse.BookingStatus);
+            Assert.AreEqual(RoomStatus.OCCUPIED, this.app.Rooms.FindById(this.availableRoom.RoomId).RoomStatus);
+        }
+
+==================================================
+Part: CheckOutCreatesSingleInvoiceAndSecondCallFails (TEST-022)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/CanonicalWorkflowTest.cs
+==================================================
+[Test]
+        public void CheckOutCreatesSingleInvoiceAndSecondCallFails()
+        {
+            Reservation reservation = StayCheckedIn();
+            Invoice invoice = this.app.CheckIn.ProcessCheckOut(reservation.ReservationId);
+            Assert.AreEqual(InvoiceStatus.UNPAID, invoice.InvoiceStatus);
+            Assert.AreEqual(reservation.ReservationId, invoice.ReservationId);
+            Assert.IsTrue(invoice.LineItems.Count >= 2);
+            List<InvoiceLineItem> lines = new List<InvoiceLineItem>(invoice.LineItems);
+            string lastDesc = lines[lines.Count - 1].Description;
+            Assert.AreEqual("Tax", lastDesc);
+            Assert.Throws<InvalidStateException>(delegate
+            {
+                this.app.Billing.GenerateInvoice(reservation.ReservationId);
+            });
+            Assert.AreEqual(RoomStatus.AVAILABLE, this.app.Rooms.FindById(this.availableRoom.RoomId).RoomStatus);
+        }
+
+==================================================
+Part: CheckInRequiresConfirmed (UI-041)
+Type: ui_screen
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/ReservationStateMachineTest.cs
+==================================================
+[Test]
+        public void CheckInRequiresConfirmed()
+        {
+            Assert.AreEqual(BookingStatus.CHECKED_IN, ReservationStateMachine.CheckIn(BookingStatus.CONFIRMED));
+            Assert.Throws<InvalidStateException>(delegate
+            {
+                ReservationStateMachine.CheckIn(BookingStatus.PENDING);
+            });
+        }
+
+==================================================
+Part: CheckOutRequiresCheckedIn (UI-042)
+Type: ui_screen
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/ReservationStateMachineTest.cs
+==================================================
+[Test]
+        public void CheckOutRequiresCheckedIn()
+        {
+            Assert.AreEqual(BookingStatus.CHECKED_OUT, ReservationStateMachine.CheckOut(BookingStatus.CHECKED_IN));
+            Assert.Throws<InvalidStateException>(delegate
+            {
+                ReservationStateMachine.CheckOut(BookingStatus.CONFIRMED);
+            });
+        }
+
+==================================================
+Part: CheckIn (SVC-072)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/OperationAuditLog.cs
+==================================================
+public void CheckIn(long reservationId)
+        {
+            Trace.TraceInformation("AUDIT CheckInService.processCheckIn reservation_id={0}", reservationId);
+        }
+
+==================================================
+Part: CheckOut (SVC-073)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/OperationAuditLog.cs
+==================================================
+public void CheckOut(long reservationId, long invoiceId)
+        {
+            Trace.TraceInformation(
+                "AUDIT CheckInService.processCheckOut reservation_id={0} invoice_id={1}",
+                reservationId, invoiceId);
+        }
+
+==================================================
+Part: CheckIn (SVC-079)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/ReservationStateMachine.cs
+==================================================
+public static BookingStatus CheckIn(BookingStatus current)
+        {
+            if (current != BookingStatus.CONFIRMED)
+            {
+                throw new InvalidStateException("processCheckIn requires booking_status CONFIRMED, found " + current);
+            }
+            return BookingStatus.CHECKED_IN;
+        }
+
+==================================================
+Part: CheckOut (SVC-080)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/ReservationStateMachine.cs
+==================================================
+public static BookingStatus CheckOut(BookingStatus current)
+        {
+            if (current != BookingStatus.CHECKED_IN)
+            {
+                throw new InvalidStateException("processCheckOut requires booking_status CHECKED_IN, found " + current);
+            }
+            return BookingStatus.CHECKED_OUT;
+        }
+
+==================================================
+Part: CheckInService (SVC-086)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/CheckInService.cs
+==================================================
+public class CheckInService
+    {
+        private readonly HotelDbContext db;
+        private readonly ReservationRepository reservationRepository;
+        private readonly RoomRepository roomRepository;
+        private readonly BillingService billingService;
+        private readonly BusinessDateService businessDateService;
+        private readonly OperationAuditLog auditLog;
+
+        public CheckInService(
+            HotelDbContext db,
+            ReservationRepository reservationRepository,
+            RoomRepository roomRepository,
+            BillingService billingService,
+            BusinessDateService businessDateService,
+            OperationAuditLog auditLog)
+        {
+            this.db = db;
+            this.reservationRepository = reservationRepository;
+            this.roomRepository = roomRepository;
+            this.billingService = billingService;
+            this.businessDateService = businessDateService;
+            this.auditLog = auditLog;
+        }
+
+        public Reservation ProcessCheckIn(long reservationId)
+        {
+            using (DbContextTransaction scope = LocalTx.Begin(this.db))
+            {
+                Reservation reservation = Load(reservationId);
+                BookingStatus next = ReservationStateMachine.CheckIn(reservation.BookingStatus);
+                Room room = reservation.Room;
+                if (room.RoomStatus != RoomStatus.AVAILABLE)
+                {
+                    throw new InvalidStateException(
+                        "processCheckIn requires Room.room_status AVAILABLE, found " + room.RoomStatus);
+                }
+                DateTime businessDate = this.businessDateService.Today();
+                if (businessDate < reservation.CheckInDate || !(businessDate < reservation.CheckOutDate))
+                {
+                    throw new InvalidStateException(
+                        "processCheckIn requires business_date in [check_in_date, check_out_date)");
+                }
+                reservation.BookingStatus = next;
+                room.RoomStatus = RoomStatus.OCCUPIED;
+                this.roomRepository.Save(room);
+                Reservation saved = this.reservationRepository.Save(reservation);
+                this.auditLog.CheckIn(reservationId);
+                LocalTx.Complete(scope);
+                return saved;
+            }
+        }
+
+        public Invoice ProcessCheckOut(long reservationId)
+        {
+            using (DbContextTransaction scope = LocalTx.Begin(this.db))
+            {
+                Reservation reservation = Load(reservationId);
+                reservation.BookingStatus = ReservationStateMachine.CheckOut(reservation.BookingStatus);
+                Room room = reservation.Room;
+                room.RoomStatus = RoomStatus.AVAILABLE;
+                this.roomRepository.Save(room);
+                this.reservationRepository.Save(reservation);
+                Invoice invoice = this.billingService.GenerateInvoice(reservationId);
+                this.auditLog.CheckOut(reservationId, invoice.InvoiceId);
+                LocalTx.Complete(scope);
+                return invoice;
+            }
+        }
+
+        private Reservation Load(long reservationId)
+        {
+            Reservation reservation = this.reservationRepository.FindById(reservationId);
+            if (reservation == null)
+            {
+                throw new ValidationException("Reservation not found: " + reservationId);
+            }
+            return reservation;
+        }
+    }
+
+==================================================
+Part: ProcessCheckIn (SVC-087)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/CheckInService.cs
+==================================================
+public Reservation ProcessCheckIn(long reservationId)
+        {
+            using (DbContextTransaction scope = LocalTx.Begin(this.db))
+            {
+                Reservation reservation = Load(reservationId);
+                BookingStatus next = ReservationStateMachine.CheckIn(reservation.BookingStatus);
+                Room room = reservation.Room;
+                if (room.RoomStatus != RoomStatus.AVAILABLE)
+                {
+                    throw new InvalidStateException(
+                        "processCheckIn requires Room.room_status AVAILABLE, found " + room.RoomStatus);
+                }
+                DateTime businessDate = this.businessDateService.Today();
+                if (businessDate < reservation.CheckInDate || !(businessDate < reservation.CheckOutDate))
+                {
+                    throw new InvalidStateException(
+                        "processCheckIn requires business_date in [check_in_date, check_out_date)");
+                }
+                reservation.BookingStatus = next;
+                room.RoomStatus = RoomStatus.OCCUPIED;
+                this.roomRepository.Save(room);
+                Reservation saved = this.reservationRepository.Save(reservation);
+                this.auditLog.CheckIn(reservationId);
+                LocalTx.Complete(scope);
+                return saved;
+            }
+        }
+
+==================================================
+Part: ProcessCheckOut (SVC-088)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/CheckInService.cs
+==================================================
+public Invoice ProcessCheckOut(long reservationId)
+        {
+            using (DbContextTransaction scope = LocalTx.Begin(this.db))
+            {
+                Reservation reservation = Load(reservationId);
+                reservation.BookingStatus = ReservationStateMachine.CheckOut(reservation.BookingStatus);
+                Room room = reservation.Room;
+                room.RoomStatus = RoomStatus.AVAILABLE;
+                this.roomRepository.Save(room);
+                this.reservationRepository.Save(reservation);
+                Invoice invoice = this.billingService.GenerateInvoice(reservationId);
+                this.auditLog.CheckOut(reservationId, invoice.InvoiceId);
+                LocalTx.Complete(scope);
+                return invoice;
+            }
+        }
+
+==================================================
+Part: CheckInService (SVC-090)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/CheckInService.cs
+==================================================
+public CheckInService(
+            HotelDbContext db,
+            ReservationRepository reservationRepository,
+            RoomRepository roomRepository,
+            BillingService billingService,
+            BusinessDateService businessDateService,
+            OperationAuditLog auditLog)
+        {
+            this.db = db;
+            this.reservationRepository = reservationRepository;
+            this.roomRepository = roomRepository;
+            this.billingService = billingService;
+            this.businessDateService = businessDateService;
+            this.auditLog = auditLog;
+        }
+
+==================================================
+Part: CheckAvailability (SVC-092)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/AvailabilityService.cs
+==================================================
+public List<Room> CheckAvailability(long roomTypeId, DateTime checkInDate, DateTime checkOutDate)
+        {
+            ValidateDates(checkInDate, checkOutDate);
+            List<RoomStatus> allowed = new List<RoomStatus>();
+            allowed.Add(RoomStatus.AVAILABLE);
+            allowed.Add(RoomStatus.OCCUPIED);
+            List<Room> candidates = this.roomRepository.FindByRoomTypeIdAndRoomStatusIn(roomTypeId, allowed);
+            List<Room> result = new List<Room>();
+            List<BookingStatus> active = ActiveStatuses();
+            int i;
+            for (i = 0; i < candidates.Count; i++)
+            {
+                Room room = candidates[i];
+                List<Reservation> activeRows = this.reservationRepository.FindByRoomIdAndBookingStatusIn(room.RoomId, active);
+                if (!HasOverlap(activeRows, checkInDate, checkOutDate))
+                {
+                    result.Add(room);
+                }
+            }
+            this.auditLog.Availability(roomTypeId, checkInDate.ToString("yyyy-MM-dd"), checkOutDate.ToString("yyyy-MM-dd"), result.Count);
+            return result;
+        }
+
+==================================================
+Part: CheckIn (CTRL-155)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/HotelApiController.cs
+==================================================
+[HttpPost]
+        [Route("api/reservations/{reservation_id:long}/check-in")]
+        public ActionResult CheckIn(long reservation_id)
+        {
+            return ApiState(delegate { return App.CheckIn.ProcessCheckIn(reservation_id); });
+        }
+
+==================================================
+Part: CheckOut (CTRL-156)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/HotelApiController.cs
+==================================================
+[HttpPost]
+        [Route("api/reservations/{reservation_id:long}/check-out")]
+        public ActionResult CheckOut(long reservation_id)
+        {
+            try
+            {
+                return JsonNet(App.CheckIn.ProcessCheckOut(reservation_id));
+            }
+            catch (ValidationException ex)
+            {
+                return ApiError(HttpStatusCode.BadRequest, "ValidationException", ex.Message);
+            }
+            catch (InvalidStateException ex)
+            {
+                return ApiError(HttpStatusCode.Conflict, "InvalidStateException", ex.Message);
+            }
+        }
+
+==================================================
+Part: CheckAvailability (CTRL-191)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/FrontDeskController.cs
+==================================================
+[HttpPost]
+        [Route("availability")]
+        public ActionResult CheckAvailability()
+        {
+            try
+            {
+                long roomTypeId = FormLong("room_type_id").Value;
+                DateTime checkIn = FormDate("check_in_date");
+                DateTime checkOut = FormDate("check_out_date");
+                List<Room> rooms = App.Availability.CheckAvailability(roomTypeId, checkIn, checkOut);
+                List<RatePlan> plans = App.RatePlans.FindByRoomTypeId(roomTypeId);
+                PricingBreakdown quote = null;
+                if (plans.Count > 0)
+                {
+                    quote = App.Pricing.CalculateReservationPrice(roomTypeId, plans[0].RatePlanId, checkIn, checkOut);
+                }
+                ViewBag.rooms = rooms;
+                ViewBag.ratePlans = plans;
+                ViewBag.quote = quote;
+                ViewBag.room_type_id = roomTypeId;
+                ViewBag.check_in_date = checkIn.ToString("yyyy-MM-dd");
+                ViewBag.check_out_date = checkOut.ToString("yyyy-MM-dd");
+                ViewBag.guests = App.MasterData.ListGuests();
+                ViewBag.roomTypes = App.MasterData.ListRoomTypes();
+                return View("~/Views/Availability/Index.cshtml");
+            }
+            catch (ValidationException ex)
+            {
+                return RedirectWithError("/availability", ex.Message);
+            }
+        }
+
+==================================================
+Part: CheckIn (CTRL-197)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/FrontDeskController.cs
+==================================================
+[HttpPost]
+        [Route("reservations/{reservation_id:long}/check-in")]
+        public ActionResult CheckIn(long reservation_id)
+        {
+            return RunState(reservation_id, delegate
+            {
+                App.CheckIn.ProcessCheckIn(reservation_id);
+            }, "Checked in");
+        }
+
+==================================================
+Part: CheckOut (CTRL-198)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/FrontDeskController.cs
+==================================================
+[HttpPost]
+        [Route("reservations/{reservation_id:long}/check-out")]
+        public ActionResult CheckOut(long reservation_id)
+        {
+            try
+            {
+                Invoice invoice = App.CheckIn.ProcessCheckOut(reservation_id);
+                return RedirectWithSuccess("/invoices/" + invoice.InvoiceId, "Checked out. invoice_id=" + invoice.InvoiceId);
+            }
+            catch (InvalidStateException ex)
+            {
+                return RedirectWithError("/reservations/" + reservation_id, ex.Message);
+            }
+            catch (ValidationException ex)
+            {
+                return RedirectWithError("/reservations/" + reservation_id, ex.Message);
+            }
+        }

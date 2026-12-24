@@ -1,0 +1,8 @@
+protected override void Dispose(bool disposing)
+        {
+            if (disposing && this.app != null)
+            {
+                this.app.Dispose();
+            }
+            base.Dispose(disposing);
+        }

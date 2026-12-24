@@ -1,0 +1,30 @@
+[SetUp]
+        public void Seed()
+        {
+            TestHarness.ClearOperationalData();
+            this.app = new HotelApp(new HotelDbContext(TestHarness.ConnectionString()));
+            seq++;
+            string tag = seq.ToString();
+            this.standard = new RoomType();
+            this.standard.Name = "Standard-" + tag;
+            this.standard.Description = "Queen";
+            this.standard.Capacity = 2;
+            this.standard.BaseRate = 100.00m;
+            this.standard = this.app.MasterData.SaveRoomType(this.standard);
+
+            this.availableRoom = Room("A" + tag, RoomStatus.AVAILABLE);
+            this.occupiedRoom = Room("O" + tag, RoomStatus.OCCUPIED);
+            this.maintenanceRoom = Room("M" + tag, RoomStatus.MAINTENANCE);
+
+            this.rack = new RatePlan();
+            this.rack.RoomType = this.standard;
+            this.rack.RoomTypeId = this.standard.RoomTypeId;
+            this.rack.Name = "Rack-" + tag;
+            this.rack.Description = "No discount";
+            this.rack.DiscountPercentage = 0m;
+            this.rack = this.app.MasterData.SaveRatePlan(this.rack);
+
+            this.guest = Guest("Ada" + tag, "Lovelace");
+            this.guestTwo = Guest("Grace" + tag, "Hopper");
+            this.app.BusinessDate.SetClock(new DateTime(2026, 8, 22, 10, 0, 0, DateTimeKind.Utc));
+        }

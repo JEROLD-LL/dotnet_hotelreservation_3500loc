@@ -1,0 +1,19 @@
+[HttpPost]
+        [Route("api/invoices/{invoice_id:long}/payments")]
+        public ActionResult Pay(long invoice_id)
+        {
+            try
+            {
+                Payment payment = App.Billing.RecordPayment(
+                    invoice_id, decimal.Parse(Form("amount")), Form("payment_method"));
+                return JsonNet(payment);
+            }
+            catch (ValidationException ex)
+            {
+                return ApiError(HttpStatusCode.BadRequest, "ValidationException", ex.Message);
+            }
+            catch (InvalidStateException ex)
+            {
+                return ApiError(HttpStatusCode.Conflict, "InvalidStateException", ex.Message);
+            }
+        }

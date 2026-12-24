@@ -1,0 +1,11 @@
+
+==================================================
+Part: JsonNet (CTRL-159)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/HotelApiController.cs
+==================================================
+private ActionResult JsonNet(object value)
+        {
+            string json = JsonConvert.SerializeObject(value, JsonSettings);
+            return Content(json, "application/json");
+        }

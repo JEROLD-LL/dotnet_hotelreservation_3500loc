@@ -1,0 +1,9 @@
+[HttpPost]
+        [Route("reservations/{reservation_id:long}/cancel")]
+        public ActionResult Cancel(long reservation_id)
+        {
+            return RunState(reservation_id, delegate
+            {
+                App.ReservationsSvc.CancelReservation(reservation_id);
+            }, "Cancelled");
+        }

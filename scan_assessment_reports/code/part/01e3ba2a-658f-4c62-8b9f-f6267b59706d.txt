@@ -1,0 +1,4 @@
+public static string ConnectionString()
+        {
+            return ConnectionSettings.Resolve();
+        }

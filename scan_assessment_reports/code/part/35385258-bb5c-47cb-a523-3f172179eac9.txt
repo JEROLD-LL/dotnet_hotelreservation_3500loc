@@ -1,0 +1,4 @@
+public HotelApp()
+            : this(new HotelDbContext())
+        {
+        }

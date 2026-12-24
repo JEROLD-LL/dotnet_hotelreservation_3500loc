@@ -1,0 +1,4 @@
+public TimeZoneInfo GetZone()
+        {
+            return this.zone;
+        }

@@ -1,0 +1,10 @@
+
+==================================================
+Part: GetZone (SVC-114)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/BusinessDateService.cs
+==================================================
+public TimeZoneInfo GetZone()
+        {
+            return this.zone;
+        }

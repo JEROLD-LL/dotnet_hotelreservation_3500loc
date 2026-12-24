@@ -1,0 +1,4 @@
+public static bool ReservationOverlap(DateTime existingIn, DateTime existingOut, DateTime requestedIn, DateTime requestedOut)
+        {
+            return existingIn.Date < requestedOut.Date && existingOut.Date > requestedIn.Date;
+        }

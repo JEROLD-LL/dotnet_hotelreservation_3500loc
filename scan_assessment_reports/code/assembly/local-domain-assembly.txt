@@ -1,0 +1,25 @@
+
+==================================================
+Part: LocalTx (SVC-123)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/ReservationService.cs
+==================================================
+internal static class LocalTx
+    {
+        public static DbContextTransaction Begin(HotelDbContext db)
+        {
+            if (db.Database.CurrentTransaction != null)
+            {
+                return null;
+            }
+            return db.Database.BeginTransaction();
+        }
+
+        public static void Complete(DbContextTransaction scope)
+        {
+            if (scope != null)
+            {
+                scope.Commit();
+            }
+        }
+    }

@@ -1,0 +1,7 @@
+public static void Complete(DbContextTransaction scope)
+        {
+            if (scope != null)
+            {
+                scope.Commit();
+            }
+        }

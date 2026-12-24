@@ -1,0 +1,262 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "unit_test_facts/tbs.schema.json",
+  "title": "Target Binding Spec for one feature",
+  "description": "How each canonical unit will look in the target system, so tests can be written before the target code exists. One file per feature: scan_assessment_reports/canonical/<FEATURE_ID>/tbs.json. Names and idioms come from the target adapter manifest and the project's target-stack standards; this file does not assume any language.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "feature",
+    "target_adapter",
+    "bindings"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "feature": {
+      "type": "string"
+    },
+    "target_adapter": {
+      "type": "string",
+      "description": "Name of the target adapter manifest this binding was designed for."
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "approved"
+      ]
+    },
+    "approval": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "by",
+            "date",
+            "sha256"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "by": {
+              "type": "string"
+            },
+            "date": {
+              "type": "string"
+            },
+            "sha256": {
+              "type": "string",
+              "description": "Hash of the bindings array at approval time. Any later change makes the binding unfrozen."
+            }
+          }
+        }
+      ]
+    },
+    "bindings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/binding"
+      }
+    }
+  },
+  "$defs": {
+    "type_ref": {
+      "type": "string",
+      "description": "A neutral type name (string, integer, decimal, boolean, date, datetime, id, list<T>, map<K,V>, optional<T>) or the name of a record declared in this file's records."
+    },
+    "binding": {
+      "type": "object",
+      "required": [
+        "unit",
+        "target",
+        "signature",
+        "outcome_mapping"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "unit": {
+          "type": "object",
+          "required": [
+            "part_id",
+            "qualified_name"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "part_id": {
+              "type": "string"
+            },
+            "qualified_name": {
+              "type": "string"
+            }
+          }
+        },
+        "target": {
+          "type": "object",
+          "required": [
+            "module",
+            "symbol"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "module": {
+              "type": "string",
+              "description": "Where the target unit lives (namespace, package, folder), written the way the target adapter writes it."
+            },
+            "symbol": {
+              "type": "string",
+              "description": "Name of the target class or function."
+            },
+            "member": {
+              "type": "string",
+              "description": "Name of the method when the symbol is a class."
+            },
+            "static": {
+              "type": "boolean",
+              "description": "True when the member belongs to the type itself and is called without creating an instance (a stateless helper with no collaborators, for example)."
+            }
+          }
+        },
+        "signature": {
+          "type": "object",
+          "required": [
+            "params",
+            "returns"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "params": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "type"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "$ref": "#/$defs/type_ref"
+                  },
+                  "from_legacy": {
+                    "type": "string",
+                    "description": "The legacy parameter this one replaces, when the name or shape changed."
+                  }
+                }
+              }
+            },
+            "returns": {
+              "$ref": "#/$defs/type_ref"
+            },
+            "async": {
+              "type": "boolean"
+            }
+          }
+        },
+        "outcome_mapping": {
+          "type": "object",
+          "required": [
+            "success"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "success": {
+              "type": "string",
+              "description": "How a canonical success shows up in the target (for example: the returned record, or no return value)."
+            },
+            "failure": {
+              "type": "object",
+              "propertyNames": {
+                "enum": [
+                  "validation",
+                  "not-found",
+                  "conflict",
+                  "unauthorized",
+                  "unexpected"
+                ]
+              },
+              "additionalProperties": {
+                "type": "string",
+                "description": "How that failure kind shows up in the target (for example: raises a named error, or returns an error value)."
+              }
+            },
+            "no-result": {
+              "type": "string"
+            }
+          }
+        },
+        "collaborators": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "role",
+              "contract"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "role": {
+                "type": "string",
+                "description": "Same role wording as the canonical cases."
+              },
+              "contract": {
+                "type": "string",
+                "description": "The target interface or function the unit depends on."
+              },
+              "operations": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "fields"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "fields": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "name",
+                    "type"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "$ref": "#/$defs/type_ref"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

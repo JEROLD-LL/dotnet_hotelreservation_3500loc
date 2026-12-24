@@ -1,0 +1,38 @@
+
+==================================================
+Part: ValidationException (UTIL-056)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Exception/ValidationException.cs
+==================================================
+public class ValidationException : System.Exception
+    {
+        public ValidationException(string message)
+            : base(message)
+        {
+        }
+
+        public ValidationException(string message, System.Exception inner)
+            : base(message, inner)
+        {
+        }
+    }
+
+==================================================
+Part: ValidationException (UTIL-057)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Exception/ValidationException.cs
+==================================================
+public ValidationException(string message)
+            : base(message)
+        {
+        }
+
+==================================================
+Part: ValidationException (UTIL-058)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Exception/ValidationException.cs
+==================================================
+public ValidationException(string message, System.Exception inner)
+            : base(message, inner)
+        {
+        }

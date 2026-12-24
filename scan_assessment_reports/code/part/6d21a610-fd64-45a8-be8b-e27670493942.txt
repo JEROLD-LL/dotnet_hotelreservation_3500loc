@@ -1,0 +1,8 @@
+private ActionResult ApiError(HttpStatusCode status, string error, string message)
+        {
+            Response.StatusCode = (int)status;
+            Dictionary<string, string> body = new Dictionary<string, string>();
+            body.Add("error", error);
+            body.Add("message", message);
+            return JsonNet(body);
+        }

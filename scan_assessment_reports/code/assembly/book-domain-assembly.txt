@@ -1,0 +1,20 @@
+
+==================================================
+Part: BookConfirmStayAndInvoice (SVC-083)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/FrontDeskWorkflowFacade.cs
+==================================================
+public Invoice BookConfirmStayAndInvoice(long guestId, long roomTypeId, long ratePlanId, DateTime checkInDate, DateTime checkOutDate)
+        {
+            List<Room> rooms = this.availabilityService.CheckAvailability(roomTypeId, checkInDate, checkOutDate);
+            if (rooms.Count == 0)
+            {
+                throw new ValidationException("No rooms available");
+            }
+            this.pricingEngine.CalculateReservationPrice(roomTypeId, ratePlanId, checkInDate, checkOutDate);
+            Reservation pending = this.reservationService.CreateReservation(
+                guestId, rooms[0].RoomId, ratePlanId, checkInDate, checkOutDate);
+            this.reservationService.ConfirmReservation(pending.ReservationId);
+            this.checkInService.ProcessCheckIn(pending.ReservationId);
+            return this.checkInService.ProcessCheckOut(pending.ReservationId);
+        }

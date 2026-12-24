@@ -1,0 +1,720 @@
+
+==================================================
+Part: ReservationOverlapMatchesLockedFormula (UI-003)
+Type: ui_screen
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/CanonicalValidatorsTest.cs
+==================================================
+[Test]
+        public void ReservationOverlapMatchesLockedFormula()
+        {
+            DateTime existingIn = new DateTime(2026, 8, 22);
+            DateTime existingOut = new DateTime(2026, 8, 24);
+            Assert.IsTrue(CanonicalValidators.ReservationOverlap(existingIn, existingOut, new DateTime(2026, 8, 23), new DateTime(2026, 8, 25)));
+            Assert.IsFalse(CanonicalValidators.ReservationOverlap(existingIn, existingOut, new DateTime(2026, 8, 24), new DateTime(2026, 8, 26)));
+        }
+
+==================================================
+Part: ReservationStateMachineTest (TEST-038)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/ReservationStateMachineTest.cs
+==================================================
+[TestFixture]
+    public class ReservationStateMachineTest
+    {
+        [Test]
+        public void ConfirmRequiresPending()
+        {
+            Assert.AreEqual(BookingStatus.CONFIRMED, ReservationStateMachine.Confirm(BookingStatus.PENDING));
+            Assert.Throws<InvalidStateException>(delegate
+            {
+                ReservationStateMachine.Confirm(BookingStatus.CONFIRMED);
+            });
+        }
+
+        [Test]
+        public void CancelAllowsPendingAndConfirmedOnly()
+        {
+            Assert.AreEqual(BookingStatus.CANCELLED, ReservationStateMachine.Cancel(BookingStatus.PENDING));
+            Assert.AreEqual(BookingStatus.CANCELLED, ReservationStateMachine.Cancel(BookingStatus.CONFIRMED));
+            Assert.Throws<InvalidStateException>(delegate
+            {
+                ReservationStateMachine.Cancel(BookingStatus.CHECKED_IN);
+            });
+            Assert.Throws<InvalidStateException>(delegate
+            {
+                ReservationStateMachine.Cancel(BookingStatus.CANCELLED);
+            });
+        }
+
+        [Test]
+        public void CheckInRequiresConfirmed()
+        {
+            Assert.AreEqual(BookingStatus.CHECKED_IN, ReservationStateMachine.CheckIn(BookingStatus.CONFIRMED));
+            Assert.Throws<InvalidStateException>(delegate
+            {
+                ReservationStateMachine.CheckIn(BookingStatus.PENDING);
+            });
+        }
+
+        [Test]
+        public void CheckOutRequiresCheckedIn()
+        {
+            Assert.AreEqual(BookingStatus.CHECKED_OUT, ReservationStateMachine.CheckOut(BookingStatus.CHECKED_IN));
+            Assert.Throws<InvalidStateException>(delegate
+            {
+                ReservationStateMachine.CheckOut(BookingStatus.CONFIRMED);
+            });
+        }
+
+        [Test]
+        public void ActiveOverlapStatusesMatchFr008()
+        {
+            Assert.IsTrue(ReservationStateMachine.IsActiveOverlapStatus(BookingStatus.PENDING));
+            Assert.IsTrue(ReservationStateMachine.IsActiveOverlapStatus(BookingStatus.CONFIRMED));
+            Assert.IsTrue(ReservationStateMachine.IsActiveOverlapStatus(BookingStatus.CHECKED_IN));
+            Assert.IsFalse(ReservationStateMachine.IsActiveOverlapStatus(BookingStatus.CHECKED_OUT));
+            Assert.IsFalse(ReservationStateMachine.IsActiveOverlapStatus(BookingStatus.CANCELLED));
+        }
+    }
+
+==================================================
+Part: CreateReservation (SVC-069)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/OperationAuditLog.cs
+==================================================
+public void CreateReservation(long reservationId, long roomId)
+        {
+            Trace.TraceInformation(
+                "AUDIT ReservationService.createReservation reservation_id={0} room_id={1} booking_status=PENDING",
+                reservationId, roomId);
+        }
+
+==================================================
+Part: ReservationStateMachine (SVC-076)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/ReservationStateMachine.cs
+==================================================
+public static class ReservationStateMachine
+    {
+        public static BookingStatus Confirm(BookingStatus current)
+        {
+            if (current != BookingStatus.PENDING)
+            {
+                throw new InvalidStateException("confirmReservation requires booking_status PENDING, found " + current);
+            }
+            return BookingStatus.CONFIRMED;
+        }
+
+        public static BookingStatus Cancel(BookingStatus current)
+        {
+            if (current != BookingStatus.PENDING && current != BookingStatus.CONFIRMED)
+            {
+                throw new InvalidStateException("cancelReservation requires PENDING or CONFIRMED, found " + current);
+            }
+            return BookingStatus.CANCELLED;
+        }
+
+        public static BookingStatus CheckIn(BookingStatus current)
+        {
+            if (current != BookingStatus.CONFIRMED)
+            {
+                throw new InvalidStateException("processCheckIn requires booking_status CONFIRMED, found " + current);
+            }
+            return BookingStatus.CHECKED_IN;
+        }
+
+        public static BookingStatus CheckOut(BookingStatus current)
+        {
+            if (current != BookingStatus.CHECKED_IN)
+            {
+                throw new InvalidStateException("processCheckOut requires booking_status CHECKED_IN, found " + current);
+            }
+            return BookingStatus.CHECKED_OUT;
+        }
+
+        public static bool IsActiveOverlapStatus(BookingStatus status)
+        {
+            return status == BookingStatus.PENDING
+                || status == BookingStatus.CONFIRMED
+                || status == BookingStatus.CHECKED_IN;
+        }
+    }
+
+==================================================
+Part: CalculateReservationPrice (SVC-108)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/PricingEngine.cs
+==================================================
+public PricingBreakdown CalculateReservationPrice(long roomTypeId, long ratePlanId, DateTime checkInDate, DateTime checkOutDate)
+        {
+            AvailabilityService.ValidateDates(checkInDate, checkOutDate);
+            RoomType roomType = this.roomTypeRepository.FindById(roomTypeId);
+            if (roomType == null)
+            {
+                throw new ValidationException("RoomType not found: " + roomTypeId);
+            }
+            RatePlan ratePlan = this.ratePlanRepository.FindById(ratePlanId);
+            if (ratePlan == null)
+            {
+                throw new ValidationException("RatePlan not found: " + ratePlanId);
+            }
+            if (roomType.RoomTypeId != ratePlan.RoomTypeId)
+            {
+                throw new ValidationException("RatePlan.room_type_id does not match RoomType");
+            }
+            int nights = (int)(checkOutDate.Date - checkInDate.Date).TotalDays;
+            if (nights < 1)
+            {
+                throw new ValidationException("nights must be at least 1");
+            }
+            List<SeasonalRate> windows = this.seasonalRateRepository.FindByRoomTypeId(roomTypeId);
+            decimal discount = ratePlan.DiscountPercentage;
+            if (discount < 0m || discount > 100m)
+            {
+                throw new ValidationException("discount_percentage must be 0-100");
+            }
+            decimal discountFactor = 1m - (discount / 100m);
+            PricingBreakdown breakdown = new PricingBreakdown();
+            breakdown.Nights = nights;
+            decimal subtotal = 0m;
+            DateTime cursor = checkInDate.Date;
+            while (cursor < checkOutDate.Date)
+            {
+                decimal multiplier = ResolveMultiplier(windows, cursor);
+                decimal nightRate = PricingBreakdown.Round2(roomType.BaseRate * multiplier * discountFactor);
+                breakdown.AddNightRate(nightRate);
+                subtotal = subtotal + nightRate;
+                cursor = cursor.AddDays(1);
+            }
+            subtotal = PricingBreakdown.Round2(subtotal);
+            decimal taxAmount = PricingBreakdown.Round2(subtotal * PricingBreakdown.TAX_RATE);
+            decimal totalAmount = PricingBreakdown.Round2(subtotal + taxAmount);
+            decimal nightlyRate = PricingBreakdown.Round2(subtotal / nights);
+            breakdown.Subtotal = subtotal;
+            breakdown.TaxAmount = taxAmount;
+            breakdown.TotalAmount = totalAmount;
+            breakdown.NightlyRate = nightlyRate;
+            this.auditLog.Price(roomTypeId, ratePlanId, totalAmount.ToString("0.00"));
+            return breakdown;
+        }
+
+==================================================
+Part: ReservationService (SVC-117)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/ReservationService.cs
+==================================================
+public class ReservationService
+    {
+        private readonly HotelDbContext db;
+        private readonly GuestRepository guestRepository;
+        private readonly RoomRepository roomRepository;
+        private readonly RatePlanRepository ratePlanRepository;
+        private readonly ReservationRepository reservationRepository;
+        private readonly PricingEngine pricingEngine;
+        private readonly OperationAuditLog auditLog;
+
+        public ReservationService(
+            HotelDbContext db,
+            GuestRepository guestRepository,
+            RoomRepository roomRepository,
+            RatePlanRepository ratePlanRepository,
+            ReservationRepository reservationRepository,
+            PricingEngine pricingEngine,
+            OperationAuditLog auditLog)
+        {
+            this.db = db;
+            this.guestRepository = guestRepository;
+            this.roomRepository = roomRepository;
+            this.ratePlanRepository = ratePlanRepository;
+            this.reservationRepository = reservationRepository;
+            this.pricingEngine = pricingEngine;
+            this.auditLog = auditLog;
+        }
+
+        public Reservation CreateReservation(long guestId, long roomId, long ratePlanId, DateTime checkInDate, DateTime checkOutDate)
+        {
+            AvailabilityService.ValidateDates(checkInDate, checkOutDate);
+            using (DbContextTransaction scope = LocalTx.Begin(this.db))
+            {
+                Guest guest = this.guestRepository.FindById(guestId);
+                if (guest == null)
+                {
+                    throw new ValidationException("Guest not found: " + guestId);
+                }
+                RatePlan ratePlan = this.ratePlanRepository.FindById(ratePlanId);
+                if (ratePlan == null)
+                {
+                    throw new ValidationException("RatePlan not found: " + ratePlanId);
+                }
+                Room room = this.roomRepository.LockById(roomId);
+                if (room == null)
+                {
+                    throw new ValidationException("Room not found: " + roomId);
+                }
+                if (room.RoomStatus == RoomStatus.MAINTENANCE || room.RoomStatus == RoomStatus.OUT_OF_SERVICE)
+                {
+                    throw new ValidationException("Room is " + room.RoomStatus + " and cannot be booked");
+                }
+                if (room.RoomTypeId != ratePlan.RoomTypeId)
+                {
+                    throw new ValidationException("RatePlan does not apply to this Room.room_type_id");
+                }
+                List<BookingStatus> active = new List<BookingStatus>();
+                active.Add(BookingStatus.PENDING);
+                active.Add(BookingStatus.CONFIRMED);
+                active.Add(BookingStatus.CHECKED_IN);
+                List<Reservation> overlapping = this.reservationRepository.LockOverlapping(
+                    roomId, checkInDate.Date, checkOutDate.Date, active);
+                if (overlapping.Count > 0)
+                {
+                    throw new ValidationException("DoubleBooking: overlapping active Reservation for room_id " + roomId);
+                }
+                PricingBreakdown price = this.pricingEngine.CalculateReservationPrice(
+                    room.RoomTypeId, ratePlanId, checkInDate.Date, checkOutDate.Date);
+                Reservation reservation = new Reservation();
+                reservation.Guest = guest;
+                reservation.GuestId = guest.GuestId;
+                reservation.Room = room;
+                reservation.RoomId = room.RoomId;
+                reservation.RatePlan = ratePlan;
+                reservation.RatePlanId = ratePlan.RatePlanId;
+                reservation.CheckInDate = checkInDate.Date;
+                reservation.CheckOutDate = checkOutDate.Date;
+                reservation.BookingStatus = BookingStatus.PENDING;
+                reservation.NightlyRate = price.NightlyRate;
+                reservation.TotalAmount = price.TotalAmount;
+                reservation.Version = 1;
+                Reservation saved = this.reservationRepository.Save(reservation);
+                this.auditLog.CreateReservation(saved.ReservationId, roomId);
+                LocalTx.Complete(scope);
+                return saved;
+            }
+        }
+
+        public Reservation ConfirmReservation(long reservationId)
+        {
+            using (DbContextTransaction scope = LocalTx.Begin(this.db))
+            {
+                Reservation reservation = Load(reservationId);
+                reservation.BookingStatus = ReservationStateMachine.Confirm(reservation.BookingStatus);
+                Reservation saved = this.reservationRepository.Save(reservation);
+                this.auditLog.Confirm(reservationId);
+                LocalTx.Complete(scope);
+                return saved;
+            }
+        }
+
+        public Reservation CancelReservation(long reservationId)
+        {
+            using (DbContextTransaction scope = LocalTx.Begin(this.db))
+            {
+                Reservation reservation = Load(reservationId);
+                reservation.BookingStatus = ReservationStateMachine.Cancel(reservation.BookingStatus);
+                Reservation saved = this.reservationRepository.Save(reservation);
+                this.auditLog.Cancel(reservationId);
+                LocalTx.Complete(scope);
+                return saved;
+            }
+        }
+
+        private Reservation Load(long reservationId)
+        {
+            Reservation reservation = this.reservationRepository.FindById(reservationId);
+            if (reservation == null)
+            {
+                throw new ValidationException("Reservation not found: " + reservationId);
+            }
+            return reservation;
+        }
+    }
+
+==================================================
+Part: CreateReservation (SVC-118)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/ReservationService.cs
+==================================================
+public Reservation CreateReservation(long guestId, long roomId, long ratePlanId, DateTime checkInDate, DateTime checkOutDate)
+        {
+            AvailabilityService.ValidateDates(checkInDate, checkOutDate);
+            using (DbContextTransaction scope = LocalTx.Begin(this.db))
+            {
+                Guest guest = this.guestRepository.FindById(guestId);
+                if (guest == null)
+                {
+                    throw new ValidationException("Guest not found: " + guestId);
+                }
+                RatePlan ratePlan = this.ratePlanRepository.FindById(ratePlanId);
+                if (ratePlan == null)
+                {
+                    throw new ValidationException("RatePlan not found: " + ratePlanId);
+                }
+                Room room = this.roomRepository.LockById(roomId);
+                if (room == null)
+                {
+                    throw new ValidationException("Room not found: " + roomId);
+                }
+                if (room.RoomStatus == RoomStatus.MAINTENANCE || room.RoomStatus == RoomStatus.OUT_OF_SERVICE)
+                {
+                    throw new ValidationException("Room is " + room.RoomStatus + " and cannot be booked");
+                }
+                if (room.RoomTypeId != ratePlan.RoomTypeId)
+                {
+                    throw new ValidationException("RatePlan does not apply to this Room.room_type_id");
+                }
+                List<BookingStatus> active = new List<BookingStatus>();
+                active.Add(BookingStatus.PENDING);
+                active.Add(BookingStatus.CONFIRMED);
+                active.Add(BookingStatus.CHECKED_IN);
+                List<Reservation> overlapping = this.reservationRepository.LockOverlapping(
+                    roomId, checkInDate.Date, checkOutDate.Date, active);
+                if (overlapping.Count > 0)
+                {
+                    throw new ValidationException("DoubleBooking: overlapping active Reservation for room_id " + roomId);
+                }
+                PricingBreakdown price = this.pricingEngine.CalculateReservationPrice(
+                    room.RoomTypeId, ratePlanId, checkInDate.Date, checkOutDate.Date);
+                Reservation reservation = new Reservation();
+                reservation.Guest = guest;
+                reservation.GuestId = guest.GuestId;
+                reservation.Room = room;
+                reservation.RoomId = room.RoomId;
+                reservation.RatePlan = ratePlan;
+                reservation.RatePlanId = ratePlan.RatePlanId;
+                reservation.CheckInDate = checkInDate.Date;
+                reservation.CheckOutDate = checkOutDate.Date;
+                reservation.BookingStatus = BookingStatus.PENDING;
+                reservation.NightlyRate = price.NightlyRate;
+                reservation.TotalAmount = price.TotalAmount;
+                reservation.Version = 1;
+                Reservation saved = this.reservationRepository.Save(reservation);
+                this.auditLog.CreateReservation(saved.ReservationId, roomId);
+                LocalTx.Complete(scope);
+                return saved;
+            }
+        }
+
+==================================================
+Part: ConfirmReservation (SVC-119)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/ReservationService.cs
+==================================================
+public Reservation ConfirmReservation(long reservationId)
+        {
+            using (DbContextTransaction scope = LocalTx.Begin(this.db))
+            {
+                Reservation reservation = Load(reservationId);
+                reservation.BookingStatus = ReservationStateMachine.Confirm(reservation.BookingStatus);
+                Reservation saved = this.reservationRepository.Save(reservation);
+                this.auditLog.Confirm(reservationId);
+                LocalTx.Complete(scope);
+                return saved;
+            }
+        }
+
+==================================================
+Part: CancelReservation (SVC-120)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/ReservationService.cs
+==================================================
+public Reservation CancelReservation(long reservationId)
+        {
+            using (DbContextTransaction scope = LocalTx.Begin(this.db))
+            {
+                Reservation reservation = Load(reservationId);
+                reservation.BookingStatus = ReservationStateMachine.Cancel(reservation.BookingStatus);
+                Reservation saved = this.reservationRepository.Save(reservation);
+                this.auditLog.Cancel(reservationId);
+                LocalTx.Complete(scope);
+                return saved;
+            }
+        }
+
+==================================================
+Part: ReservationService (SVC-122)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/ReservationService.cs
+==================================================
+public ReservationService(
+            HotelDbContext db,
+            GuestRepository guestRepository,
+            RoomRepository roomRepository,
+            RatePlanRepository ratePlanRepository,
+            ReservationRepository reservationRepository,
+            PricingEngine pricingEngine,
+            OperationAuditLog auditLog)
+        {
+            this.db = db;
+            this.guestRepository = guestRepository;
+            this.roomRepository = roomRepository;
+            this.ratePlanRepository = ratePlanRepository;
+            this.reservationRepository = reservationRepository;
+            this.pricingEngine = pricingEngine;
+            this.auditLog = auditLog;
+        }
+
+==================================================
+Part: ReservationOverlap (SVC-145)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/CanonicalValidators.cs
+==================================================
+public static bool ReservationOverlap(DateTime existingIn, DateTime existingOut, DateTime requestedIn, DateTime requestedOut)
+        {
+            return existingIn.Date < requestedOut.Date && existingOut.Date > requestedIn.Date;
+        }
+
+==================================================
+Part: CreateReservation (CTRL-192)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/FrontDeskController.cs
+==================================================
+[HttpPost]
+        [Route("reservations")]
+        public ActionResult CreateReservation()
+        {
+            try
+            {
+                Reservation created = App.ReservationsSvc.CreateReservation(
+                    FormLong("guest_id").Value,
+                    FormLong("room_id").Value,
+                    FormLong("rate_plan_id").Value,
+                    FormDate("check_in_date"),
+                    FormDate("check_out_date"));
+                return RedirectWithSuccess("/reservations", "Reservation created PENDING id=" + created.ReservationId);
+            }
+            catch (System.Exception ex)
+            {
+                return CatchDesk(ex, "/reservations");
+            }
+        }
+
+==================================================
+Part: ListReservations (CTRL-193)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/FrontDeskController.cs
+==================================================
+[HttpGet]
+        [Route("reservations")]
+        public ActionResult ListReservations()
+        {
+            ViewBag.reservations = App.Reservations.FindAll();
+            return View("~/Views/Reservations/Index.cshtml");
+        }
+
+==================================================
+Part: ShowReservation (CTRL-194)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/FrontDeskController.cs
+==================================================
+[HttpGet]
+        [Route("reservations/{reservation_id:long}")]
+        public ActionResult ShowReservation(long reservation_id)
+        {
+            Reservation reservation = App.Reservations.FindById(reservation_id);
+            if (reservation == null)
+            {
+                throw new ValidationException("Reservation not found");
+            }
+            ViewBag.reservation = reservation;
+            ViewBag.invoice = App.Invoices.FindByReservationId(reservation_id);
+            return View("~/Views/Reservations/Detail.cshtml");
+        }
+
+==================================================
+Part: ReservationRepository (REPO-234)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/BookingRepositories.cs
+==================================================
+public class ReservationRepository
+    {
+        private readonly HotelDbContext db;
+
+        public ReservationRepository(HotelDbContext db)
+        {
+            this.db = db;
+        }
+
+        public Reservation FindById(long reservationId)
+        {
+            return this.db.Reservations
+                .Include("Guest")
+                .Include("Room")
+                .Include("Room.RoomType")
+                .Include("RatePlan")
+                .FirstOrDefault(r => r.ReservationId == reservationId);
+        }
+
+        public List<Reservation> FindAll()
+        {
+            return this.db.Reservations
+                .Include("Guest")
+                .Include("Room")
+                .Include("Room.RoomType")
+                .Include("RatePlan")
+                .OrderByDescending(r => r.ReservationId)
+                .ToList();
+        }
+
+        public List<Reservation> FindByRoomIdAndBookingStatusIn(long roomId, IList<BookingStatus> statuses)
+        {
+            List<string> codes = Codes(statuses);
+            return this.db.Reservations
+                .Where(r => r.RoomId == roomId && codes.Contains(r.BookingStatusCode))
+                .ToList();
+        }
+
+        public List<Reservation> LockOverlapping(long roomId, DateTime checkInDate, DateTime checkOutDate, IList<BookingStatus> statuses)
+        {
+            string inList = QuotedCodes(statuses);
+            string sql =
+                "SELECT reservation_id AS ReservationId, guest_id AS GuestId, room_id AS RoomId, rate_plan_id AS RatePlanId, " +
+                "check_in_date AS CheckInDate, check_out_date AS CheckOutDate, booking_status AS BookingStatusCode, " +
+                "nightly_rate AS NightlyRate, total_amount AS TotalAmount, version AS Version " +
+                "FROM dbo.Reservation WITH (UPDLOCK, ROWLOCK) " +
+                "WHERE room_id = @p0 " +
+                "AND booking_status IN (" + inList + ") " +
+                "AND check_in_date < @p2 " +
+                "AND check_out_date > @p1";
+            return this.db.Reservations.SqlQuery(sql, roomId, checkInDate.Date, checkOutDate.Date).ToList();
+        }
+
+        public Reservation Save(Reservation entity)
+        {
+            if (entity.ReservationId == 0)
+            {
+                this.db.Reservations.Add(entity);
+            }
+            else
+            {
+                entity.Version = entity.Version + 1;
+            }
+            this.db.SaveChanges();
+            return entity;
+        }
+
+        private static List<string> Codes(IList<BookingStatus> statuses)
+        {
+            List<string> codes = new List<string>();
+            int i;
+            for (i = 0; i < statuses.Count; i++)
+            {
+                codes.Add(StatusCodec.Code(statuses[i]));
+            }
+            return codes;
+        }
+
+        private static string QuotedCodes(IList<BookingStatus> statuses)
+        {
+            List<string> parts = new List<string>();
+            int i;
+            for (i = 0; i < statuses.Count; i++)
+            {
+                parts.Add("'" + StatusCodec.Code(statuses[i]).Replace("'", "''") + "'");
+            }
+            return string.Join(",", parts.ToArray());
+        }
+    }
+
+==================================================
+Part: ReservationRepository (REPO-242)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/BookingRepositories.cs
+==================================================
+public ReservationRepository(HotelDbContext db)
+        {
+            this.db = db;
+        }
+
+==================================================
+Part: FindByReservationId (REPO-245)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/BookingRepositories.cs
+==================================================
+public Invoice FindByReservationId(long reservationId)
+        {
+            return this.db.Invoices
+                .Include("Reservation")
+                .Include("LineItems")
+                .FirstOrDefault(i => i.ReservationId == reservationId);
+        }
+
+==================================================
+Part: ExistsByReservationId (REPO-246)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/BookingRepositories.cs
+==================================================
+public bool ExistsByReservationId(long reservationId)
+        {
+            return this.db.Invoices.Any(i => i.ReservationId == reservationId);
+        }
+
+==================================================
+Part: Reservation (PRT-329)
+Type: model
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Domain/Reservation.cs
+==================================================
+[Table("Reservation")]
+    public class Reservation
+    {
+        [Key]
+        [Column("reservation_id")]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public long ReservationId { get; set; }
+
+        [Column("guest_id")]
+        public long GuestId { get; set; }
+
+        [ForeignKey("GuestId")]
+        public virtual Guest Guest { get; set; }
+
+        [Column("room_id")]
+        public long RoomId { get; set; }
+
+        [ForeignKey("RoomId")]
+        public virtual Room Room { get; set; }
+
+        [Column("rate_plan_id")]
+        public long RatePlanId { get; set; }
+
+        [ForeignKey("RatePlanId")]
+        public virtual RatePlan RatePlan { get; set; }
+
+        [Column("check_in_date", TypeName = "date")]
+        public DateTime CheckInDate { get; set; }
+
+        [Column("check_out_date", TypeName = "date")]
+        public DateTime CheckOutDate { get; set; }
+
+        [Column("booking_status")]
+        [Required]
+        [MaxLength(32)]
+        public string BookingStatusCode { get; set; }
+
+        [NotMapped]
+        public BookingStatus BookingStatus
+        {
+            get { return StatusCodec.ParseBooking(this.BookingStatusCode); }
+            set { this.BookingStatusCode = StatusCodec.Code(value); }
+        }
+
+        [Column("nightly_rate")]
+        public decimal NightlyRate { get; set; }
+
+        [Column("total_amount")]
+        public decimal TotalAmount { get; set; }
+
+        [Column("version")]
+        [ConcurrencyCheck]
+        public int Version { get; set; }
+
+        public bool Overlaps(DateTime requestedIn, DateTime requestedOut)
+        {
+            return this.CheckInDate.Date < requestedOut.Date && this.CheckOutDate.Date > requestedIn.Date;
+        }
+
+        public bool IsActiveForOverlap()
+        {
+            return this.BookingStatus == BookingStatus.PENDING
+                || this.BookingStatus == BookingStatus.CONFIRMED
+                || this.BookingStatus == BookingStatus.CHECKED_IN;
+        }
+    }

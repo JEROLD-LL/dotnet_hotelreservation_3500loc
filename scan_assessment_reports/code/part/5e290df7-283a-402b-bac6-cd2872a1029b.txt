@@ -1,0 +1,4 @@
+private static string TestContextDir()
+        {
+            return AppDomain.CurrentDomain.BaseDirectory;
+        }

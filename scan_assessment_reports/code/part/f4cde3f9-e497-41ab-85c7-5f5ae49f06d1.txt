@@ -1,0 +1,4 @@
+public List<RatePlan> FindAll()
+        {
+            return this.db.RatePlans.Include("RoomType").OrderBy(p => p.RatePlanId).ToList();
+        }

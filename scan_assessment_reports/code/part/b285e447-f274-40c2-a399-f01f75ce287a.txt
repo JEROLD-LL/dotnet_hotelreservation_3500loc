@@ -1,0 +1,4 @@
+public static string Code(UserRole role)
+        {
+            return role.ToString();
+        }

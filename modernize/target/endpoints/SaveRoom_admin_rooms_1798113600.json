@@ -1,0 +1,176 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Hotel Reservation API - Admin Rooms",
+    "description": "Admin room management endpoint migrated from the legacy Dot Net 4 `AdminController.SaveRoom` action (`[HttpPost] [Route(\"admin/rooms\")]`) to .NET 9 (Clean Architecture).\n\nBehavior carried over from the legacy code:\n- If `room_id` is supplied and an existing room is found, that room is updated. Otherwise (absent, non-numeric, or not found) a new room is created.\n- `room_type_id` is required and must reference an existing room type.\n- `floor` must be an integer.\n- `room_status` must be one of `AVAILABLE`, `OCCUPIED`, `MAINTENANCE`, `OUT_OF_SERVICE`.\n- On success the legacy action redirects to `/admin/rooms` with the flash message `Room saved`.",
+    "license": {
+      "name": "Proprietary"
+    },
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000",
+      "description": "Local development server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Rooms",
+      "description": "Room management operations for administrators"
+    }
+  ],
+  "paths": {
+    "/admin/rooms": {
+      "post": {
+        "tags": [
+          "Rooms"
+        ],
+        "summary": "Create or update a room",
+        "description": "Creates a new room or updates an existing one, then redirects to the admin rooms list.\n\n- When `room_id` is provided and matches an existing room, that room is updated.\n- When `room_id` is omitted, is not numeric, or does not match an existing room, a new room is created.\n- `room_type_id` must reference an existing room type; otherwise the request fails with a validation error.\n- `room_status` is parsed case-sensitively against the `RoomStatus` enum.\n\nNo authentication or role check is enforced by the legacy controller.",
+        "operationId": "saveRoom(HotelReservation.Controllers.AdminController.SaveRoom.0)",
+        "requestBody": {
+          "description": "Form fields describing the room to create or update.",
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveRoomRequest"
+              },
+              "example": {
+                "room_id": 12,
+                "room_type_id": 3,
+                "room_number": "101",
+                "floor": 1,
+                "room_status": "AVAILABLE"
+              }
+            }
+          }
+        },
+        "responses": {
+          "302": {
+            "description": "Room saved successfully. The client is redirected to `/admin/rooms` with the flash message `Room saved`.",
+            "headers": {
+              "Location": {
+                "description": "URL the client is redirected to after the room is saved.",
+                "schema": {
+                  "type": "string",
+                  "example": "/admin/rooms"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failure. Returned when `room_type_id` is missing or not numeric, the room type does not exist, `floor` is not an integer, or `room_status` is missing or is not a valid `RoomStatus` value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "roomTypeNotFound": {
+                    "summary": "Room type not found",
+                    "value": {
+                      "message": "RoomType not found",
+                      "fallbackUrl": "/admin/rooms"
+                    }
+                  },
+                  "invalidRoomStatus": {
+                    "summary": "Invalid room status",
+                    "value": {
+                      "message": "Requested value 'BROKEN' was not found.",
+                      "fallbackUrl": "/admin/rooms"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected internal server error while saving the room.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "message": "An unexpected error occurred while saving the room.",
+                  "fallbackUrl": "/admin/rooms"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "SaveRoomRequest": {
+        "type": "object",
+        "description": "Form payload for creating or updating a room.",
+        "required": [
+          "room_type_id",
+          "room_number",
+          "floor",
+          "room_status"
+        ],
+        "properties": {
+          "room_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Identifier of the room to update. Omit (or send a non-matching value) to create a new room.",
+            "example": 12
+          },
+          "room_type_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Identifier of an existing room type.",
+            "example": 3
+          },
+          "room_number": {
+            "type": "string",
+            "description": "Room number as displayed to staff.",
+            "example": "101"
+          },
+          "floor": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Floor on which the room is located.",
+            "example": 1
+          },
+          "room_status": {
+            "type": "string",
+            "description": "Physical status of the room.",
+            "enum": [
+              "AVAILABLE",
+              "OCCUPIED",
+              "MAINTENANCE",
+              "OUT_OF_SERVICE"
+            ],
+            "example": "AVAILABLE"
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "description": "Error details returned when the room could not be saved.",
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message.",
+            "example": "RoomType not found"
+          },
+          "fallbackUrl": {
+            "type": "string",
+            "description": "URL the legacy flow falls back to (admin rooms list).",
+            "example": "/admin/rooms"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,46 @@
+public Payment RecordPayment(long invoiceId, decimal amount, string paymentMethod)
+        {
+            using (DbContextTransaction scope = LocalTx.Begin(this.db))
+            {
+                Invoice invoice = this.invoiceRepository.FindById(invoiceId);
+                if (invoice == null)
+                {
+                    throw new ValidationException("Invoice not found: " + invoiceId);
+                }
+                if (invoice.InvoiceStatus != InvoiceStatus.UNPAID
+                    && invoice.InvoiceStatus != InvoiceStatus.PARTIALLY_PAID)
+                {
+                    throw new ValidationException(
+                        "recordPayment requires UNPAID or PARTIALLY_PAID, found " + invoice.InvoiceStatus);
+                }
+                CanonicalValidators.RequirePositiveAmount(amount);
+                string method = CanonicalValidators.RequirePaymentMethod(paymentMethod);
+                decimal remaining = RemainingBalance(invoice);
+                if (amount > remaining)
+                {
+                    throw new ValidationException("amount exceeds remaining balance " + remaining.ToString("0.00"));
+                }
+                Payment payment = new Payment();
+                payment.Invoice = invoice;
+                payment.InvoiceId = invoice.InvoiceId;
+                payment.Amount = PricingBreakdown.Round2(amount);
+                payment.PaymentMethod = method;
+                payment.PaymentStatus = PaymentStatus.SUCCESSFUL;
+                payment.PaymentDate = DateTime.Now;
+                payment.TransactionReference = "PAY-" + Guid.NewGuid().ToString("N").Substring(0, 12);
+                this.paymentRepository.Save(payment);
+                decimal newRemaining = remaining - payment.Amount;
+                if (newRemaining == 0m)
+                {
+                    invoice.InvoiceStatus = InvoiceStatus.PAID;
+                }
+                else
+                {
+                    invoice.InvoiceStatus = InvoiceStatus.PARTIALLY_PAID;
+                }
+                this.invoiceRepository.Save(invoice);
+                this.auditLog.Payment(invoiceId, payment.PaymentId, payment.Amount.ToString("0.00"));
+                LocalTx.Complete(scope);
+                return payment;
+            }
+        }

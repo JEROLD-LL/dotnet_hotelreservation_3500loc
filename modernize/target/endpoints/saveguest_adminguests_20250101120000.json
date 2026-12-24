@@ -1,0 +1,317 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Hotel Reservation API - Admin Guests",
+    "description": "Migrated endpoint for the legacy ASP.NET MVC (.NET 4) action `HotelReservation.Controllers.AdminController.SaveGuest.0`.\n\nCreates a new guest or updates an existing guest (upsert) from submitted form fields, then persists it through the master data service. The guest email is validated before saving.\n\n**Legacy behavior mapping:**\n- Legacy form field `guest_id` (optional) selects an existing guest to update. If it is missing, not numeric, or does not match an existing guest, a new guest is created.\n- Legacy success path redirects to `/admin/guests` with the TempData message `Guest saved`. This API returns the saved guest with that message in the response body.\n- Legacy validation failures (`ValidationException` / `InvalidStateException`) redirect back to `/admin/guests` with an error message. This API returns `400` with the same message.\n- Legacy access is limited to the `USER` role. Requests without a logged-in session are redirected to `/login`; requests from other roles are redirected to `/forbidden`.",
+    "license": {
+      "name": "Proprietary"
+    },
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://localhost:5001",
+      "description": "Local development server (placeholder)"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Guests",
+      "description": "Guest management operations for hotel staff"
+    }
+  ],
+  "paths": {
+    "/admin/guests": {
+      "post": {
+        "tags": [
+          "Guests"
+        ],
+        "summary": "Create or update a guest",
+        "description": "Saves a guest record submitted as an HTML form (`application/x-www-form-urlencoded`).\n\n- When `guest_id` is supplied and matches an existing guest, that guest is updated and the response status is `200`.\n- Otherwise a new guest is created and the response status is `201`.\n- The `email` must contain an `@` character that is not in the first position; otherwise the request is rejected with `400`.\n- Requires an authenticated session with the `USER` role.",
+        "operationId": "saveAdminGuest(HotelReservation.Controllers.AdminController.SaveGuest.0)",
+        "security": [
+          {
+            "sessionCookieAuth": []
+          }
+        ],
+        "requestBody": {
+          "description": "Guest form fields. Field names match the legacy form inputs.",
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveGuestRequest"
+              },
+              "example": {
+                "guest_id": 1,
+                "first_name": "Maria",
+                "last_name": "Santos",
+                "email": "maria.santos@example.com",
+                "phone": "+63 917 555 0142",
+                "address": "24 Rizal Avenue, Makati City, Metro Manila"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Existing guest updated successfully. Legacy TempData message: `Guest saved`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaveGuestResponse"
+                },
+                "example": {
+                  "message": "Guest saved",
+                  "guest": {
+                    "guestId": 1,
+                    "firstName": "Maria",
+                    "lastName": "Santos",
+                    "fullName": "Maria Santos",
+                    "email": "maria.santos@example.com",
+                    "phone": "+63 917 555 0142",
+                    "address": "24 Rizal Avenue, Makati City, Metro Manila"
+                  }
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "New guest created successfully (no `guest_id`, a non-numeric `guest_id`, or a `guest_id` that does not exist). Legacy TempData message: `Guest saved`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaveGuestResponse"
+                },
+                "example": {
+                  "message": "Guest saved",
+                  "guest": {
+                    "guestId": 42,
+                    "firstName": "Juan",
+                    "lastName": "Dela Cruz",
+                    "fullName": "Juan Dela Cruz",
+                    "email": "juan.delacruz@example.com",
+                    "phone": "+63 918 555 0199",
+                    "address": "10 Bonifacio Street, Quezon City"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed. Legacy cases: `email is required` (missing, blank, or no `@` at index 1 or later). Also returned for `InvalidStateException` from the master data service.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "message": "email is required"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized. No authenticated staff session (legacy: redirect to /login).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "message": "Authentication required."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. The session role is not USER (legacy: redirect to /forbidden).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "message": "Access to this resource is forbidden for the current role."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected internal server error (legacy: unhandled exception rethrown), such as a persistence failure when required entity fields are missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "message": "An unexpected error occurred while saving the guest."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Guest": {
+        "type": "object",
+        "description": "Guest entity (legacy table `Guest`).",
+        "required": [
+          "guestId",
+          "firstName",
+          "lastName",
+          "email",
+          "phone",
+          "address"
+        ],
+        "properties": {
+          "guestId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Primary key (legacy column `guest_id`). Generated by the database.",
+            "readOnly": true,
+            "example": 1
+          },
+          "firstName": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "Guest first name (legacy column `first_name`).",
+            "example": "Maria"
+          },
+          "lastName": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "Guest last name (legacy column `last_name`).",
+            "example": "Santos"
+          },
+          "fullName": {
+            "type": "string",
+            "description": "Computed as `firstName + \" \" + lastName`. Not stored in the database.",
+            "readOnly": true,
+            "example": "Maria Santos"
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 160,
+            "description": "Guest email address (legacy column `email`). Must contain `@` at index 1 or later.",
+            "example": "maria.santos@example.com"
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Guest phone number (legacy column `phone`).",
+            "example": "+63 917 555 0142"
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 250,
+            "description": "Guest postal address (legacy column `address`).",
+            "example": "24 Rizal Avenue, Makati City, Metro Manila"
+          }
+        }
+      },
+      "SaveGuestRequest": {
+        "type": "object",
+        "description": "Form fields submitted to save (create or update) a guest. Field names are kept from the legacy form for compatibility.",
+        "required": [
+          "first_name",
+          "last_name",
+          "email",
+          "phone",
+          "address"
+        ],
+        "properties": {
+          "guest_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Optional id of an existing guest to update. Omit to create a new guest. A value that is not a valid integer, or that does not match an existing guest, results in a new guest being created.",
+            "example": 1
+          },
+          "first_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "Guest first name. Required by the Guest entity.",
+            "example": "Maria"
+          },
+          "last_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "Guest last name. Required by the Guest entity.",
+            "example": "Santos"
+          },
+          "email": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 160,
+            "description": "Guest email. Required. Validated by the legacy rule: must contain `@` at index 1 or later.",
+            "example": "maria.santos@example.com"
+          },
+          "phone": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "description": "Guest phone number. Required by the Guest entity.",
+            "example": "+63 917 555 0142"
+          },
+          "address": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "description": "Guest address. Required by the Guest entity.",
+            "example": "24 Rizal Avenue, Makati City, Metro Manila"
+          }
+        }
+      },
+      "SaveGuestResponse": {
+        "type": "object",
+        "description": "Result of a successful save operation.",
+        "required": [
+          "message",
+          "guest"
+        ],
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Success message (legacy TempData `success` value).",
+            "example": "Guest saved"
+          },
+          "guest": {
+            "$ref": "#/components/schemas/Guest"
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "description": "Error response returned for validation, authentication, authorization, and server errors.",
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message.",
+            "example": "email is required"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "sessionCookieAuth": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "ASP.NET_SessionId",
+        "description": "Session cookie for an authenticated hotel staff member with the USER role. Legacy authentication stores the logged-in user in the ASP.NET session (`AuthService.SESSION_USER`)."
+      }
+    }
+  },
+  "security": [
+    {
+      "sessionCookieAuth": []
+    }
+  ]
+}

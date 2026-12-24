@@ -1,0 +1,13 @@
+public MasterDataService(
+            RoomTypeRepository roomTypeRepository,
+            RoomRepository roomRepository,
+            RatePlanRepository ratePlanRepository,
+            SeasonalRateRepository seasonalRateRepository,
+            GuestRepository guestRepository)
+        {
+            this.roomTypeRepository = roomTypeRepository;
+            this.roomRepository = roomRepository;
+            this.ratePlanRepository = ratePlanRepository;
+            this.seasonalRateRepository = seasonalRateRepository;
+            this.guestRepository = guestRepository;
+        }

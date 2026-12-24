@@ -1,0 +1,20 @@
+@{
+    ViewBag.Title = "Admin · Hotel Reservation";
+}
+<header class="hero">
+    <p class="kicker">Property admin · ADMIN</p>
+    <h1>Keep the keys and the keys to the system.</h1>
+    <p class="lede">This desk only maintains physical rooms and staff logins. Pricing and front-desk work live on other roles.</p>
+</header>
+<div class="row">
+    <article class="card tile">
+        <h3>Room inventory</h3>
+        <p>Room number, floor, and today’s physical status (AVAILABLE, OCCUPIED, MAINTENANCE, OUT_OF_SERVICE).</p>
+        <a class="btn role" href="/admin/rooms">Maintain rooms</a>
+    </article>
+    <article class="card tile">
+        <h3>Staff accounts</h3>
+        <p>Create ADMIN, MANAGER, and USER logins. Hotel guests are not users.</p>
+        <a class="btn" href="/admin/users">Maintain staff</a>
+    </article>
+</div>

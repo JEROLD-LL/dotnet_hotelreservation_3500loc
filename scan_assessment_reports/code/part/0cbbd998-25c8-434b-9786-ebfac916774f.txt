@@ -1,0 +1,9 @@
+public RoomType Save(RoomType entity)
+        {
+            if (entity.RoomTypeId == 0)
+            {
+                this.db.RoomTypes.Add(entity);
+            }
+            this.db.SaveChanges();
+            return entity;
+        }

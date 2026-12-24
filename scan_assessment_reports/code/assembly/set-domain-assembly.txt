@@ -1,0 +1,29 @@
+
+==================================================
+Part: SetClock (SVC-113)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/BusinessDateService.cs
+==================================================
+public void SetClock(DateTime utcInstant)
+        {
+            this.fixedUtc = DateTime.SpecifyKind(utcInstant, DateTimeKind.Utc);
+        }
+
+==================================================
+Part: SetNightRates (UTIL-337)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Domain/PricingBreakdown.cs
+==================================================
+public void SetNightRates(IList<decimal> values)
+        {
+            this.nightRates = new List<decimal>();
+            if (values == null)
+            {
+                return;
+            }
+            int i;
+            for (i = 0; i < values.Count; i++)
+            {
+                this.nightRates.Add(values[i]);
+            }
+        }

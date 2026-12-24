@@ -1,0 +1,70 @@
+
+==================================================
+Part: ParseBooking (UTIL-309)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Domain/StatusCodec.cs
+==================================================
+public static BookingStatus ParseBooking(string value)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                throw new ArgumentException("booking_status is required");
+            }
+            return (BookingStatus)Enum.Parse(typeof(BookingStatus), value);
+        }
+
+==================================================
+Part: ParseRoom (UTIL-310)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Domain/StatusCodec.cs
+==================================================
+public static RoomStatus ParseRoom(string value)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                throw new ArgumentException("room_status is required");
+            }
+            return (RoomStatus)Enum.Parse(typeof(RoomStatus), value);
+        }
+
+==================================================
+Part: ParseInvoice (UTIL-311)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Domain/StatusCodec.cs
+==================================================
+public static InvoiceStatus ParseInvoice(string value)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                throw new ArgumentException("invoice_status is required");
+            }
+            return (InvoiceStatus)Enum.Parse(typeof(InvoiceStatus), value);
+        }
+
+==================================================
+Part: ParsePayment (UTIL-312)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Domain/StatusCodec.cs
+==================================================
+public static PaymentStatus ParsePayment(string value)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                throw new ArgumentException("payment_status is required");
+            }
+            return (PaymentStatus)Enum.Parse(typeof(PaymentStatus), value);
+        }
+
+==================================================
+Part: ParseRole (UTIL-313)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Domain/StatusCodec.cs
+==================================================
+public static UserRole ParseRole(string value)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                throw new ArgumentException("user_role is required");
+            }
+            return (UserRole)Enum.Parse(typeof(UserRole), value);
+        }

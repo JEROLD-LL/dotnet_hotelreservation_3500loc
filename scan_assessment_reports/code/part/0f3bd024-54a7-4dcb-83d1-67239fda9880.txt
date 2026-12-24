@@ -1,0 +1,22 @@
+private decimal ResolveMultiplier(List<SeasonalRate> windows, DateTime night)
+        {
+            List<SeasonalRate> hits = new List<SeasonalRate>();
+            int i;
+            for (i = 0; i < windows.Count; i++)
+            {
+                SeasonalRate window = windows[i];
+                if (window.Covers(night))
+                {
+                    hits.Add(window);
+                }
+            }
+            if (hits.Count > 1)
+            {
+                throw new ValidationException("Overlapping SeasonalRate windows for night " + night.ToString("yyyy-MM-dd"));
+            }
+            if (hits.Count == 0)
+            {
+                return 1m;
+            }
+            return hits[0].RateMultiplier;
+        }

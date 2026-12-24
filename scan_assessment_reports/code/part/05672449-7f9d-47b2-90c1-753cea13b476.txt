@@ -1,0 +1,4 @@
+public List<Guest> ListGuests()
+        {
+            return this.guestRepository.FindAll();
+        }

@@ -1,0 +1,8 @@
+[TearDown]
+        public void DisposeApp()
+        {
+            if (this.app != null)
+            {
+                this.app.Dispose();
+            }
+        }

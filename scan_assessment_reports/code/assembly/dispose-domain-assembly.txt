@@ -1,0 +1,42 @@
+
+==================================================
+Part: DisposeApp (TEST-016)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/CanonicalWorkflowTest.cs
+==================================================
+[TearDown]
+        public void DisposeApp()
+        {
+            if (this.app != null)
+            {
+                this.app.Dispose();
+            }
+        }
+
+==================================================
+Part: Dispose (UTIL-050)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/HotelApp.cs
+==================================================
+public void Dispose()
+        {
+            if (!this.disposed)
+            {
+                this.db.Dispose();
+                this.disposed = true;
+            }
+        }
+
+==================================================
+Part: Dispose (CTRL-205)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/HotelController.cs
+==================================================
+protected override void Dispose(bool disposing)
+        {
+            if (disposing && this.app != null)
+            {
+                this.app.Dispose();
+            }
+            base.Dispose(disposing);
+        }

@@ -1,0 +1,2899 @@
+[
+  {
+    "path": "/admin/room-types",
+    "method": "GET",
+    "operation_id": "getAdminRoomTypes(HotelReservation.Controllers.AdminController.RoomTypes.0)",
+    "path_params": null,
+    "query_params": null,
+    "header_params": null,
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "The list of room types, ordered by roomTypeId. An empty array is returned when no room types exist.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/RoomType"
+              }
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "Internal server error while reading room types from the data store.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "path": "/admin/rooms",
+    "method": "GET",
+    "operation_id": "getAdminRooms(HotelReservation.Controllers.AdminController.Rooms.0)",
+    "path_params": null,
+    "query_params": {},
+    "header_params": null,
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "Rooms, room types, and room status names retrieved successfully.",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/AdminRoomsResponse"
+        }
+      },
+      "401": {
+        "description": "Unauthorized (reserved; not enforced by legacy action)",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ErrorResponse"
+        }
+      },
+      "403": {
+        "description": "Forbidden (reserved; not enforced by legacy action)",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ErrorResponse"
+        }
+      },
+      "500": {
+        "description": "Internal server error",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ErrorResponse"
+        }
+      }
+    }
+  },
+  {
+    "path": "/admin/rate-plans",
+    "method": "GET",
+    "operation_id": "getAdminRatePlans(HotelReservation.Controllers.AdminController.RatePlans.0)",
+    "path_params": null,
+    "query_params": null,
+    "header_params": null,
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "Rate plans page loaded successfully. Returns the rendered RatePlans HTML page (text/html) or the page data as JSON (application/json, schema RatePlansPage with items and roomTypes).",
+        "content": {
+          "text/html": {
+            "schema": {
+              "type": "string"
+            }
+          },
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/RatePlansPage"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "Unauthorized. No logged-in user in the session (legacy redirects to /login)."
+      },
+      "403": {
+        "description": "Forbidden. User role is not MANAGER (legacy redirects to /forbidden)."
+      },
+      "500": {
+        "description": "Internal server error while loading rate plans or room types."
+      }
+    }
+  },
+  {
+    "path": "/invoices",
+    "method": "GET",
+    "operation_id": "listInvoices(HotelReservation.Controllers.InvoiceListController.List.0)",
+    "path_params": null,
+    "query_params": null,
+    "header_params": null,
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "Invoices retrieved successfully. Array of InvoiceRow objects (invoice + remaining balance). Empty array when no invoices exist.",
+        "content_type": "application/json",
+        "schema": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/InvoiceRow"
+          }
+        }
+      },
+      "401": {
+        "description": "Unauthorized. No valid HotelStaffSession cookie. Legacy redirected to /login.",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ErrorResponse"
+        }
+      },
+      "403": {
+        "description": "Forbidden. Role not permitted to access invoices. Legacy redirected to /forbidden.",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ErrorResponse"
+        }
+      },
+      "500": {
+        "description": "Internal server error while loading invoices or computing balances.",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ErrorResponse"
+        }
+      }
+    }
+  },
+  {
+    "path": "/admin/seasonal-rates",
+    "method": "GET",
+    "operation_id": "getAdminSeasonalRates(HotelReservation.Controllers.AdminController.Seasonal.0)",
+    "path_params": null,
+    "query_params": null,
+    "header_params": null,
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "The seasonal rate windows and room types were retrieved successfully.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/SeasonalRatesResponse"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "No authenticated user session exists. The legacy application redirected the caller to /login.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "The authenticated user does not have the MANAGER role required. The legacy application redirected the caller to /forbidden.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "Internal server error while reading seasonal rates or room types from the data store.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "path": "/admin/guests",
+    "method": "GET",
+    "operation_id": "getAdminGuests(HotelReservation.Controllers.AdminController.Guests.0)",
+    "path_params": null,
+    "query_params": null,
+    "header_params": null,
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "The guest directory, ordered by lastName then firstName. An empty array is returned when no guests exist.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Guest"
+              }
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "Unauthorized. No authenticated staff session (legacy: redirect to /login).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "Forbidden. Role is not USER (legacy: redirect to /forbidden).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "Internal server error while reading guests from the data store.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "path": "/api/reservations",
+    "method": "POST",
+    "operation_id": "createReservation(HotelReservation.Controllers.HotelApiController.Create.0)",
+    "path_params": null,
+    "query_params": null,
+    "header_params": null,
+    "request_body": {
+      "required": true,
+      "content_type": "application/x-www-form-urlencoded",
+      "schema": {
+        "guest_id": {
+          "type": "integer",
+          "format": "int64",
+          "required": true
+        },
+        "room_id": {
+          "type": "integer",
+          "format": "int64",
+          "required": true
+        },
+        "rate_plan_id": {
+          "type": "integer",
+          "format": "int64",
+          "required": true
+        },
+        "check_in_date": {
+          "type": "string",
+          "format": "date",
+          "required": true
+        },
+        "check_out_date": {
+          "type": "string",
+          "format": "date",
+          "required": true
+        }
+      }
+    },
+    "responses": {
+      "200": {
+        "description": "Reservation created successfully (status PENDING)",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/Reservation"
+        }
+      },
+      "400": {
+        "description": "ValidationException - invalid stay dates, guest/rate plan/room not found, room under maintenance or out of service, rate plan not applicable to room, or double booking",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ApiError"
+        }
+      },
+      "401": {
+        "description": "Unauthorized - no authenticated session (documented for API target; legacy redirects to /login)",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ApiError"
+        }
+      },
+      "403": {
+        "description": "Forbidden - role not allowed for /api/ (documented for API target; legacy redirects to /forbidden)",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ApiError"
+        }
+      },
+      "409": {
+        "description": "InvalidStateException - declared by legacy controller; not raised directly by the create path in current code",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ApiError"
+        }
+      },
+      "500": {
+        "description": "Unexpected error, including missing or unparseable guest_id, room_id, rate_plan_id, check_in_date or check_out_date",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ApiError"
+        }
+      }
+    }
+  },
+  {
+    "path": "/api/price",
+    "method": "GET",
+    "operation_id": "getPrice(HotelReservation.Controllers.HotelApiController.Price.0)",
+    "path_params": null,
+    "query_params": {
+      "room_type_id": {
+        "type": "integer",
+        "format": "int64",
+        "required": true,
+        "description": "Identifier of the room type to price."
+      },
+      "rate_plan_id": {
+        "type": "integer",
+        "format": "int64",
+        "required": true,
+        "description": "Identifier of the rate plan to apply. Must belong to the requested room type."
+      },
+      "check_in_date": {
+        "type": "string",
+        "format": "date",
+        "required": true,
+        "description": "Check-in date (inclusive). Only the date part is used."
+      },
+      "check_out_date": {
+        "type": "string",
+        "format": "date",
+        "required": true,
+        "description": "Check-out date (exclusive). Must be after check_in_date."
+      }
+    },
+    "header_params": null,
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "Price breakdown calculated successfully.",
+        "content_type": "application/json",
+        "schema": {
+          "nightlyRate": "number",
+          "nights": "integer",
+          "subtotal": "number",
+          "taxAmount": "number",
+          "totalAmount": "number",
+          "nightRates": "array of number"
+        },
+        "example": {
+          "nightlyRate": 100.0,
+          "nights": 2,
+          "subtotal": 200.0,
+          "taxAmount": 20.0,
+          "totalAmount": 220.0,
+          "nightRates": [
+            100.0,
+            100.0
+          ]
+        }
+      },
+      "400": {
+        "description": "ValidationException: unknown room type or rate plan, rate plan not matching room type, stay shorter than 1 night, invalid discount, or overlapping seasonal rates.",
+        "content_type": "application/json",
+        "schema": {
+          "error": "string",
+          "message": "string"
+        },
+        "example": {
+          "error": "ValidationException",
+          "message": "nights must be at least 1"
+        }
+      },
+      "500": {
+        "description": "Unexpected server error (e.g. missing or unparseable query parameters, which are not caught by the legacy action).",
+        "content_type": "application/json"
+      }
+    }
+  },
+  {
+    "path": "/admin/rooms",
+    "method": "POST",
+    "operation_id": "saveRoom(HotelReservation.Controllers.AdminController.SaveRoom.0)",
+    "path_params": null,
+    "query_params": null,
+    "header_params": null,
+    "request_body": {
+      "required": true,
+      "description": "Form fields describing the room to create or update.",
+      "content": {
+        "application/x-www-form-urlencoded": {
+          "schema": {
+            "$ref": "#/components/schemas/SaveRoomRequest"
+          },
+          "example": {
+            "room_id": 12,
+            "room_type_id": 3,
+            "room_number": "101",
+            "floor": 1,
+            "room_status": "AVAILABLE"
+          }
+        }
+      }
+    },
+    "responses": {
+      "302": {
+        "description": "Room saved successfully. Redirects to /admin/rooms with flash message 'Room saved'.",
+        "headers": {
+          "Location": {
+            "description": "Redirect URL after save",
+            "schema": {
+              "type": "string",
+              "example": "/admin/rooms"
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "Validation failure (missing/invalid room_type_id, unknown room type, non-integer floor, missing/invalid room_status).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "Unexpected internal server error.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "path": "/api/availability",
+    "method": "GET",
+    "operation_id": "getAvailability(HotelReservation.Controllers.HotelApiController.Availability.0)",
+    "path_params": null,
+    "query_params": {
+      "room_type_id": {
+        "type": "integer",
+        "format": "int64",
+        "required": true,
+        "description": "Room type to check"
+      },
+      "check_in_date": {
+        "type": "string",
+        "format": "date",
+        "required": true,
+        "description": "Check-in date (inclusive)"
+      },
+      "check_out_date": {
+        "type": "string",
+        "format": "date",
+        "required": true,
+        "description": "Check-out date (exclusive), must be after check_in_date"
+      }
+    },
+    "header_params": null,
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "Rooms of the requested type that are free for the stay. Empty array if none.",
+        "content_type": "application/json",
+        "schema": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/Room"
+          }
+        }
+      },
+      "400": {
+        "description": "check_out_date is not after check_in_date",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ApiError"
+        },
+        "example": {
+          "error": "ValidationException",
+          "message": "check_out_date must be after check_in_date"
+        }
+      },
+      "401": {
+        "description": "No authenticated session (legacy redirects to /login)"
+      },
+      "403": {
+        "description": "Role not permitted for /api/* (legacy redirects to /forbidden)"
+      },
+      "500": {
+        "description": "Unhandled error, e.g. missing or invalid room_type_id, check_in_date, or check_out_date"
+      }
+    }
+  },
+  {
+    "path": "/admin/rate-plans",
+    "method": "POST",
+    "operation_id": "saveRatePlan(HotelReservation.Controllers.AdminController.SaveRatePlan.0)",
+    "path_params": null,
+    "query_params": null,
+    "header_params": null,
+    "request_body": {
+      "required": true,
+      "content_type": "application/x-www-form-urlencoded",
+      "schema": {
+        "rate_plan_id": {
+          "type": "integer",
+          "format": "int64",
+          "required": false
+        },
+        "room_type_id": {
+          "type": "integer",
+          "format": "int64",
+          "required": true
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 120,
+          "required": true
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500,
+          "required": true
+        },
+        "discount_percentage": {
+          "type": "number",
+          "format": "double",
+          "minimum": 0,
+          "maximum": 100,
+          "required": true
+        }
+      }
+    },
+    "responses": {
+      "302": {
+        "description": "Redirect to /admin/rate-plans. Success sets TempData 'success' = 'RatePlan saved'. Validation failure (RoomType not found, discount_percentage must be 0-100) sets TempData 'error' to the message."
+      },
+      "401": {
+        "description": "Unauthorized. No logged-in user in session. Legacy redirects to /login."
+      },
+      "403": {
+        "description": "Forbidden. User role is not MANAGER. Legacy redirects to /forbidden."
+      },
+      "500": {
+        "description": "Internal server error. room_type_id missing/non-numeric, discount_percentage missing/unparseable, or unexpected failure."
+      }
+    }
+  },
+  {
+    "path": "/admin/room-types",
+    "method": "POST",
+    "operation_id": "saveAdminRoomType(HotelReservation.Controllers.AdminController.SaveRoomType.0)",
+    "path_params": null,
+    "query_params": null,
+    "header_params": {},
+    "request_body": {
+      "required": true,
+      "content_type": "application/json",
+      "schema": {
+        "type": "object",
+        "required": [
+          "name",
+          "description",
+          "capacity",
+          "baseRate"
+        ],
+        "properties": {
+          "roomTypeId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Existing room type to update. Omit to create."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "capacity": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1
+          },
+          "baseRate": {
+            "type": "number",
+            "format": "double",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "responses": {
+      "200": {
+        "description": "Existing room type updated. Returns the saved RoomType.",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/RoomType"
+        }
+      },
+      "201": {
+        "description": "New room type created. Returns the saved RoomType with generated roomTypeId.",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/RoomType"
+        }
+      },
+      "400": {
+        "description": "Validation failure (capacity < 1, base_rate < 0) or malformed/missing input.",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ErrorResponse"
+        }
+      },
+      "401": {
+        "description": "No authenticated staff session (legacy redirect to /login).",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ErrorResponse"
+        }
+      },
+      "403": {
+        "description": "Role is not MANAGER (legacy redirect to /forbidden).",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ErrorResponse"
+        }
+      },
+      "500": {
+        "description": "Unexpected server error while saving.",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ErrorResponse"
+        }
+      }
+    }
+  },
+  {
+    "path": "/error",
+    "method": "GET",
+    "operation_id": "errorPage(HotelReservation.Controllers.HomeController.ErrorPage.0)",
+    "path_params": null,
+    "query_params": null,
+    "header_params": null,
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "The error page was rendered successfully.",
+        "content_type": "text/html",
+        "schema": {
+          "type": "string",
+          "description": "Rendered HTML error page"
+        }
+      },
+      "500": {
+        "description": "An unexpected server error occurred while rendering the error page.",
+        "content_type": "text/html",
+        "schema": {
+          "type": "string",
+          "description": "Generic server error HTML page"
+        }
+      }
+    }
+  },
+  {
+    "path": "/forbidden",
+    "method": "GET",
+    "operation_id": "getForbidden(HotelReservation.Controllers.HomeController.Forbidden.0)",
+    "path_params": null,
+    "query_params": null,
+    "header_params": null,
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "The forbidden page was rendered successfully (text/html, legacy View('Forbidden')).",
+        "content_type": "text/html"
+      },
+      "302": {
+        "description": "Caller is not authenticated; LoginGateFilter redirects to /login.",
+        "headers": {
+          "Location": "/login"
+        }
+      },
+      "401": {
+        "description": "Unauthorized. Documented for API consistency; not returned by the legacy action.",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ErrorResponse"
+        }
+      },
+      "403": {
+        "description": "Forbidden. Documented for API consistency; not returned for this path because RoleAllows permits /forbidden for all roles.",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ErrorResponse"
+        }
+      },
+      "500": {
+        "description": "Internal server error while rendering the page.",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ErrorResponse"
+        }
+      }
+    }
+  },
+  {
+    "path": "/api/reservations/{reservation_id}/confirm",
+    "method": "POST",
+    "operation_id": "confirmReservation(HotelReservation.Controllers.HotelApiController.Confirm.1.long)",
+    "path_params": {
+      "reservation_id": {
+        "type": "integer",
+        "format": "int64",
+        "required": true,
+        "description": "Unique identifier of the reservation to confirm"
+      }
+    },
+    "query_params": null,
+    "header_params": null,
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "Reservation confirmed successfully; body is the saved Reservation with bookingStatus CONFIRMED",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/Reservation"
+        }
+      },
+      "400": {
+        "description": "Validation failure: reservation not found (legacy ValidationException)",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ApiErrorResponse"
+        }
+      },
+      "401": {
+        "description": "Unauthorized: no authenticated user (legacy redirected to /login)",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ApiErrorResponse"
+        }
+      },
+      "403": {
+        "description": "Forbidden: user lacks USER role (legacy redirected to /forbidden)",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ApiErrorResponse"
+        }
+      },
+      "409": {
+        "description": "Conflict: reservation status is not PENDING (legacy InvalidStateException)",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ApiErrorResponse"
+        }
+      },
+      "500": {
+        "description": "Internal server error for unhandled failures"
+      }
+    }
+  },
+  {
+    "path": "/admin/seasonal-rates",
+    "method": "POST",
+    "operation_id": "saveSeasonalRate(HotelReservation.Controllers.AdminController.SaveSeasonal.0)",
+    "path_params": {},
+    "query_params": {},
+    "header_params": {},
+    "request_body": {
+      "required": true,
+      "content_type": "application/json",
+      "schema": {
+        "seasonalRateId": {
+          "type": "integer",
+          "format": "int64",
+          "required": false,
+          "nullable": true
+        },
+        "roomTypeId": {
+          "type": "integer",
+          "format": "int64",
+          "required": true
+        },
+        "startDate": {
+          "type": "string",
+          "format": "date",
+          "required": true
+        },
+        "endDate": {
+          "type": "string",
+          "format": "date",
+          "required": true
+        },
+        "rateMultiplier": {
+          "type": "number",
+          "format": "double",
+          "minimum": 0,
+          "exclusiveMinimum": true,
+          "required": true
+        }
+      }
+    },
+    "responses": {
+      "200": {
+        "description": "Existing seasonal rate updated and saved",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/SaveSeasonalRateResponse"
+        }
+      },
+      "201": {
+        "description": "New seasonal rate created and saved",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/SaveSeasonalRateResponse"
+        }
+      },
+      "400": {
+        "description": "Validation failure (room type not found, end before start, multiplier <= 0, overlapping window, missing/invalid field)",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ErrorResponse"
+        }
+      },
+      "401": {
+        "description": "No authenticated session",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ErrorResponse"
+        }
+      },
+      "403": {
+        "description": "Authenticated user lacks MANAGER role",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ErrorResponse"
+        }
+      },
+      "500": {
+        "description": "Unexpected internal server error",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ErrorResponse"
+        }
+      }
+    }
+  },
+  {
+    "path": "/api/invoices/{invoice_id}/payments",
+    "method": "POST",
+    "operation_id": "payInvoice(HotelReservation.Controllers.HotelApiController.Pay.1.long)",
+    "path_params": {
+      "invoice_id": {
+        "type": "integer",
+        "format": "int64",
+        "required": true,
+        "minimum": 1
+      }
+    },
+    "query_params": null,
+    "header_params": null,
+    "request_body": {
+      "required": true,
+      "content_type": "application/x-www-form-urlencoded",
+      "schema": {
+        "amount": {
+          "type": "number",
+          "required": true,
+          "minimum": 0,
+          "exclusiveMinimum": true
+        },
+        "payment_method": {
+          "type": "string",
+          "required": false,
+          "maxLength": 40,
+          "default": "CASH"
+        }
+      }
+    },
+    "responses": {
+      "200": {
+        "description": "Payment recorded successfully (Payment object, paymentStatus SUCCESSFUL)",
+        "content_type": "application/json",
+        "schema": "#/components/schemas/Payment"
+      },
+      "400": {
+        "description": "ValidationException: invoice not found, invoice not UNPAID/PARTIALLY_PAID, amount <= 0, or amount exceeds remaining balance",
+        "content_type": "application/json",
+        "schema": "#/components/schemas/ErrorResponse"
+      },
+      "401": {
+        "description": "Not authenticated. Legacy redirects (302) to /login instead of returning 401"
+      },
+      "403": {
+        "description": "Role other than USER. Legacy redirects (302) to /forbidden instead of returning 403"
+      },
+      "409": {
+        "description": "InvalidStateException",
+        "content_type": "application/json",
+        "schema": "#/components/schemas/ErrorResponse"
+      },
+      "500": {
+        "description": "Unhandled error, e.g. amount missing or not a decimal",
+        "content_type": "application/json",
+        "schema": "#/components/schemas/ErrorResponse"
+      }
+    }
+  },
+  {
+    "path": "/api/reservations/{reservation_id}/check-in",
+    "method": "POST",
+    "operation_id": "checkInReservation(HotelReservation.Controllers.HotelApiController.CheckIn.1.long)",
+    "path_params": {
+      "reservation_id": {
+        "type": "integer",
+        "format": "int64",
+        "required": true,
+        "description": "Reservation to check in (legacy long reservation_id route value)"
+      }
+    },
+    "query_params": null,
+    "header_params": null,
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "Reservation checked in successfully; bookingStatus is CHECKED_IN and the room is OCCUPIED",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/Reservation"
+        }
+      },
+      "400": {
+        "description": "ValidationException - reservation not found (Reservation not found: {id})",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ApiError"
+        }
+      },
+      "401": {
+        "description": "Unauthorized - documented for API target to match existing contracts; legacy declares no auth",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ApiError"
+        }
+      },
+      "403": {
+        "description": "Forbidden - documented for API target to match existing contracts; legacy declares no role restriction",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ApiError"
+        }
+      },
+      "409": {
+        "description": "InvalidStateException - booking not CONFIRMED, room not AVAILABLE, or business date outside [checkInDate, checkOutDate)",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ApiError"
+        }
+      },
+      "500": {
+        "description": "Unexpected error",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ApiError"
+        }
+      }
+    }
+  },
+  {
+    "path": "/api/reservations/{reservation_id}/check-out",
+    "method": "POST",
+    "operation_id": "checkOut(HotelReservation.Controllers.HotelApiController.CheckOut.1.long)",
+    "path_params": {
+      "reservation_id": {
+        "type": "integer",
+        "format": "int64",
+        "required": true,
+        "description": "Reservation to check out. Must be in CHECKED_IN status."
+      }
+    },
+    "query_params": null,
+    "header_params": null,
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "Reservation checked out; the generated Invoice is returned",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/Invoice"
+        }
+      },
+      "400": {
+        "description": "ValidationException, e.g. reservation not found",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ApiError"
+        }
+      },
+      "409": {
+        "description": "InvalidStateException, e.g. booking not CHECKED_IN or invoice already exists",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ApiError"
+        }
+      },
+      "500": {
+        "description": "Unhandled server error (framework default)",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ServerError"
+        }
+      }
+    }
+  },
+  {
+    "path": "/admin/users",
+    "method": "GET",
+    "operation_id": "getAdminUsers(HotelReservation.Controllers.UserAdminController.List.0)",
+    "path_params": null,
+    "query_params": null,
+    "header_params": null,
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "The staff users ordered by username together with the assignable role names (ADMIN, MANAGER, USER). Returns the JSON equivalent of the legacy Users.cshtml view model.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/AdminUserListResponse"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "No authenticated staff session (legacy: redirect to /login).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "Authenticated user does not have the ADMIN role (legacy: redirect to /forbidden).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "Internal server error while reading staff users.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "path": "/login",
+    "method": "GET",
+    "operation_id": "getLoginForm(HotelReservation.Controllers.LoginController.LoginForm.0)",
+    "path_params": null,
+    "query_params": null,
+    "header_params": null,
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "The staff sign-in page was rendered successfully.",
+        "content_type": "text/html",
+        "schema": {
+          "type": "string",
+          "description": "Full HTML document for the staff sign-in page (legacy view 'Login', Layout = null)."
+        }
+      },
+      "500": {
+        "description": "Internal server error occurred while rendering the sign-in page.",
+        "content_type": "application/json",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "message": {
+              "type": "string",
+              "example": "An unexpected error occurred."
+            }
+          },
+          "required": [
+            "message"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "path": "/help",
+    "method": "GET",
+    "operation_id": "getHelp(HotelReservation.Controllers.HelpController.Index.0)",
+    "path_params": null,
+    "query_params": null,
+    "header_params": null,
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "The help (Ops) page was rendered successfully.",
+        "content": {
+          "text/html": {
+            "schema": {
+              "type": "string",
+              "description": "HTML markup of the Ops help view"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "Internal server error while rendering the help view.",
+        "content": {
+          "text/html": {
+            "schema": {
+              "type": "string",
+              "description": "HTML error page returned by the server"
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "path": "/api/reservations/{reservation_id}/cancel",
+    "method": "POST",
+    "operation_id": "cancelReservation(HotelReservation.Controllers.HotelApiController.Cancel.1.long)",
+    "path_params": {
+      "reservation_id": {
+        "type": "integer",
+        "format": "int64",
+        "required": true,
+        "description": "Identifier of the reservation to cancel (legacy route constraint :long)"
+      }
+    },
+    "query_params": null,
+    "header_params": null,
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "Reservation cancelled; returns the updated Reservation with bookingStatus CANCELLED",
+        "content_type": "application/json",
+        "schema": "#/components/schemas/Reservation"
+      },
+      "400": {
+        "description": "ValidationException - reservation not found",
+        "content_type": "application/json",
+        "schema": "#/components/schemas/ErrorResponse"
+      },
+      "409": {
+        "description": "InvalidStateException - status is not PENDING or CONFIRMED",
+        "content_type": "application/json",
+        "schema": "#/components/schemas/ErrorResponse"
+      },
+      "500": {
+        "description": "Internal server error for unhandled failures"
+      }
+    }
+  },
+  {
+    "path": "/logout",
+    "method": "POST",
+    "operation_id": "logout(HotelReservation.Controllers.LoginController.Logout.0)",
+    "path_params": {},
+    "query_params": {},
+    "header_params": {},
+    "request_body": null,
+    "responses": {
+      "302": {
+        "description": "The session was cleared and abandoned. The client must follow the redirect to /login.",
+        "headers": {
+          "Location": {
+            "description": "The URL the client is redirected to after logout",
+            "schema": {
+              "type": "string",
+              "example": "/login"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "Unexpected server error occurred while logging out or clearing the session",
+        "content_type": "application/json",
+        "schema": {
+          "message": {
+            "type": "string",
+            "example": "An unexpected error occurred while processing the request."
+          }
+        }
+      }
+    }
+  },
+  {
+    "path": "/admin/guests",
+    "method": "POST",
+    "operation_id": "saveAdminGuest(HotelReservation.Controllers.AdminController.SaveGuest.0)",
+    "path_params": null,
+    "query_params": null,
+    "header_params": null,
+    "request_body": {
+      "required": true,
+      "content": {
+        "application/x-www-form-urlencoded": {
+          "schema": {
+            "$ref": "#/components/schemas/SaveGuestRequest"
+          }
+        }
+      }
+    },
+    "responses": {
+      "200": {
+        "description": "Existing guest updated. Body: SaveGuestResponse {message: 'Guest saved', guest: Guest}."
+      },
+      "201": {
+        "description": "New guest created (guest_id absent, non-numeric, or not found). Body: SaveGuestResponse."
+      },
+      "400": {
+        "description": "Validation failed (e.g., 'email is required'). Body: ErrorResponse."
+      },
+      "401": {
+        "description": "No authenticated session. Body: ErrorResponse."
+      },
+      "403": {
+        "description": "Session role is not USER. Body: ErrorResponse."
+      },
+      "500": {
+        "description": "Unexpected server error. Body: ErrorResponse."
+      }
+    }
+  },
+  {
+    "path": "/availability",
+    "method": "GET",
+    "operation_id": "getAvailabilityForm(HotelReservation.Controllers.FrontDeskController.AvailabilityForm.0)",
+    "path_params": null,
+    "query_params": {},
+    "header_params": null,
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "The availability search page was rendered successfully. The HTML page includes the list of room types.",
+        "content": {
+          "text/html": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "302": {
+        "description": "Caller is not authenticated; redirected to /login (legacy LoginGateFilter).",
+        "headers": {
+          "Location": {
+            "schema": {
+              "type": "string",
+              "example": "/login"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "Unauthorized. No valid HotelStaffSession cookie. Documented for API consistency; legacy redirects to /login.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "Forbidden. Role not permitted for /availability (only USER). Documented for API consistency; legacy redirects to /forbidden.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "Internal server error, e.g. failure while loading room types.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "path": "/",
+    "method": "GET",
+    "operation_id": "getHomeIndex(HotelReservation.Controllers.HomeController.Index.0)",
+    "path_params": null,
+    "query_params": null,
+    "header_params": null,
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "Home view model for the caller's role. Discriminated by 'view': HomeAdmin (ADMIN), HomeManager (MANAGER), Index (anonymous and USER, with roomTypes, guests, reservations).",
+        "content_type": "application/json",
+        "schema": {
+          "oneOf": [
+            "#/components/schemas/HomeAdminView",
+            "#/components/schemas/HomeManagerView",
+            "#/components/schemas/HomeIndexView"
+          ],
+          "discriminator": "view"
+        }
+      },
+      "500": {
+        "description": "Internal server error while loading home data.",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ErrorResponse"
+        }
+      }
+    }
+  },
+  {
+    "path": "/login",
+    "method": "POST",
+    "operation_id": "postLogin(HotelReservation.Controllers.LoginController.Login.0)",
+    "path_params": null,
+    "query_params": null,
+    "header_params": null,
+    "request_body": {
+      "required": true,
+      "content_type": "application/x-www-form-urlencoded",
+      "schema": {
+        "username": {
+          "type": "string",
+          "required": true,
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "password": {
+          "type": "string",
+          "format": "password",
+          "writeOnly": true,
+          "required": true,
+          "minLength": 1
+        }
+      },
+      "example": {
+        "username": "admin",
+        "password": "example-password"
+      }
+    },
+    "responses": {
+      "302": {
+        "description": "Redirect outcome. Location '/' on successful sign-in (session cookie issued and user stored under 'currentUser'); Location '/login' when credentials are rejected (one-time error message via TempData).",
+        "headers": {
+          "Location": {
+            "schema": {
+              "type": "string"
+            }
+          },
+          "Set-Cookie": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "Unexpected internal server error (exception other than ValidationException).",
+        "content_type": "application/json",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "message": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "message"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "path": "/admin/users",
+    "method": "POST",
+    "operation_id": "saveAdminUser(HotelReservation.Controllers.UserAdminController.Save.0)",
+    "path_params": null,
+    "query_params": null,
+    "header_params": null,
+    "request_body": {
+      "required": true,
+      "description": "Form fields describing the staff user to create or update.",
+      "content": {
+        "application/x-www-form-urlencoded": {
+          "schema": {
+            "$ref": "#/components/schemas/SaveAdminUserRequest"
+          },
+          "example": {
+            "user_id": 5,
+            "username": "jdoe",
+            "display_name": "Jane Doe",
+            "user_role": "MANAGER",
+            "active": true,
+            "password": "S3cure-pass!"
+          }
+        }
+      }
+    },
+    "responses": {
+      "302": {
+        "description": "User saved successfully. Redirects to /admin/users with the flash message 'User saved'.",
+        "headers": {
+          "Location": {
+            "description": "Redirect target after a successful save",
+            "schema": {
+              "type": "string",
+              "example": "/admin/users"
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "Validation failure (new user without password, missing/blank username or display_name, invalid or missing user_role, or a business rule violation).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "Unauthorized. No authenticated staff user in the session.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "Forbidden. The authenticated user does not have the ADMIN role.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "Unexpected internal server error.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "path": "/reservations",
+    "method": "GET",
+    "operation_id": "listReservations(HotelReservation.Controllers.FrontDeskController.ListReservations.0)",
+    "path_params": null,
+    "query_params": null,
+    "header_params": null,
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "The list of reservations, ordered by reservationId descending. An empty array is returned when no reservations exist.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Reservation"
+              }
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "Unauthorized. No logged-in user session exists (legacy: redirect to /login).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "Forbidden. The user's role is not permitted to access reservations (legacy: redirect to /forbidden).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "Internal server error while reading reservations from the data store.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "path": "/reservations",
+    "method": "POST",
+    "operation_id": "createReservation(HotelReservation.Controllers.FrontDeskController.CreateReservation.0)",
+    "path_params": null,
+    "query_params": null,
+    "header_params": {},
+    "request_body": {
+      "required": true,
+      "content_type": "application/x-www-form-urlencoded",
+      "schema": {
+        "guest_id": {
+          "type": "integer",
+          "format": "int64",
+          "required": true
+        },
+        "room_id": {
+          "type": "integer",
+          "format": "int64",
+          "required": true
+        },
+        "rate_plan_id": {
+          "type": "integer",
+          "format": "int64",
+          "required": true
+        },
+        "check_in_date": {
+          "type": "string",
+          "format": "date",
+          "required": true
+        },
+        "check_out_date": {
+          "type": "string",
+          "format": "date",
+          "required": true
+        }
+      },
+      "example": {
+        "guest_id": 1,
+        "room_id": 101,
+        "rate_plan_id": 1,
+        "check_in_date": "2026-07-01",
+        "check_out_date": "2026-07-05"
+      }
+    },
+    "responses": {
+      "302": {
+        "description": "Reservation created with status PENDING. Legacy: redirect to /reservations with flash message 'Reservation created PENDING id={reservationId}'.",
+        "headers": {
+          "Location": {
+            "description": "Redirect target",
+            "schema": {
+              "type": "string",
+              "example": "/reservations"
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "ValidationException / InvalidStateException (guest, rate plan or room not found, room under maintenance or out of service, rate plan does not apply to room type, invalid dates, double booking). Legacy: redirect to /reservations with error.",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ErrorResponse"
+        }
+      },
+      "401": {
+        "description": "No logged-in session. Legacy: redirect to /login.",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ErrorResponse"
+        }
+      },
+      "403": {
+        "description": "User lacks the USER role. Legacy: redirect to /forbidden.",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ErrorResponse"
+        }
+      },
+      "500": {
+        "description": "Unhandled exception, including missing or invalid form fields. Legacy: exception rethrown.",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ErrorResponse"
+        }
+      }
+    }
+  },
+  {
+    "path": "/api/reservations/{reservation_id}",
+    "method": "GET",
+    "operation_id": "showReservation(HotelReservation.Controllers.FrontDeskController.ShowReservation.1.long)",
+    "path_params": {
+      "reservation_id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "required": true,
+        "description": "Unique identifier of the reservation (legacy route constraint reservation_id:long)"
+      }
+    },
+    "query_params": null,
+    "header_params": null,
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "Reservation found. Body: ReservationDetail (reservation, guest, room, roomType, ratePlan, nullable invoice)",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ReservationDetail"
+        }
+      },
+      "400": {
+        "description": "Validation failure - reservation_id is not a positive integer",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ApiError"
+        }
+      },
+      "401": {
+        "description": "Unauthorized - no authenticated session (legacy LoginGateFilter redirects to /login)",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ApiError"
+        }
+      },
+      "403": {
+        "description": "Forbidden - user not permitted (legacy LoginGateFilter redirects to /forbidden)",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ApiError"
+        }
+      },
+      "404": {
+        "description": "Reservation not found (legacy ValidationException(\"Reservation not found\"))",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ApiError"
+        }
+      },
+      "500": {
+        "description": "Internal server error",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ApiError"
+        }
+      }
+    }
+  },
+  {
+    "path": "/database/model-mapping",
+    "method": "GET",
+    "operation_id": "getDatabaseModelMapping(HotelReservation.Data.HotelDbContext.OnModelCreating.1.DbModelBuilder)",
+    "path_params": null,
+    "query_params": null,
+    "header_params": null,
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "The database model mapping configuration was returned successfully.",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/DatabaseModelMapping"
+        }
+      },
+      "401": {
+        "description": "Unauthorized. Documented for API consistency; the legacy method has no authentication logic.",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ErrorResponse"
+        }
+      },
+      "403": {
+        "description": "Forbidden. Documented for API consistency; the legacy method has no authorization logic.",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ErrorResponse"
+        }
+      },
+      "500": {
+        "description": "Internal server error while reading the model mapping configuration.",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ErrorResponse"
+        }
+      }
+    }
+  },
+  {
+    "path": "/api/invoices/{invoice_id}",
+    "method": "GET",
+    "operation_id": "showInvoice(HotelReservation.Controllers.FrontDeskController.ShowInvoice.1.long)",
+    "path_params": {
+      "invoice_id": {
+        "type": "integer",
+        "format": "int64",
+        "required": true
+      }
+    },
+    "query_params": null,
+    "header_params": null,
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "Invoice found. Returns invoice, line items, payments and remaining balance (InvoiceDetailResponse).",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/InvoiceDetailResponse"
+        }
+      },
+      "400": {
+        "description": "ValidationException: 'Invoice not found'",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ErrorResponse"
+        }
+      },
+      "401": {
+        "description": "No valid HotelStaffSession cookie. Legacy redirects to /login."
+      },
+      "403": {
+        "description": "Insufficient role. Legacy redirects to /forbidden."
+      },
+      "404": {
+        "description": "Invoice not found (same condition as 400, REST-style)",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ErrorResponse"
+        }
+      },
+      "500": {
+        "description": "Unexpected server error",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ErrorResponse"
+        }
+      }
+    }
+  },
+  {
+    "path": "/availability",
+    "method": "POST",
+    "operation_id": "checkAvailability(HotelReservation.Controllers.FrontDeskController.CheckAvailability.0)",
+    "path_params": null,
+    "query_params": null,
+    "header_params": null,
+    "request_body": {
+      "required": true,
+      "description": "Availability search form fields submitted as application/x-www-form-urlencoded",
+      "content": {
+        "application/x-www-form-urlencoded": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "room_type_id",
+              "check_in_date",
+              "check_out_date"
+            ],
+            "properties": {
+              "room_type_id": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 1
+              },
+              "check_in_date": {
+                "type": "string",
+                "format": "date"
+              },
+              "check_out_date": {
+                "type": "string",
+                "format": "date"
+              }
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "200": {
+        "description": "Availability results page rendered (text/html)",
+        "content": {
+          "text/html": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "302": {
+        "description": "Validation failure (e.g., check_out_date not after check_in_date); redirects to /availability with TempData error",
+        "headers": {
+          "Location": {
+            "schema": {
+              "type": "string",
+              "example": "/availability"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "Unauthorized: no valid HotelStaffSession cookie",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "Forbidden: role not permitted (only USER)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "Unhandled failure: missing/non-numeric room_type_id, missing/invalid dates, or data store failure",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "path": "/session/current-user",
+    "method": "GET",
+    "operation_id": "onActionExecuting(HotelReservation.Web.CurrentUserFilter.OnActionExecuting.1.ActionExecutingContext)",
+    "path_params": null,
+    "query_params": {},
+    "header_params": {},
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "Session context returned. currentUser is null when no user is logged in; success and error are null when no flash message is pending.",
+        "content_type": "application/json",
+        "schema": {
+          "currentUser": {
+            "$ref": "#/components/schemas/SessionUser",
+            "nullable": true
+          },
+          "success": {
+            "type": "string",
+            "nullable": true
+          },
+          "error": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "500": {
+        "description": "Internal server error while reading the session or flash messages",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ErrorResponse"
+        }
+      }
+    }
+  },
+  {
+    "path": "/reservations/{reservation_id}/confirm",
+    "method": "POST",
+    "operation_id": "confirmReservation(HotelReservation.Controllers.FrontDeskController.Confirm.1.long)",
+    "path_params": {
+      "reservation_id": {
+        "type": "integer",
+        "format": "int64",
+        "required": true,
+        "minimum": 1,
+        "description": "Unique identifier of the reservation to confirm"
+      }
+    },
+    "query_params": null,
+    "header_params": null,
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "Reservation confirmed successfully. Body contains message 'Confirmed' and the saved Reservation with bookingStatus CONFIRMED.",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ConfirmReservationResponse"
+        }
+      },
+      "400": {
+        "description": "Validation failure: reservation not found (legacy ValidationException). Message: 'Reservation not found: {id}'.",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ApiErrorResponse"
+        }
+      },
+      "409": {
+        "description": "Invalid state: reservation is not PENDING (legacy InvalidStateException).",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ApiErrorResponse"
+        }
+      },
+      "500": {
+        "description": "Internal server error for unhandled failures.",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ApiErrorResponse"
+        }
+      }
+    }
+  },
+  {
+    "path": "/invoices/{invoice_id}/print",
+    "method": "GET",
+    "operation_id": "printInvoice(HotelReservation.Controllers.FrontDeskController.PrintInvoice.1.long)",
+    "path_params": {
+      "invoice_id": {
+        "type": "integer",
+        "format": "int64",
+        "required": true,
+        "description": "Unique identifier of the invoice to print. Legacy route constraint: {invoice_id:long}."
+      }
+    },
+    "query_params": null,
+    "header_params": null,
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "Printable HTML guest folio (Views/Invoices/Print.cshtml). When the invoice is not found, the shared error page (Views/Home/Error.cshtml) is returned with HTTP 200, matching legacy DeskExceptionFilter behavior for GET requests.",
+        "content_type": "text/html",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "302": {
+        "description": "Redirect: to /login when the request is anonymous, or to /forbidden when the user's role is not allowed on this path.",
+        "headers": {
+          "Location": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "Internal server error for unexpected failures (non-validation exceptions).",
+        "content_type": "text/html",
+        "schema": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  {
+    "path": "/availability",
+    "method": "POST",
+    "operation_id": "checkAvailability(HotelReservation.Controllers.FrontDeskController.CheckAvailability.0)",
+    "path_params": null,
+    "query_params": null,
+    "header_params": null,
+    "request_body": {
+      "required": true,
+      "description": "Availability search form fields submitted as application/x-www-form-urlencoded",
+      "content": {
+        "application/x-www-form-urlencoded": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "room_type_id",
+              "check_in_date",
+              "check_out_date"
+            ],
+            "properties": {
+              "room_type_id": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 1
+              },
+              "check_in_date": {
+                "type": "string",
+                "format": "date"
+              },
+              "check_out_date": {
+                "type": "string",
+                "format": "date"
+              }
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "200": {
+        "description": "Availability results page rendered (text/html)",
+        "content": {
+          "text/html": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "302": {
+        "description": "Validation failure (e.g., check_out_date not after check_in_date); redirects to /availability with TempData error",
+        "headers": {
+          "Location": {
+            "schema": {
+              "type": "string",
+              "example": "/availability"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "Unauthorized: no valid HotelStaffSession cookie",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "Forbidden: role not permitted (only USER)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "Unhandled failure: missing/non-numeric room_type_id, missing/invalid dates, or data store failure",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "path": "/reservations/{reservation_id}/cancel",
+    "method": "POST",
+    "operation_id": "cancelReservation(HotelReservation.Controllers.FrontDeskController.Cancel.1.long)",
+    "path_params": {
+      "reservation_id": {
+        "type": "integer",
+        "format": "int64",
+        "required": true,
+        "description": "Identifier of the reservation to cancel (legacy route constraint :long)."
+      }
+    },
+    "query_params": null,
+    "header_params": null,
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "Reservation cancelled successfully. Legacy: redirect to /reservations/{reservation_id} with success message 'Cancelled'.",
+        "content_type": "application/json",
+        "schema": "#/components/schemas/CancelReservationResponse"
+      },
+      "400": {
+        "description": "Validation failure - reservation not found (legacy ValidationException).",
+        "content_type": "application/json",
+        "schema": "#/components/schemas/ErrorResponse"
+      },
+      "401": {
+        "description": "Unauthorized - no authenticated session user (legacy redirect to /login).",
+        "content_type": "application/json",
+        "schema": "#/components/schemas/ErrorResponse"
+      },
+      "403": {
+        "description": "Forbidden - role not allowed for reservations (legacy redirect to /forbidden).",
+        "content_type": "application/json",
+        "schema": "#/components/schemas/ErrorResponse"
+      },
+      "409": {
+        "description": "Conflict - status is not PENDING or CONFIRMED (legacy InvalidStateException).",
+        "content_type": "application/json",
+        "schema": "#/components/schemas/ErrorResponse"
+      },
+      "500": {
+        "description": "Internal server error for unhandled failures.",
+        "content_type": "application/json",
+        "schema": "#/components/schemas/ErrorResponse"
+      }
+    }
+  },
+  {
+    "path": "/invoices/{invoice_id}/pdf",
+    "method": "GET",
+    "operation_id": "getInvoicePdf(HotelReservation.Controllers.FrontDeskController.Pdf.1.long)",
+    "path_params": {
+      "invoice_id": {
+        "type": "integer",
+        "format": "int64",
+        "required": true,
+        "description": "The unique identifier of the invoice to download as PDF",
+        "example": 2
+      }
+    },
+    "query_params": {},
+    "header_params": null,
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "Invoice PDF returned as an attachment named invoice-{invoice_id}.pdf (content type application/pdf). Read-only: reprints the existing invoice, never creates one.",
+        "content_type": "application/pdf",
+        "schema": {
+          "type": "string",
+          "format": "binary"
+        },
+        "headers": {
+          "Content-Disposition": "attachment; filename=invoice-{invoice_id}.pdf"
+        }
+      },
+      "400": {
+        "description": "Validation failure (ValidationException mapped to 400)",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ErrorResponse"
+        }
+      },
+      "401": {
+        "description": "No logged-in session (legacy redirects to /login)",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ErrorResponse"
+        }
+      },
+      "403": {
+        "description": "Role not permitted to access invoices; only USER allowed (legacy redirects to /forbidden)",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ErrorResponse"
+        }
+      },
+      "404": {
+        "description": "Invoice not found (legacy ValidationException 'Invoice not found')",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ErrorResponse"
+        }
+      },
+      "500": {
+        "description": "PDF generation/write failure (legacy 'Could not write invoice PDF')",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ErrorResponse"
+        }
+      }
+    }
+  },
+  {
+    "path": "/{path}",
+    "method": "GET",
+    "operation_id": "checkLoginGate(HotelReservation.Web.LoginGateFilter.OnActionExecuting.1.ActionExecutingContext)",
+    "path_params": {
+      "path": {
+        "type": "string",
+        "required": true,
+        "description": "Requested application path relative to the application root (e.g. reservations). Multi-segment paths must be percent-encoded."
+      }
+    },
+    "query_params": null,
+    "header_params": null,
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "Request passes the login gate (gate disabled via hotel.auth.enabled=false, public path, or role allowed). No body written by the gate.",
+        "content": {
+          "text/plain": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "302": {
+        "description": "Redirect by the login gate. Location is {context}/login for unauthenticated callers, or {context}/forbidden for roles not permitted to the path.",
+        "headers": {
+          "Location": {
+            "description": "Redirect target",
+            "schema": {
+              "type": "string",
+              "example": "/login"
+            }
+          }
+        }
+      },
+      "401": {
+        "description": "Not returned by legacy (documented for API consistency).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "403": {
+        "description": "Not returned by legacy (documented for API consistency).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "Stored role code is not a valid UserRole (StatusCodec.ParseRole throws ArgumentException).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "path": "/reservations/{reservation_id}/confirm",
+    "method": "POST",
+    "operation_id": "confirmReservation(HotelReservation.Controllers.FrontDeskController.Confirm.1.long)",
+    "path_params": {
+      "reservation_id": {
+        "type": "integer",
+        "format": "int64",
+        "required": true,
+        "minimum": 1,
+        "description": "Unique identifier of the reservation to confirm"
+      }
+    },
+    "query_params": null,
+    "header_params": null,
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "Reservation confirmed successfully. Body contains message 'Confirmed' and the saved Reservation with bookingStatus CONFIRMED.",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ConfirmReservationResponse"
+        }
+      },
+      "400": {
+        "description": "Validation failure: reservation not found (legacy ValidationException). Message: 'Reservation not found: {id}'.",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ApiErrorResponse"
+        }
+      },
+      "409": {
+        "description": "Invalid state: reservation is not PENDING (legacy InvalidStateException).",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ApiErrorResponse"
+        }
+      },
+      "500": {
+        "description": "Internal server error for unhandled failures.",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ApiErrorResponse"
+        }
+      }
+    }
+  },
+  {
+    "path": "/reservations/{reservation_id}/cancel",
+    "method": "POST",
+    "operation_id": "cancelReservation(HotelReservation.Controllers.FrontDeskController.Cancel.1.long)",
+    "path_params": {
+      "reservation_id": {
+        "type": "integer",
+        "format": "int64",
+        "required": true,
+        "description": "Identifier of the reservation to cancel (legacy route constraint :long)."
+      }
+    },
+    "query_params": null,
+    "header_params": null,
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "Reservation cancelled successfully. Legacy: redirect to /reservations/{reservation_id} with success message 'Cancelled'.",
+        "content_type": "application/json",
+        "schema": "#/components/schemas/CancelReservationResponse"
+      },
+      "400": {
+        "description": "Validation failure - reservation not found (legacy ValidationException).",
+        "content_type": "application/json",
+        "schema": "#/components/schemas/ErrorResponse"
+      },
+      "401": {
+        "description": "Unauthorized - no authenticated session user (legacy redirect to /login).",
+        "content_type": "application/json",
+        "schema": "#/components/schemas/ErrorResponse"
+      },
+      "403": {
+        "description": "Forbidden - role not allowed for reservations (legacy redirect to /forbidden).",
+        "content_type": "application/json",
+        "schema": "#/components/schemas/ErrorResponse"
+      },
+      "409": {
+        "description": "Conflict - status is not PENDING or CONFIRMED (legacy InvalidStateException).",
+        "content_type": "application/json",
+        "schema": "#/components/schemas/ErrorResponse"
+      },
+      "500": {
+        "description": "Internal server error for unhandled failures.",
+        "content_type": "application/json",
+        "schema": "#/components/schemas/ErrorResponse"
+      }
+    }
+  },
+  {
+    "path": "/reservations/{reservation_id}/check-in",
+    "method": "POST",
+    "operation_id": "checkInReservation(HotelReservation.Controllers.FrontDeskController.CheckIn.1.long)",
+    "path_params": {
+      "reservation_id": {
+        "type": "integer",
+        "format": "int64",
+        "required": true,
+        "description": "Identifier of the reservation to check in. Legacy route constraint {reservation_id:long}."
+      }
+    },
+    "query_params": null,
+    "header_params": null,
+    "request_body": null,
+    "responses": {
+      "302": {
+        "description": "Redirect to /reservations/{reservation_id}. Success flash message 'Checked in'; handled business-rule failures (InvalidStateException / ValidationException) flash the exception message.",
+        "headers": {
+          "Location": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "/reservations/101"
+          }
+        }
+      },
+      "401": {
+        "description": "Unauthenticated. Legacy LoginGateFilter redirects to /login.",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ErrorResponse"
+        }
+      },
+      "403": {
+        "description": "Role not allowed for /reservations routes. Legacy redirects to /forbidden.",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ErrorResponse"
+        }
+      },
+      "404": {
+        "description": "Route did not match (reservation_id is not a valid int64)."
+      },
+      "500": {
+        "description": "Unhandled server error (exceptions other than InvalidStateException / ValidationException).",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ErrorResponse"
+        }
+      }
+    }
+  },
+  {
+    "path": "/invoices/{invoice_id}/payments",
+    "method": "POST",
+    "operation_id": "payInvoice(HotelReservation.Controllers.FrontDeskController.Pay.1.long)",
+    "path_params": {
+      "invoice_id": {
+        "type": "integer",
+        "format": "int64",
+        "required": true,
+        "example": 1001
+      }
+    },
+    "query_params": null,
+    "header_params": null,
+    "request_body": {
+      "required": true,
+      "content_type": "application/x-www-form-urlencoded",
+      "schema": {
+        "amount": {
+          "type": "number",
+          "format": "double",
+          "required": true,
+          "minimum": 0,
+          "exclusiveMinimum": true
+        },
+        "payment_method": {
+          "type": "string",
+          "required": false,
+          "default": "CASH"
+        }
+      }
+    },
+    "responses": {
+      "302": {
+        "description": "Payment recorded; redirect to /invoices/{invoice_id} with flash 'Payment recorded SUCCESSFUL'",
+        "headers": {
+          "Location": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      },
+      "400": {
+        "description": "ValidationException/InvalidStateException (invoice not found, invalid status, amount <= 0, amount > remaining balance, invalid payment method)",
+        "content_type": "application/json",
+        "schema": "#/components/schemas/ErrorResponse"
+      },
+      "401": {
+        "description": "No authenticated session (legacy redirects to /login)"
+      },
+      "403": {
+        "description": "Role other than USER (legacy redirects to /forbidden)"
+      },
+      "500": {
+        "description": "Unhandled error, e.g. missing or non-numeric amount",
+        "content_type": "application/json",
+        "schema": "#/components/schemas/ErrorResponse"
+      }
+    }
+  },
+  {
+    "path": "/invoices/{invoice_id}/print",
+    "method": "GET",
+    "operation_id": "printInvoice(HotelReservation.Controllers.FrontDeskController.PrintInvoice.1.long)",
+    "path_params": {
+      "invoice_id": {
+        "type": "integer",
+        "format": "int64",
+        "required": true,
+        "description": "Unique identifier of the invoice to print. Legacy route constraint: {invoice_id:long}."
+      }
+    },
+    "query_params": null,
+    "header_params": null,
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "Printable HTML guest folio (Views/Invoices/Print.cshtml). Legacy returns the view even for a missing invoice's error path via the shared exception filter; see notes.",
+        "content_type": "text/html",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "_note": "No new endpoint JSON file was created. This endpoint already exists in api_contracts.json at line 1991 with the same path and qualified operation id, so generating it again would duplicate it."
+    }
+  },
+  {
+    "path": "/reservations/{reservation_id}/check-out",
+    "method": "POST",
+    "operation_id": "checkOut(HotelReservation.Controllers.FrontDeskController.CheckOut.1.long)",
+    "path_params": {
+      "reservation_id": {
+        "type": "integer",
+        "format": "int64",
+        "required": true,
+        "minimum": 1,
+        "description": "Reservation to check out. Must be in CHECKED_IN status."
+      }
+    },
+    "query_params": null,
+    "header_params": null,
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "Reservation checked out; the generated Invoice is returned",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/Invoice"
+        }
+      },
+      "400": {
+        "description": "ValidationException - reservation not found",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ApiErrorResponse"
+        }
+      },
+      "401": {
+        "description": "No authenticated user (legacy redirected to /login)",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ApiErrorResponse"
+        }
+      },
+      "403": {
+        "description": "Authenticated user lacks USER role (legacy redirected to /forbidden)",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ApiErrorResponse"
+        }
+      },
+      "404": {
+        "description": "No route matches, e.g. reservation_id not a valid int64",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ApiErrorResponse"
+        }
+      },
+      "409": {
+        "description": "InvalidStateException - booking not CHECKED_IN, or invoice already exists",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ApiErrorResponse"
+        }
+      },
+      "500": {
+        "description": "Unhandled server error"
+      }
+    }
+  },
+  {
+    "path": "/reservations/{reservation_id}/check-in",
+    "method": "POST",
+    "operation_id": "checkInReservation(HotelReservation.Controllers.FrontDeskController.CheckIn.1.long)",
+    "path_params": {
+      "reservation_id": {
+        "type": "integer",
+        "format": "int64",
+        "required": true,
+        "description": "Identifier of the reservation to check in. Legacy route constraint {reservation_id:long}."
+      }
+    },
+    "query_params": null,
+    "header_params": null,
+    "request_body": null,
+    "responses": {
+      "302": {
+        "description": "Redirect to /reservations/{reservation_id}. Success flash message 'Checked in'; handled business-rule failures (InvalidStateException / ValidationException) flash the exception message.",
+        "headers": {
+          "Location": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "/reservations/101"
+          }
+        }
+      },
+      "401": {
+        "description": "Unauthenticated. Legacy LoginGateFilter redirects to /login.",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ErrorResponse"
+        }
+      },
+      "403": {
+        "description": "Role not allowed for /reservations routes. Legacy redirects to /forbidden.",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ErrorResponse"
+        }
+      },
+      "404": {
+        "description": "Route did not match (reservation_id is not a valid int64)."
+      },
+      "500": {
+        "description": "Unhandled server error (exceptions other than InvalidStateException / ValidationException).",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ErrorResponse"
+        }
+      }
+    }
+  },
+  {
+    "path": "/invoices/{invoice_id}/payments",
+    "method": "POST",
+    "operation_id": "payInvoice(HotelReservation.Controllers.FrontDeskController.Pay.1.long)",
+    "path_params": {
+      "invoice_id": {
+        "type": "integer",
+        "format": "int64",
+        "required": true,
+        "example": 1001
+      }
+    },
+    "query_params": null,
+    "header_params": null,
+    "request_body": {
+      "required": true,
+      "content_type": "application/x-www-form-urlencoded",
+      "schema": {
+        "amount": {
+          "type": "number",
+          "format": "double",
+          "required": true,
+          "minimum": 0,
+          "exclusiveMinimum": true
+        },
+        "payment_method": {
+          "type": "string",
+          "required": false,
+          "default": "CASH"
+        }
+      }
+    },
+    "responses": {
+      "302": {
+        "description": "Payment recorded; redirect to /invoices/{invoice_id} with flash 'Payment recorded SUCCESSFUL'",
+        "headers": {
+          "Location": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      },
+      "400": {
+        "description": "ValidationException/InvalidStateException (invoice not found, invalid status, amount <= 0, amount > remaining balance, invalid payment method)",
+        "content_type": "application/json",
+        "schema": "#/components/schemas/ErrorResponse"
+      },
+      "401": {
+        "description": "No authenticated session (legacy redirects to /login)"
+      },
+      "403": {
+        "description": "Role other than USER (legacy redirects to /forbidden)"
+      },
+      "500": {
+        "description": "Unhandled error, e.g. missing or non-numeric amount",
+        "content_type": "application/json",
+        "schema": "#/components/schemas/ErrorResponse"
+      }
+    }
+  },
+  {
+    "path": "/{path}",
+    "method": "GET",
+    "operation_id": "checkLoginGate(HotelReservation.Web.LoginGateFilter.OnActionExecuting.1.ActionExecutingContext)",
+    "path_params": {
+      "path": {
+        "type": "string",
+        "required": true,
+        "description": "Requested application path relative to the application root (without query string). Percent-encode multi-segment paths, e.g. admin%2Frooms."
+      }
+    },
+    "query_params": null,
+    "header_params": null,
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "Request passes the login gate: gate disabled via hotel.auth.enabled=false, public path (/login, /logout, /error, /css/*, /js/*, /h2-console*), or the session user's role is allowed. No body is written.",
+        "content_type": "text/plain"
+      },
+      "302": {
+        "description": "Redirected by the login gate. Location is {context}/login for unauthenticated callers (or empty role code), or {context}/forbidden when the role is not allowed for the path.",
+        "headers": {
+          "Location": {
+            "type": "string",
+            "example": "/login"
+          }
+        }
+      },
+      "401": {
+        "description": "Documented for API consistency only. Not returned by the legacy filter, which redirects to /login (302)."
+      },
+      "403": {
+        "description": "Documented for API consistency only. Not returned by the legacy filter, which redirects to /forbidden (302)."
+      },
+      "500": {
+        "description": "Returned when the session user's stored role code is not ADMIN, MANAGER or USER (StatusCodec.ParseRole Enum.Parse throws ArgumentException, unhandled in legacy code).",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ErrorResponse"
+        }
+      }
+    }
+  },
+  {
+    "path": "/api/reservations/{reservation_id}",
+    "method": "GET",
+    "operation_id": "showReservation(HotelReservation.Controllers.FrontDeskController.ShowReservation.1.long)",
+    "path_params": {
+      "reservation_id": {
+        "type": "integer",
+        "format": "int64",
+        "required": true,
+        "description": "Unique numeric identifier of the reservation (legacy route constraint reservation_id:long)"
+      }
+    },
+    "query_params": null,
+    "header_params": null,
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "Reservation found. Returns ReservationDetail: reservation (with guest and room) and invoice (null if none exists yet)",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ReservationDetail"
+        }
+      },
+      "400": {
+        "description": "reservation_id is not a valid 64-bit integer",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ApiError"
+        }
+      },
+      "401": {
+        "description": "No authenticated session",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ApiError"
+        }
+      },
+      "403": {
+        "description": "User not permitted to view this reservation",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ApiError"
+        }
+      },
+      "404": {
+        "description": "Reservation not found (legacy: ValidationException(\"Reservation not found\"))",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ApiError"
+        }
+      },
+      "500": {
+        "description": "Internal server error",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ApiError"
+        }
+      }
+    }
+  },
+  {
+    "path": "/invoices/{invoice_id}/pdf",
+    "method": "GET",
+    "operation_id": "getInvoicePdf(HotelReservation.Controllers.FrontDeskController.Pdf.1.long)",
+    "path_params": null,
+    "query_params": null,
+    "header_params": null,
+    "request_body": null,
+    "responses": {
+      "status": "no_new_endpoint_generated",
+      "reason": "Duplicate. GET /invoices/{invoice_id}/pdf with operationId getInvoicePdf(HotelReservation.Controllers.FrontDeskController.Pdf.1.long) already exists in api_contracts.json (line 2173) and in modernize/target/endpoints/Pdf_invoices_invoice_id_pdf_20260503100000.json. No new file was written.",
+      "legacy_behavior": "FrontDeskController.Pdf (lines 189-202): GET invoices/{invoice_id:long}/pdf. Loads Invoice by id; throws ValidationException('Invoice not found') if missing; loads InvoiceLineItems and Payments for the invoice; calls InvoicePdfGenerator.Generate(invoice, lines, payments) to produce byte[]; returns File(pdf, 'application/pdf', 'invoice-{id}.pdf'). Read-only, no inserts.",
+      "next_steps": "Reply with confirmation if you want a replacement file written to endpoints/ (for example a new timestamped OpenAPI 3.0.3 version of the same endpoint), and whether the existing file should be overwritten or kept."
+    }
+  },
+  {
+    "path": "/reservations/{reservation_id}/check-out",
+    "method": "POST",
+    "operation_id": "checkOut(HotelReservation.Controllers.FrontDeskController.CheckOut.1.long)",
+    "path_params": {
+      "reservation_id": {
+        "type": "integer",
+        "format": "int64",
+        "required": true,
+        "minimum": 1,
+        "description": "Reservation to check out. Must be in CHECKED_IN status."
+      }
+    },
+    "query_params": null,
+    "header_params": null,
+    "request_body": null,
+    "responses": {
+      "200": {
+        "description": "Reservation checked out; the generated Invoice is returned (legacy redirect to /invoices/{invoice_id} with flash 'Checked out. invoice_id={invoice_id}')",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/Invoice"
+        }
+      },
+      "400": {
+        "description": "ValidationException - reservation not found (legacy message 'Reservation not found: {id}')",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ApiErrorResponse"
+        }
+      },
+      "401": {
+        "description": "No authenticated user",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ApiErrorResponse"
+        }
+      },
+      "403": {
+        "description": "Authenticated user lacks the USER role",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ApiErrorResponse"
+        }
+      },
+      "404": {
+        "description": "No route matches, e.g. reservation_id is not a valid int64",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ApiErrorResponse"
+        }
+      },
+      "409": {
+        "description": "InvalidStateException - booking not CHECKED_IN, or invoice already exists for the reservation",
+        "content_type": "application/json",
+        "schema": {
+          "$ref": "#/components/schemas/ApiErrorResponse"
+        }
+      },
+      "500": {
+        "description": "Unhandled server error; transaction rolled back"
+      }
+    }
+  }
+]

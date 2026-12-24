@@ -1,0 +1,39 @@
+public class UserRepository
+    {
+        private readonly HotelDbContext db;
+
+        public UserRepository(HotelDbContext db)
+        {
+            this.db = db;
+        }
+
+        public User FindById(long userId)
+        {
+            return this.db.Users.Find(userId);
+        }
+
+        public User FindByUsername(string username)
+        {
+            return this.db.Users.FirstOrDefault(u => u.Username == username);
+        }
+
+        public List<User> FindAll()
+        {
+            return this.db.Users.OrderBy(u => u.Username).ToList();
+        }
+
+        public long Count()
+        {
+            return this.db.Users.Count();
+        }
+
+        public User Save(User entity)
+        {
+            if (entity.UserId == 0)
+            {
+                this.db.Users.Add(entity);
+            }
+            this.db.SaveChanges();
+            return entity;
+        }
+    }

@@ -1,0 +1,7 @@
+private Paragraph SectionTitle(string text, Font font)
+        {
+            Paragraph p = new Paragraph(text, font);
+            p.SpacingBefore = 4;
+            p.SpacingAfter = 6;
+            return p;
+        }

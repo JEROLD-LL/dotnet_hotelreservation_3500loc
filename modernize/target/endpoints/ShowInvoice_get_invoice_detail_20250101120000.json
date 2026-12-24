@@ -1,0 +1,385 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Hotel Reservation API - Invoices",
+    "description": "Migrated endpoint from the legacy ASP.NET MVC FrontDeskController. Returns the invoice detail view data (invoice, line items, payments and remaining balance) as JSON. Qualified name: HotelReservation.Controllers.FrontDeskController.ShowInvoice.1.long",
+    "version": "1.0.0",
+    "license": {
+      "name": "Proprietary"
+    }
+  },
+  "externalDocs": {
+    "description": "OpenAPI 3.0.3 specification",
+    "url": "https://spec.openapis.org/oas/v3.0.3"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000",
+      "description": "Local development server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Invoices",
+      "description": "Invoice retrieval and billing details"
+    }
+  ],
+  "paths": {
+    "/api/invoices/{invoice_id}": {
+      "get": {
+        "tags": [
+          "Invoices"
+        ],
+        "summary": "Get invoice details",
+        "description": "Retrieves a single invoice together with its line items, its payments and the remaining unpaid balance.\n\n**Legacy behavior:** `FrontDeskController.ShowInvoice` looks up the invoice by id. If no invoice exists, a `ValidationException` with the message `Invoice not found` is raised. Otherwise it loads the invoice line items and payments (both ordered by their ids) and computes the remaining balance as `TotalAmount - sum(successful payments)`, rounded to 2 decimal places.\n\n**Authentication:** requires a valid `HotelStaffSession` cookie.",
+        "operationId": "showInvoice(HotelReservation.Controllers.FrontDeskController.ShowInvoice.1.long)",
+        "parameters": [
+          {
+            "name": "invoice_id",
+            "in": "path",
+            "description": "Unique identifier of the invoice to retrieve.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "example": 1001
+            },
+            "example": 1001
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Invoice found. Returns the invoice, its line items, its payments and the remaining balance.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceDetailResponse"
+                },
+                "example": {
+                  "invoice": {
+                    "invoice_id": 1001,
+                    "reservation_id": 501,
+                    "invoice_date": "2025-01-10",
+                    "subtotal": 300.00,
+                    "tax_amount": 30.00,
+                    "total_amount": 330.00,
+                    "invoice_status": "PARTIALLY_PAID"
+                  },
+                  "lines": [
+                    {
+                      "invoice_line_item_id": 1,
+                      "invoice_id": 1001,
+                      "description": "Room charge - Deluxe King (3 nights)",
+                      "quantity": 3,
+                      "unit_price": 100.00,
+                      "amount": 300.00
+                    }
+                  ],
+                  "payments": [
+                    {
+                      "payment_id": 2001,
+                      "invoice_id": 1001,
+                      "amount": 130.00,
+                      "payment_method": "CASH",
+                      "payment_status": "SUCCESSFUL",
+                      "payment_date": "2025-01-10T14:30:00Z",
+                      "transaction_reference": "TXN-20250110-0001"
+                    }
+                  ],
+                  "remaining": 200.00
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failure. Invoice not found (legacy raises ValidationException with message 'Invoice not found').",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "ValidationException",
+                  "message": "Invoice not found"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized. No valid HotelStaffSession cookie. Legacy application redirects to /login instead of returning 401.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Unauthorized",
+                  "message": "Authentication is required"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. The authenticated user does not have the role required to view invoices. Legacy application redirects to /forbidden instead of returning 403.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Forbidden",
+                  "message": "Insufficient role for this operation"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Invoice not found. Same condition as the 400 response; provided as the REST-style status for a missing resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "NotFound",
+                  "message": "Invoice not found"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error while loading the invoice, its line items, payments or computing the remaining balance.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "InternalServerError",
+                  "message": "An unexpected error occurred"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HotelStaffSession": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "HotelStaffSession": {
+        "type": "apiKey",
+        "description": "Session cookie issued at login for hotel staff. Legacy application uses the HotelStaffSession cookie.",
+        "name": "HotelStaffSession",
+        "in": "cookie"
+      }
+    },
+    "schemas": {
+      "InvoiceDetailResponse": {
+        "type": "object",
+        "description": "Invoice detail data. Mirrors the ViewBag values set by the legacy ShowInvoice action (invoice, lines, payments, remaining).",
+        "required": [
+          "invoice",
+          "lines",
+          "payments",
+          "remaining"
+        ],
+        "properties": {
+          "invoice": {
+            "$ref": "#/components/schemas/Invoice"
+          },
+          "lines": {
+            "type": "array",
+            "description": "Invoice line items ordered by invoice_line_item_id.",
+            "items": {
+              "$ref": "#/components/schemas/InvoiceLineItem"
+            }
+          },
+          "payments": {
+            "type": "array",
+            "description": "Payments recorded against the invoice, ordered by payment_id.",
+            "items": {
+              "$ref": "#/components/schemas/Payment"
+            }
+          },
+          "remaining": {
+            "type": "number",
+            "format": "double",
+            "description": "Remaining unpaid balance: total_amount minus the sum of SUCCESSFUL payments, rounded to 2 decimal places.",
+            "example": 200.00
+          }
+        }
+      },
+      "Invoice": {
+        "type": "object",
+        "required": [
+          "invoice_id",
+          "reservation_id",
+          "invoice_date",
+          "subtotal",
+          "tax_amount",
+          "total_amount",
+          "invoice_status"
+        ],
+        "properties": {
+          "invoice_id": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true,
+            "example": 1001
+          },
+          "reservation_id": {
+            "type": "integer",
+            "format": "int64",
+            "example": 501
+          },
+          "invoice_date": {
+            "type": "string",
+            "format": "date",
+            "example": "2025-01-10"
+          },
+          "subtotal": {
+            "type": "number",
+            "format": "double",
+            "example": 300.00
+          },
+          "tax_amount": {
+            "type": "number",
+            "format": "double",
+            "example": 30.00
+          },
+          "total_amount": {
+            "type": "number",
+            "format": "double",
+            "example": 330.00
+          },
+          "invoice_status": {
+            "type": "string",
+            "maxLength": 32,
+            "description": "Invoice status code, e.g. UNPAID, PARTIALLY_PAID, PAID.",
+            "example": "PARTIALLY_PAID"
+          }
+        }
+      },
+      "InvoiceLineItem": {
+        "type": "object",
+        "required": [
+          "invoice_line_item_id",
+          "invoice_id",
+          "description",
+          "quantity",
+          "unit_price",
+          "amount"
+        ],
+        "properties": {
+          "invoice_line_item_id": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true,
+            "example": 1
+          },
+          "invoice_id": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1001
+          },
+          "description": {
+            "type": "string",
+            "example": "Room charge - Deluxe King (3 nights)"
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32",
+            "example": 3
+          },
+          "unit_price": {
+            "type": "number",
+            "format": "double",
+            "example": 100.00
+          },
+          "amount": {
+            "type": "number",
+            "format": "double",
+            "example": 300.00
+          }
+        }
+      },
+      "Payment": {
+        "type": "object",
+        "required": [
+          "payment_id",
+          "invoice_id",
+          "amount",
+          "payment_method",
+          "payment_status",
+          "payment_date"
+        ],
+        "properties": {
+          "payment_id": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true,
+            "example": 2001
+          },
+          "invoice_id": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1001
+          },
+          "amount": {
+            "type": "number",
+            "format": "double",
+            "example": 130.00
+          },
+          "payment_method": {
+            "type": "string",
+            "maxLength": 40,
+            "example": "CASH"
+          },
+          "payment_status": {
+            "type": "string",
+            "description": "Payment status code, e.g. SUCCESSFUL.",
+            "example": "SUCCESSFUL"
+          },
+          "payment_date": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2025-01-10T14:30:00Z"
+          },
+          "transaction_reference": {
+            "type": "string",
+            "nullable": true,
+            "example": "TXN-20250110-0001"
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": [
+          "error",
+          "message"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "example": "ValidationException"
+          },
+          "message": {
+            "type": "string",
+            "example": "Invoice not found"
+          }
+        }
+      }
+    }
+  },
+  "security": [
+    {
+      "HotelStaffSession": []
+    }
+  ]
+}

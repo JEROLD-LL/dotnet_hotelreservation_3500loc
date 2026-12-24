@@ -1,0 +1,62 @@
+@using System.Collections.Generic
+@using HotelReservation.Domain
+@{
+    ViewBag.Title = "Rooms · Hotel Reservation";
+    IList<Room> items = ViewBag.items as IList<Room> ?? new List<Room>();
+    IList<RoomType> roomTypes = ViewBag.roomTypes as IList<RoomType> ?? new List<RoomType>();
+    string[] statuses = ViewBag.statuses as string[] ?? new string[0];
+}
+<header class="hero">
+    <p class="kicker">FR-002 · Room inventory</p>
+    <h1>Physical rooms, today’s status.</h1>
+    <p class="lede">OCCUPIED still allows a future stay if dates do not overlap. MAINTENANCE and OUT_OF_SERVICE cannot be booked.</p>
+</header>
+<div class="split">
+    <form class="panel grid-form" method="post" action="/admin/rooms">
+        <div class="full"><h3>Add a room</h3></div>
+        <div class="full">
+            <label>Type <span class="hint">room_type_id</span></label>
+            <select name="room_type_id">
+                @foreach (RoomType t in roomTypes)
+                {
+                    <option value="@t.RoomTypeId">@t.Name</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label>Number <span class="hint">room_number</span></label>
+            <input name="room_number" required="required" placeholder="101" />
+        </div>
+        <div>
+            <label>Floor</label>
+            <input name="floor" type="number" value="1" />
+        </div>
+        <div class="full">
+            <label>Status <span class="hint">room_status</span></label>
+            <select name="room_status">
+                @foreach (string s in statuses)
+                {
+                    <option value="@s">@s</option>
+                }
+            </select>
+        </div>
+        <div class="full"><button class="role" type="submit">Save room</button></div>
+    </form>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Id</th><th>Number</th><th>Type</th><th>Floor</th><th>Status</th></tr></thead>
+            <tbody>
+            @foreach (Room i in items)
+            {
+                <tr>
+                    <td>@i.RoomId</td>
+                    <td>@i.RoomNumber</td>
+                    <td>@(i.RoomType != null ? i.RoomType.Name : "")</td>
+                    <td>@i.Floor</td>
+                    <td><span class="pill st-@i.RoomStatus">@i.RoomStatus</span></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

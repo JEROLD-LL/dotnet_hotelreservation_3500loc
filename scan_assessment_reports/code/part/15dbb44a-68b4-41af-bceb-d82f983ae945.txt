@@ -1,0 +1,4 @@
+public List<User> FindAll()
+        {
+            return this.db.Users.OrderBy(u => u.Username).ToList();
+        }

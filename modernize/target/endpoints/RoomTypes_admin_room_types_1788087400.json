@@ -1,0 +1,143 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Hotel Reservation API",
+    "description": "Migrated API for the Hotel Reservation monolith. This document currently describes the admin master-data endpoint for room types.\n\n**Source:** `HotelReservation.Controllers.AdminController.RoomTypes.0` (legacy ASP.NET MVC, .NET Framework 4).",
+    "version": "1.0.0",
+    "license": {
+      "name": "Proprietary"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000",
+      "description": "Local development server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Admin Room Types",
+      "description": "Admin master-data operations for room types (catalogue of room types used by quotes and availability)."
+    }
+  ],
+  "paths": {
+    "/admin/room-types": {
+      "summary": "Room types catalogue",
+      "description": "Admin resource representing the room type catalogue.",
+      "get": {
+        "tags": [
+          "Admin Room Types"
+        ],
+        "summary": "List all room types",
+        "description": "Returns every room type in the catalogue, ordered by `roomTypeId` ascending.\n\nLegacy behaviour: `AdminController.RoomTypes()` loaded the list through `App.MasterData.ListRoomTypes()` (which delegates to `RoomTypeRepository.FindAll()`, i.e. `db.RoomTypes.OrderBy(t => t.RoomTypeId).ToList()`) and rendered the `RoomTypes` Razor view. In the migrated API the same list is returned as JSON. No request input is accepted and the operation has no side effects.",
+        "operationId": "getAdminRoomTypes(HotelReservation.Controllers.AdminController.RoomTypes.0)",
+        "responses": {
+          "200": {
+            "description": "The list of room types, ordered by roomTypeId. An empty array is returned when no room types exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RoomType"
+                  }
+                },
+                "example": [
+                  {
+                    "roomTypeId": 1,
+                    "name": "Deluxe",
+                    "description": "King bed, extra space",
+                    "capacity": 2,
+                    "baseRate": 150.00
+                  },
+                  {
+                    "roomTypeId": 2,
+                    "name": "Family Suite",
+                    "description": "Two queen beds, sitting area",
+                    "capacity": 4,
+                    "baseRate": 220.50
+                  }
+                ]
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error while reading room types from the data store.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "message": "An unexpected error occurred while retrieving room types."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "RoomType": {
+        "type": "object",
+        "description": "A room type in the catalogue (legacy domain entity `HotelReservation.Domain.RoomType`).",
+        "required": [
+          "roomTypeId",
+          "name",
+          "description",
+          "capacity",
+          "baseRate"
+        ],
+        "properties": {
+          "roomTypeId": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true,
+            "description": "Unique identifier of the room type (legacy column `room_type_id`, identity-generated).",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Display name of the room type (legacy column `name`, required).",
+            "example": "Deluxe"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Free-text description of the room type (legacy column `description`, required).",
+            "example": "King bed, extra space"
+          },
+          "capacity": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Guest capacity of the room type (legacy column `capacity`).",
+            "example": 2
+          },
+          "baseRate": {
+            "type": "number",
+            "format": "double",
+            "description": "Base nightly rate of the room type (legacy column `base_rate`, decimal).",
+            "example": 150.00
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "description": "Generic error payload returned for failed requests.",
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message.",
+            "example": "An unexpected error occurred."
+          }
+        }
+      }
+    }
+  }
+}

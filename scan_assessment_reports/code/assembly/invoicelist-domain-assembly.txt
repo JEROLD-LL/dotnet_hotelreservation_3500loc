@@ -1,0 +1,27 @@
+
+==================================================
+Part: InvoiceListController (CTRL-162)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/InvoiceListController.cs
+==================================================
+public class InvoiceListController : HotelController
+    {
+        [HttpGet]
+        [Route("invoices")]
+        public ActionResult List()
+        {
+            List<Invoice> invoices = App.Invoices.FindAll();
+            List<InvoiceRow> rows = new List<InvoiceRow>();
+            int i;
+            for (i = 0; i < invoices.Count; i++)
+            {
+                Invoice invoice = invoices[i];
+                InvoiceRow row = new InvoiceRow();
+                row.Invoice = invoice;
+                row.Remaining = App.Billing.RemainingBalance(invoice);
+                rows.Add(row);
+            }
+            ViewBag.rows = rows;
+            return View("~/Views/Invoices/Index.cshtml");
+        }
+    }

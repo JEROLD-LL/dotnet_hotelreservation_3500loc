@@ -1,0 +1,4 @@
+public void SetClock(DateTime utcInstant)
+        {
+            this.fixedUtc = DateTime.SpecifyKind(utcInstant, DateTimeKind.Utc);
+        }

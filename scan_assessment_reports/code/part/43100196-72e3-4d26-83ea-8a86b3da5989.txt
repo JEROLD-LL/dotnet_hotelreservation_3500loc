@@ -1,0 +1,15 @@
+[Test]
+        public void PaymentPartialThenPaid()
+        {
+            Invoice invoice = this.app.CheckIn.ProcessCheckOut(StayCheckedIn().ReservationId);
+            decimal remaining = this.app.Billing.RemainingBalance(invoice);
+            decimal half = PricingBreakdown.Round2(remaining / 2m);
+            Payment first = this.app.Billing.RecordPayment(invoice.InvoiceId, half, "CASH");
+            Assert.AreEqual(PaymentStatus.SUCCESSFUL, first.PaymentStatus);
+            Assert.AreEqual(InvoiceStatus.PARTIALLY_PAID, this.app.Invoices.FindById(invoice.InvoiceId).InvoiceStatus);
+            decimal rest = this.app.Billing.RemainingBalance(this.app.Invoices.FindById(invoice.InvoiceId));
+            Payment second = this.app.Billing.RecordPayment(invoice.InvoiceId, rest, "CARD");
+            Assert.AreEqual(PaymentStatus.SUCCESSFUL, second.PaymentStatus);
+            Assert.AreEqual(0, this.app.Billing.RemainingBalance(this.app.Invoices.FindById(invoice.InvoiceId)).CompareTo(0m));
+            Assert.AreEqual(InvoiceStatus.PAID, this.app.Invoices.FindById(invoice.InvoiceId).InvoiceStatus);
+        }

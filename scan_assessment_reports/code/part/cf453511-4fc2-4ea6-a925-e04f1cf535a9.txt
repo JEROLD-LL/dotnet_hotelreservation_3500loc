@@ -1,0 +1,4 @@
+public bool ExistsByReservationId(long reservationId)
+        {
+            return this.db.Invoices.Any(i => i.ReservationId == reservationId);
+        }

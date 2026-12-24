@@ -1,0 +1,14 @@
+protected long? FormLong(string name)
+        {
+            string text = Request[name];
+            if (string.IsNullOrEmpty(text))
+            {
+                return null;
+            }
+            long value;
+            if (long.TryParse(text, out value))
+            {
+                return value;
+            }
+            return null;
+        }

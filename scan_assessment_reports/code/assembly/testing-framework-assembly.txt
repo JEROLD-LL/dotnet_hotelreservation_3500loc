@@ -1,0 +1,1647 @@
+
+==================================================
+Part: CanonicalValidatorsTest (TEST-001)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/CanonicalValidatorsTest.cs
+==================================================
+[TestFixture]
+    public class CanonicalValidatorsTest
+    {
+        [Test]
+        public void StayDatesMustHaveCheckoutAfterCheckin()
+        {
+            CanonicalValidators.RequireStayDates(new DateTime(2026, 8, 22), new DateTime(2026, 8, 24));
+            Assert.Throws<ValidationException>(delegate
+            {
+                CanonicalValidators.RequireStayDates(new DateTime(2026, 8, 24), new DateTime(2026, 8, 22));
+            });
+            Assert.Throws<ValidationException>(delegate
+            {
+                CanonicalValidators.RequireStayDates(new DateTime(2026, 8, 22), new DateTime(2026, 8, 22));
+            });
+        }
+
+        [Test]
+        public void ReservationOverlapMatchesLockedFormula()
+        {
+            DateTime existingIn = new DateTime(2026, 8, 22);
+            DateTime existingOut = new DateTime(2026, 8, 24);
+            Assert.IsTrue(CanonicalValidators.ReservationOverlap(existingIn, existingOut, new DateTime(2026, 8, 23), new DateTime(2026, 8, 25)));
+            Assert.IsFalse(CanonicalValidators.ReservationOverlap(existingIn, existingOut, new DateTime(2026, 8, 24), new DateTime(2026, 8, 26)));
+        }
+
+        [Test]
+        public void DiscountAndCapacityAndEmail()
+        {
+            CanonicalValidators.RequireDiscountPercent(10m);
+            Assert.Throws<ValidationException>(delegate { CanonicalValidators.RequireDiscountPercent(101m); });
+            CanonicalValidators.RequirePositiveCapacity(1);
+            Assert.Throws<ValidationException>(delegate { CanonicalValidators.RequirePositiveCapacity(0); });
+            CanonicalValidators.RequireEmail("ada@example.com");
+            Assert.Throws<ValidationException>(delegate { CanonicalValidators.RequireEmail("no-at"); });
+        }
+
+        [Test]
+        public void PaymentAmountAndMethod()
+        {
+            CanonicalValidators.RequirePositiveAmount(1m);
+            Assert.Throws<ValidationException>(delegate { CanonicalValidators.RequirePositiveAmount(0m); });
+            Assert.AreEqual("CASH", CanonicalValidators.RequirePaymentMethod(null));
+            Assert.AreEqual("CARD", CanonicalValidators.RequirePaymentMethod(" CARD "));
+        }
+
+        [Test]
+        public void NightsIsWholeDayDifference()
+        {
+            Assert.AreEqual(2, CanonicalValidators.Nights(new DateTime(2026, 8, 22), new DateTime(2026, 8, 24)));
+        }
+    }
+
+==================================================
+Part: StayDatesMustHaveCheckoutAfterCheckin (TEST-002)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/CanonicalValidatorsTest.cs
+==================================================
+[Test]
+        public void StayDatesMustHaveCheckoutAfterCheckin()
+        {
+            CanonicalValidators.RequireStayDates(new DateTime(2026, 8, 22), new DateTime(2026, 8, 24));
+            Assert.Throws<ValidationException>(delegate
+            {
+                CanonicalValidators.RequireStayDates(new DateTime(2026, 8, 24), new DateTime(2026, 8, 22));
+            });
+            Assert.Throws<ValidationException>(delegate
+            {
+                CanonicalValidators.RequireStayDates(new DateTime(2026, 8, 22), new DateTime(2026, 8, 22));
+            });
+        }
+
+==================================================
+Part: ReservationOverlapMatchesLockedFormula (UI-003)
+Type: ui_screen
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/CanonicalValidatorsTest.cs
+==================================================
+[Test]
+        public void ReservationOverlapMatchesLockedFormula()
+        {
+            DateTime existingIn = new DateTime(2026, 8, 22);
+            DateTime existingOut = new DateTime(2026, 8, 24);
+            Assert.IsTrue(CanonicalValidators.ReservationOverlap(existingIn, existingOut, new DateTime(2026, 8, 23), new DateTime(2026, 8, 25)));
+            Assert.IsFalse(CanonicalValidators.ReservationOverlap(existingIn, existingOut, new DateTime(2026, 8, 24), new DateTime(2026, 8, 26)));
+        }
+
+==================================================
+Part: DiscountAndCapacityAndEmail (TEST-004)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/CanonicalValidatorsTest.cs
+==================================================
+[Test]
+        public void DiscountAndCapacityAndEmail()
+        {
+            CanonicalValidators.RequireDiscountPercent(10m);
+            Assert.Throws<ValidationException>(delegate { CanonicalValidators.RequireDiscountPercent(101m); });
+            CanonicalValidators.RequirePositiveCapacity(1);
+            Assert.Throws<ValidationException>(delegate { CanonicalValidators.RequirePositiveCapacity(0); });
+            CanonicalValidators.RequireEmail("ada@example.com");
+            Assert.Throws<ValidationException>(delegate { CanonicalValidators.RequireEmail("no-at"); });
+        }
+
+==================================================
+Part: PaymentAmountAndMethod (TEST-005)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/CanonicalValidatorsTest.cs
+==================================================
+[Test]
+        public void PaymentAmountAndMethod()
+        {
+            CanonicalValidators.RequirePositiveAmount(1m);
+            Assert.Throws<ValidationException>(delegate { CanonicalValidators.RequirePositiveAmount(0m); });
+            Assert.AreEqual("CASH", CanonicalValidators.RequirePaymentMethod(null));
+            Assert.AreEqual("CARD", CanonicalValidators.RequirePaymentMethod(" CARD "));
+        }
+
+==================================================
+Part: NightsIsWholeDayDifference (TEST-006)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/CanonicalValidatorsTest.cs
+==================================================
+[Test]
+        public void NightsIsWholeDayDifference()
+        {
+            Assert.AreEqual(2, CanonicalValidators.Nights(new DateTime(2026, 8, 22), new DateTime(2026, 8, 24)));
+        }
+
+==================================================
+Part: TestHarness (TEST-007)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/TestHarness.cs
+==================================================
+public static class TestHarness
+    {
+        public static string ConnectionString()
+        {
+            return ConnectionSettings.Resolve();
+        }
+
+        public static string SqlFolder()
+        {
+            string dir = TestContextDir();
+            int i;
+            for (i = 0; i < 8; i++)
+            {
+                string candidate = Path.Combine(dir, "HotelReservation", "Sql");
+                if (File.Exists(Path.Combine(candidate, "schema.sql")))
+                {
+                    return candidate;
+                }
+                string sibling = Path.Combine(dir, "Sql");
+                if (File.Exists(Path.Combine(sibling, "schema.sql")))
+                {
+                    return sibling;
+                }
+                DirectoryInfo parent = Directory.GetParent(dir);
+                if (parent == null)
+                {
+                    break;
+                }
+                dir = parent.FullName;
+            }
+            throw new DirectoryNotFoundException("Could not locate HotelReservation/Sql");
+        }
+
+        public static void EnsureSchema()
+        {
+            string cs = ConnectionString();
+            SchemaBootstrap.EnsureDatabase(cs);
+            SchemaBootstrap.ExecuteFile(cs, Path.Combine(SqlFolder(), "schema.sql"));
+            SchemaBootstrap.ExecuteFile(cs, Path.Combine(SqlFolder(), "seed.sql"));
+        }
+
+        public static void ClearOperationalData()
+        {
+            using (SqlConnection conn = new SqlConnection(ConnectionString()))
+            {
+                conn.Open();
+                using (SqlCommand cmd = conn.CreateCommand())
+                {
+                    cmd.CommandText =
+                        "DELETE FROM dbo.Payment; " +
+                        "DELETE FROM dbo.InvoiceLineItem; " +
+                        "DELETE FROM dbo.Invoice; " +
+                        "DELETE FROM dbo.Reservation;";
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }
+
+        private static string TestContextDir()
+        {
+            return AppDomain.CurrentDomain.BaseDirectory;
+        }
+    }
+
+==================================================
+Part: SqlFolder (PRT-009)
+Type: module
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/TestHarness.cs
+==================================================
+public static string SqlFolder()
+        {
+            string dir = TestContextDir();
+            int i;
+            for (i = 0; i < 8; i++)
+            {
+                string candidate = Path.Combine(dir, "HotelReservation", "Sql");
+                if (File.Exists(Path.Combine(candidate, "schema.sql")))
+                {
+                    return candidate;
+                }
+                string sibling = Path.Combine(dir, "Sql");
+                if (File.Exists(Path.Combine(sibling, "schema.sql")))
+                {
+                    return sibling;
+                }
+                DirectoryInfo parent = Directory.GetParent(dir);
+                if (parent == null)
+                {
+                    break;
+                }
+                dir = parent.FullName;
+            }
+            throw new DirectoryNotFoundException("Could not locate HotelReservation/Sql");
+        }
+
+==================================================
+Part: TestContextDir (TEST-012)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/TestHarness.cs
+==================================================
+private static string TestContextDir()
+        {
+            return AppDomain.CurrentDomain.BaseDirectory;
+        }
+
+==================================================
+Part: CanonicalWorkflowTest (TEST-013)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/CanonicalWorkflowTest.cs
+==================================================
+[TestFixture]
+    public class CanonicalWorkflowTest
+    {
+        private HotelApp app;
+        private RoomType standard;
+        private Room availableRoom;
+        private Room occupiedRoom;
+        private Room maintenanceRoom;
+        private RatePlan rack;
+        private Guest guest;
+        private Guest guestTwo;
+        private static int seq;
+
+        [OneTimeSetUp]
+        public void CreateDatabase()
+        {
+            TestHarness.EnsureSchema();
+        }
+
+        [SetUp]
+        public void Seed()
+        {
+            TestHarness.ClearOperationalData();
+            this.app = new HotelApp(new HotelDbContext(TestHarness.ConnectionString()));
+            seq++;
+            string tag = seq.ToString();
+            this.standard = new RoomType();
+            this.standard.Name = "Standard-" + tag;
+            this.standard.Description = "Queen";
+            this.standard.Capacity = 2;
+            this.standard.BaseRate = 100.00m;
+            this.standard = this.app.MasterData.SaveRoomType(this.standard);
+
+            this.availableRoom = Room("A" + tag, RoomStatus.AVAILABLE);
+            this.occupiedRoom = Room("O" + tag, RoomStatus.OCCUPIED);
+            this.maintenanceRoom = Room("M" + tag, RoomStatus.MAINTENANCE);
+
+            this.rack = new RatePlan();
+            this.rack.RoomType = this.standard;
+            this.rack.RoomTypeId = this.standard.RoomTypeId;
+            this.rack.Name = "Rack-" + tag;
+            this.rack.Description = "No discount";
+            this.rack.DiscountPercentage = 0m;
+            this.rack = this.app.MasterData.SaveRatePlan(this.rack);
+
+            this.guest = Guest("Ada" + tag, "Lovelace");
+            this.guestTwo = Guest("Grace" + tag, "Hopper");
+            this.app.BusinessDate.SetClock(new DateTime(2026, 8, 22, 10, 0, 0, DateTimeKind.Utc));
+        }
+
+        [TearDown]
+        public void DisposeApp()
+        {
+            if (this.app != null)
+            {
+                this.app.Dispose();
+            }
+        }
+
+        [Test]
+        public void OverlapRejectsActiveStay()
+        {
+            this.app.ReservationsSvc.CreateReservation(this.guest.GuestId, this.availableRoom.RoomId, this.rack.RatePlanId,
+                new DateTime(2026, 8, 22), new DateTime(2026, 8, 24));
+            Assert.Throws<ValidationException>(delegate
+            {
+                this.app.ReservationsSvc.CreateReservation(this.guestTwo.GuestId, this.availableRoom.RoomId,
+                    this.rack.RatePlanId, new DateTime(2026, 8, 23), new DateTime(2026, 8, 25));
+            });
+        }
+
+        [Test]
+        public void OccupiedRoomCanBeBookedForNonOverlappingFutureStay()
+        {
+            this.app.ReservationsSvc.CreateReservation(this.guest.GuestId, this.occupiedRoom.RoomId, this.rack.RatePlanId,
+                new DateTime(2026, 8, 10), new DateTime(2026, 8, 21));
+            List<Room> rooms = this.app.Availability.CheckAvailability(this.standard.RoomTypeId,
+                new DateTime(2026, 8, 22), new DateTime(2026, 8, 24));
+            bool found = false;
+            int i;
+            for (i = 0; i < rooms.Count; i++)
+            {
+                if (rooms[i].RoomId == this.occupiedRoom.RoomId)
+                {
+                    found = true;
+                }
+            }
+            Assert.IsTrue(found);
+            Reservation created = this.app.ReservationsSvc.CreateReservation(this.guestTwo.GuestId, this.occupiedRoom.RoomId,
+                this.rack.RatePlanId, new DateTime(2026, 8, 22), new DateTime(2026, 8, 24));
+            Assert.AreEqual(BookingStatus.PENDING, created.BookingStatus);
+        }
+
+        [Test]
+        public void MaintenanceRoomNeverOfferedOrBooked()
+        {
+            List<Room> rooms = this.app.Availability.CheckAvailability(this.standard.RoomTypeId,
+                new DateTime(2026, 8, 22), new DateTime(2026, 8, 24));
+            int i;
+            for (i = 0; i < rooms.Count; i++)
+            {
+                Assert.AreNotEqual(this.maintenanceRoom.RoomId, rooms[i].RoomId);
+            }
+            Assert.Throws<ValidationException>(delegate
+            {
+                this.app.ReservationsSvc.CreateReservation(this.guest.GuestId, this.maintenanceRoom.RoomId,
+                    this.rack.RatePlanId, new DateTime(2026, 8, 22), new DateTime(2026, 8, 24));
+            });
+        }
+
+        [Test]
+        public void ConfirmCancelAndIllegalTransitionsThrowInvalidStateException()
+        {
+            Reservation pending = this.app.ReservationsSvc.CreateReservation(this.guest.GuestId, this.availableRoom.RoomId,
+                this.rack.RatePlanId, new DateTime(2026, 8, 22), new DateTime(2026, 8, 24));
+            Assert.Throws<InvalidStateException>(delegate
+            {
+                this.app.CheckIn.ProcessCheckIn(pending.ReservationId);
+            });
+            Reservation confirmed = this.app.ReservationsSvc.ConfirmReservation(pending.ReservationId);
+            Assert.AreEqual(BookingStatus.CONFIRMED, confirmed.BookingStatus);
+            Assert.Throws<InvalidStateException>(delegate
+            {
+                this.app.ReservationsSvc.ConfirmReservation(confirmed.ReservationId);
+            });
+            Reservation cancelled = this.app.ReservationsSvc.CancelReservation(confirmed.ReservationId);
+            Assert.AreEqual(BookingStatus.CANCELLED, cancelled.BookingStatus);
+            Assert.Throws<InvalidStateException>(delegate
+            {
+                this.app.ReservationsSvc.CancelReservation(cancelled.ReservationId);
+            });
+        }
+
+        [Test]
+        public void CheckInRequiresAvailableRoomAndBusinessDateWindow()
+        {
+            Reservation reservation = this.app.ReservationsSvc.CreateReservation(this.guest.GuestId, this.availableRoom.RoomId,
+                this.rack.RatePlanId, new DateTime(2026, 8, 22), new DateTime(2026, 8, 24));
+            this.app.ReservationsSvc.ConfirmReservation(reservation.ReservationId);
+            this.app.BusinessDate.SetClock(new DateTime(2026, 8, 21, 10, 0, 0, DateTimeKind.Utc));
+            Assert.Throws<InvalidStateException>(delegate
+            {
+                this.app.CheckIn.ProcessCheckIn(reservation.ReservationId);
+            });
+            this.app.BusinessDate.SetClock(new DateTime(2026, 8, 22, 10, 0, 0, DateTimeKind.Utc));
+            Reservation inHouse = this.app.CheckIn.ProcessCheckIn(reservation.ReservationId);
+            Assert.AreEqual(BookingStatus.CHECKED_IN, inHouse.BookingStatus);
+            Assert.AreEqual(RoomStatus.OCCUPIED, this.app.Rooms.FindById(this.availableRoom.RoomId).RoomStatus);
+        }
+
+        [Test]
+        public void CheckOutCreatesSingleInvoiceAndSecondCallFails()
+        {
+            Reservation reservation = StayCheckedIn();
+            Invoice invoice = this.app.CheckIn.ProcessCheckOut(reservation.ReservationId);
+            Assert.AreEqual(InvoiceStatus.UNPAID, invoice.InvoiceStatus);
+            Assert.AreEqual(reservation.ReservationId, invoice.ReservationId);
+            Assert.IsTrue(invoice.LineItems.Count >= 2);
+            List<InvoiceLineItem> lines = new List<InvoiceLineItem>(invoice.LineItems);
+            string lastDesc = lines[lines.Count - 1].Description;
+            Assert.AreEqual("Tax", lastDesc);
+            Assert.Throws<InvalidStateException>(delegate
+            {
+                this.app.Billing.GenerateInvoice(reservation.ReservationId);
+            });
+            Assert.AreEqual(RoomStatus.AVAILABLE, this.app.Rooms.FindById(this.availableRoom.RoomId).RoomStatus);
+        }
+
+        [Test]
+        public void PaymentPartialThenPaid()
+        {
+            Invoice invoice = this.app.CheckIn.ProcessCheckOut(StayCheckedIn().ReservationId);
+            decimal remaining = this.app.Billing.RemainingBalance(invoice);
+            decimal half = PricingBreakdown.Round2(remaining / 2m);
+            Payment first = this.app.Billing.RecordPayment(invoice.InvoiceId, half, "CASH");
+            Assert.AreEqual(PaymentStatus.SUCCESSFUL, first.PaymentStatus);
+            Assert.AreEqual(InvoiceStatus.PARTIALLY_PAID, this.app.Invoices.FindById(invoice.InvoiceId).InvoiceStatus);
+            decimal rest = this.app.Billing.RemainingBalance(this.app.Invoices.FindById(invoice.InvoiceId));
+            Payment second = this.app.Billing.RecordPayment(invoice.InvoiceId, rest, "CARD");
+            Assert.AreEqual(PaymentStatus.SUCCESSFUL, second.PaymentStatus);
+            Assert.AreEqual(0, this.app.Billing.RemainingBalance(this.app.Invoices.FindById(invoice.InvoiceId)).CompareTo(0m));
+            Assert.AreEqual(InvoiceStatus.PAID, this.app.Invoices.FindById(invoice.InvoiceId).InvoiceStatus);
+        }
+
+        [Test]
+        public void OverpayInsertsNoPaymentRow()
+        {
+            Invoice invoice = this.app.CheckIn.ProcessCheckOut(StayCheckedIn().ReservationId);
+            int before = this.app.Payments.FindByInvoiceId(invoice.InvoiceId).Count;
+            decimal tooMuch = invoice.TotalAmount + 10.00m;
+            Assert.Throws<ValidationException>(delegate
+            {
+                this.app.Billing.RecordPayment(invoice.InvoiceId, tooMuch, "CARD");
+            });
+            int after = this.app.Payments.FindByInvoiceId(invoice.InvoiceId).Count;
+            Assert.AreEqual(before, after);
+            Assert.AreEqual(InvoiceStatus.UNPAID, this.app.Invoices.FindById(invoice.InvoiceId).InvoiceStatus);
+        }
+
+        [Test]
+        public void PricingUsesTaxTenPercentAndAverageNightlyRate()
+        {
+            PricingBreakdown breakdown = this.app.Pricing.CalculateReservationPrice(
+                this.standard.RoomTypeId, this.rack.RatePlanId,
+                new DateTime(2026, 8, 22), new DateTime(2026, 8, 24));
+            Assert.AreEqual(2, breakdown.Nights);
+            Assert.AreEqual(200.00m, breakdown.Subtotal);
+            Assert.AreEqual(20.00m, breakdown.TaxAmount);
+            Assert.AreEqual(220.00m, breakdown.TotalAmount);
+            Assert.AreEqual(100.00m, breakdown.NightlyRate);
+        }
+
+        [Test]
+        public void SeasonalWindowsMustNotOverlapOnPersist()
+        {
+            SeasonalRate a = new SeasonalRate();
+            a.RoomType = this.standard;
+            a.RoomTypeId = this.standard.RoomTypeId;
+            a.StartDate = new DateTime(2026, 12, 20);
+            a.EndDate = new DateTime(2026, 12, 31);
+            a.RateMultiplier = 1.25m;
+            this.app.MasterData.SaveSeasonalRate(a);
+            SeasonalRate b = new SeasonalRate();
+            b.RoomType = this.standard;
+            b.RoomTypeId = this.standard.RoomTypeId;
+            b.StartDate = new DateTime(2026, 12, 25);
+            b.EndDate = new DateTime(2027, 1, 2);
+            b.RateMultiplier = 1.40m;
+            Assert.Throws<ValidationException>(delegate
+            {
+                this.app.MasterData.SaveSeasonalRate(b);
+            });
+        }
+
+        [Test]
+        public void PdfDoesNotInsertASecondInvoice()
+        {
+            Invoice invoice = this.app.CheckIn.ProcessCheckOut(StayCheckedIn().ReservationId);
+            int before = this.app.Invoices.FindAll().Count;
+            byte[] pdf = this.app.Pdf.Generate(
+                this.app.Invoices.FindById(invoice.InvoiceId),
+                this.app.InvoiceLines.FindByInvoiceId(invoice.InvoiceId),
+                this.app.Payments.FindByInvoiceId(invoice.InvoiceId));
+            Assert.IsTrue(pdf.Length > 100);
+            Assert.AreEqual(before, this.app.Invoices.FindAll().Count);
+        }
+
+        private Reservation StayCheckedIn()
+        {
+            Reservation reservation = this.app.ReservationsSvc.CreateReservation(this.guest.GuestId, this.availableRoom.RoomId,
+                this.rack.RatePlanId, new DateTime(2026, 8, 22), new DateTime(2026, 8, 24));
+            this.app.ReservationsSvc.ConfirmReservation(reservation.ReservationId);
+            this.app.BusinessDate.SetClock(new DateTime(2026, 8, 22, 10, 0, 0, DateTimeKind.Utc));
+            return this.app.CheckIn.ProcessCheckIn(reservation.ReservationId);
+        }
+
+        private Room Room(string number, RoomStatus status)
+        {
+            Room room = new Room();
+            room.RoomType = this.standard;
+            room.RoomTypeId = this.standard.RoomTypeId;
+            room.RoomNumber = number;
+            room.Floor = 1;
+            room.RoomStatus = status;
+            return this.app.MasterData.SaveRoom(room);
+        }
+
+        private Guest Guest(string first, string last)
+        {
+            Guest g = new Guest();
+            g.FirstName = first;
+            g.LastName = last;
+            g.Email = first.ToLowerInvariant() + "@example.com";
+            g.Phone = "555";
+            g.Address = "1 Main";
+            return this.app.MasterData.SaveGuest(g);
+        }
+    }
+
+==================================================
+Part: CreateDatabase (REPO-014)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/CanonicalWorkflowTest.cs
+==================================================
+[OneTimeSetUp]
+        public void CreateDatabase()
+        {
+            TestHarness.EnsureSchema();
+        }
+
+==================================================
+Part: Seed (TEST-015)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/CanonicalWorkflowTest.cs
+==================================================
+[SetUp]
+        public void Seed()
+        {
+            TestHarness.ClearOperationalData();
+            this.app = new HotelApp(new HotelDbContext(TestHarness.ConnectionString()));
+            seq++;
+            string tag = seq.ToString();
+            this.standard = new RoomType();
+            this.standard.Name = "Standard-" + tag;
+            this.standard.Description = "Queen";
+            this.standard.Capacity = 2;
+            this.standard.BaseRate = 100.00m;
+            this.standard = this.app.MasterData.SaveRoomType(this.standard);
+
+            this.availableRoom = Room("A" + tag, RoomStatus.AVAILABLE);
+            this.occupiedRoom = Room("O" + tag, RoomStatus.OCCUPIED);
+            this.maintenanceRoom = Room("M" + tag, RoomStatus.MAINTENANCE);
+
+            this.rack = new RatePlan();
+            this.rack.RoomType = this.standard;
+            this.rack.RoomTypeId = this.standard.RoomTypeId;
+            this.rack.Name = "Rack-" + tag;
+            this.rack.Description = "No discount";
+            this.rack.DiscountPercentage = 0m;
+            this.rack = this.app.MasterData.SaveRatePlan(this.rack);
+
+            this.guest = Guest("Ada" + tag, "Lovelace");
+            this.guestTwo = Guest("Grace" + tag, "Hopper");
+            this.app.BusinessDate.SetClock(new DateTime(2026, 8, 22, 10, 0, 0, DateTimeKind.Utc));
+        }
+
+==================================================
+Part: DisposeApp (TEST-016)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/CanonicalWorkflowTest.cs
+==================================================
+[TearDown]
+        public void DisposeApp()
+        {
+            if (this.app != null)
+            {
+                this.app.Dispose();
+            }
+        }
+
+==================================================
+Part: OverlapRejectsActiveStay (TEST-017)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/CanonicalWorkflowTest.cs
+==================================================
+[Test]
+        public void OverlapRejectsActiveStay()
+        {
+            this.app.ReservationsSvc.CreateReservation(this.guest.GuestId, this.availableRoom.RoomId, this.rack.RatePlanId,
+                new DateTime(2026, 8, 22), new DateTime(2026, 8, 24));
+            Assert.Throws<ValidationException>(delegate
+            {
+                this.app.ReservationsSvc.CreateReservation(this.guestTwo.GuestId, this.availableRoom.RoomId,
+                    this.rack.RatePlanId, new DateTime(2026, 8, 23), new DateTime(2026, 8, 25));
+            });
+        }
+
+==================================================
+Part: OccupiedRoomCanBeBookedForNonOverlappingFutureStay (TEST-018)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/CanonicalWorkflowTest.cs
+==================================================
+[Test]
+        public void OccupiedRoomCanBeBookedForNonOverlappingFutureStay()
+        {
+            this.app.ReservationsSvc.CreateReservation(this.guest.GuestId, this.occupiedRoom.RoomId, this.rack.RatePlanId,
+                new DateTime(2026, 8, 10), new DateTime(2026, 8, 21));
+            List<Room> rooms = this.app.Availability.CheckAvailability(this.standard.RoomTypeId,
+                new DateTime(2026, 8, 22), new DateTime(2026, 8, 24));
+            bool found = false;
+            int i;
+            for (i = 0; i < rooms.Count; i++)
+            {
+                if (rooms[i].RoomId == this.occupiedRoom.RoomId)
+                {
+                    found = true;
+                }
+            }
+            Assert.IsTrue(found);
+            Reservation created = this.app.ReservationsSvc.CreateReservation(this.guestTwo.GuestId, this.occupiedRoom.RoomId,
+                this.rack.RatePlanId, new DateTime(2026, 8, 22), new DateTime(2026, 8, 24));
+            Assert.AreEqual(BookingStatus.PENDING, created.BookingStatus);
+        }
+
+==================================================
+Part: MaintenanceRoomNeverOfferedOrBooked (TEST-019)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/CanonicalWorkflowTest.cs
+==================================================
+[Test]
+        public void MaintenanceRoomNeverOfferedOrBooked()
+        {
+            List<Room> rooms = this.app.Availability.CheckAvailability(this.standard.RoomTypeId,
+                new DateTime(2026, 8, 22), new DateTime(2026, 8, 24));
+            int i;
+            for (i = 0; i < rooms.Count; i++)
+            {
+                Assert.AreNotEqual(this.maintenanceRoom.RoomId, rooms[i].RoomId);
+            }
+            Assert.Throws<ValidationException>(delegate
+            {
+                this.app.ReservationsSvc.CreateReservation(this.guest.GuestId, this.maintenanceRoom.RoomId,
+                    this.rack.RatePlanId, new DateTime(2026, 8, 22), new DateTime(2026, 8, 24));
+            });
+        }
+
+==================================================
+Part: ConfirmCancelAndIllegalTransitionsThrowInvalidStateException (TEST-020)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/CanonicalWorkflowTest.cs
+==================================================
+[Test]
+        public void ConfirmCancelAndIllegalTransitionsThrowInvalidStateException()
+        {
+            Reservation pending = this.app.ReservationsSvc.CreateReservation(this.guest.GuestId, this.availableRoom.RoomId,
+                this.rack.RatePlanId, new DateTime(2026, 8, 22), new DateTime(2026, 8, 24));
+            Assert.Throws<InvalidStateException>(delegate
+            {
+                this.app.CheckIn.ProcessCheckIn(pending.ReservationId);
+            });
+            Reservation confirmed = this.app.ReservationsSvc.ConfirmReservation(pending.ReservationId);
+            Assert.AreEqual(BookingStatus.CONFIRMED, confirmed.BookingStatus);
+            Assert.Throws<InvalidStateException>(delegate
+            {
+                this.app.ReservationsSvc.ConfirmReservation(confirmed.ReservationId);
+            });
+            Reservation cancelled = this.app.ReservationsSvc.CancelReservation(confirmed.ReservationId);
+            Assert.AreEqual(BookingStatus.CANCELLED, cancelled.BookingStatus);
+            Assert.Throws<InvalidStateException>(delegate
+            {
+                this.app.ReservationsSvc.CancelReservation(cancelled.ReservationId);
+            });
+        }
+
+==================================================
+Part: CheckInRequiresAvailableRoomAndBusinessDateWindow (UI-021)
+Type: ui_screen
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/CanonicalWorkflowTest.cs
+==================================================
+[Test]
+        public void CheckInRequiresAvailableRoomAndBusinessDateWindow()
+        {
+            Reservation reservation = this.app.ReservationsSvc.CreateReservation(this.guest.GuestId, this.availableRoom.RoomId,
+                this.rack.RatePlanId, new DateTime(2026, 8, 22), new DateTime(2026, 8, 24));
+            this.app.ReservationsSvc.ConfirmReservation(reservation.ReservationId);
+            this.app.BusinessDate.SetClock(new DateTime(2026, 8, 21, 10, 0, 0, DateTimeKind.Utc));
+            Assert.Throws<InvalidStateException>(delegate
+            {
+                this.app.CheckIn.ProcessCheckIn(reservation.ReservationId);
+            });
+            this.app.BusinessDate.SetClock(new DateTime(2026, 8, 22, 10, 0, 0, DateTimeKind.Utc));
+            Reservation inHouse = this.app.CheckIn.ProcessCheckIn(reservation.ReservationId);
+            Assert.AreEqual(BookingStatus.CHECKED_IN, inHouse.BookingStatus);
+            Assert.AreEqual(RoomStatus.OCCUPIED, this.app.Rooms.FindById(this.availableRoom.RoomId).RoomStatus);
+        }
+
+==================================================
+Part: CheckOutCreatesSingleInvoiceAndSecondCallFails (TEST-022)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/CanonicalWorkflowTest.cs
+==================================================
+[Test]
+        public void CheckOutCreatesSingleInvoiceAndSecondCallFails()
+        {
+            Reservation reservation = StayCheckedIn();
+            Invoice invoice = this.app.CheckIn.ProcessCheckOut(reservation.ReservationId);
+            Assert.AreEqual(InvoiceStatus.UNPAID, invoice.InvoiceStatus);
+            Assert.AreEqual(reservation.ReservationId, invoice.ReservationId);
+            Assert.IsTrue(invoice.LineItems.Count >= 2);
+            List<InvoiceLineItem> lines = new List<InvoiceLineItem>(invoice.LineItems);
+            string lastDesc = lines[lines.Count - 1].Description;
+            Assert.AreEqual("Tax", lastDesc);
+            Assert.Throws<InvalidStateException>(delegate
+            {
+                this.app.Billing.GenerateInvoice(reservation.ReservationId);
+            });
+            Assert.AreEqual(RoomStatus.AVAILABLE, this.app.Rooms.FindById(this.availableRoom.RoomId).RoomStatus);
+        }
+
+==================================================
+Part: PaymentPartialThenPaid (TEST-023)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/CanonicalWorkflowTest.cs
+==================================================
+[Test]
+        public void PaymentPartialThenPaid()
+        {
+            Invoice invoice = this.app.CheckIn.ProcessCheckOut(StayCheckedIn().ReservationId);
+            decimal remaining = this.app.Billing.RemainingBalance(invoice);
+            decimal half = PricingBreakdown.Round2(remaining / 2m);
+            Payment first = this.app.Billing.RecordPayment(invoice.InvoiceId, half, "CASH");
+            Assert.AreEqual(PaymentStatus.SUCCESSFUL, first.PaymentStatus);
+            Assert.AreEqual(InvoiceStatus.PARTIALLY_PAID, this.app.Invoices.FindById(invoice.InvoiceId).InvoiceStatus);
+            decimal rest = this.app.Billing.RemainingBalance(this.app.Invoices.FindById(invoice.InvoiceId));
+            Payment second = this.app.Billing.RecordPayment(invoice.InvoiceId, rest, "CARD");
+            Assert.AreEqual(PaymentStatus.SUCCESSFUL, second.PaymentStatus);
+            Assert.AreEqual(0, this.app.Billing.RemainingBalance(this.app.Invoices.FindById(invoice.InvoiceId)).CompareTo(0m));
+            Assert.AreEqual(InvoiceStatus.PAID, this.app.Invoices.FindById(invoice.InvoiceId).InvoiceStatus);
+        }
+
+==================================================
+Part: OverpayInsertsNoPaymentRow (TEST-024)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/CanonicalWorkflowTest.cs
+==================================================
+[Test]
+        public void OverpayInsertsNoPaymentRow()
+        {
+            Invoice invoice = this.app.CheckIn.ProcessCheckOut(StayCheckedIn().ReservationId);
+            int before = this.app.Payments.FindByInvoiceId(invoice.InvoiceId).Count;
+            decimal tooMuch = invoice.TotalAmount + 10.00m;
+            Assert.Throws<ValidationException>(delegate
+            {
+                this.app.Billing.RecordPayment(invoice.InvoiceId, tooMuch, "CARD");
+            });
+            int after = this.app.Payments.FindByInvoiceId(invoice.InvoiceId).Count;
+            Assert.AreEqual(before, after);
+            Assert.AreEqual(InvoiceStatus.UNPAID, this.app.Invoices.FindById(invoice.InvoiceId).InvoiceStatus);
+        }
+
+==================================================
+Part: PricingUsesTaxTenPercentAndAverageNightlyRate (TEST-025)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/CanonicalWorkflowTest.cs
+==================================================
+[Test]
+        public void PricingUsesTaxTenPercentAndAverageNightlyRate()
+        {
+            PricingBreakdown breakdown = this.app.Pricing.CalculateReservationPrice(
+                this.standard.RoomTypeId, this.rack.RatePlanId,
+                new DateTime(2026, 8, 22), new DateTime(2026, 8, 24));
+            Assert.AreEqual(2, breakdown.Nights);
+            Assert.AreEqual(200.00m, breakdown.Subtotal);
+            Assert.AreEqual(20.00m, breakdown.TaxAmount);
+            Assert.AreEqual(220.00m, breakdown.TotalAmount);
+            Assert.AreEqual(100.00m, breakdown.NightlyRate);
+        }
+
+==================================================
+Part: SeasonalWindowsMustNotOverlapOnPersist (UI-026)
+Type: ui_screen
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/CanonicalWorkflowTest.cs
+==================================================
+[Test]
+        public void SeasonalWindowsMustNotOverlapOnPersist()
+        {
+            SeasonalRate a = new SeasonalRate();
+            a.RoomType = this.standard;
+            a.RoomTypeId = this.standard.RoomTypeId;
+            a.StartDate = new DateTime(2026, 12, 20);
+            a.EndDate = new DateTime(2026, 12, 31);
+            a.RateMultiplier = 1.25m;
+            this.app.MasterData.SaveSeasonalRate(a);
+            SeasonalRate b = new SeasonalRate();
+            b.RoomType = this.standard;
+            b.RoomTypeId = this.standard.RoomTypeId;
+            b.StartDate = new DateTime(2026, 12, 25);
+            b.EndDate = new DateTime(2027, 1, 2);
+            b.RateMultiplier = 1.40m;
+            Assert.Throws<ValidationException>(delegate
+            {
+                this.app.MasterData.SaveSeasonalRate(b);
+            });
+        }
+
+==================================================
+Part: PdfDoesNotInsertASecondInvoice (TEST-027)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/CanonicalWorkflowTest.cs
+==================================================
+[Test]
+        public void PdfDoesNotInsertASecondInvoice()
+        {
+            Invoice invoice = this.app.CheckIn.ProcessCheckOut(StayCheckedIn().ReservationId);
+            int before = this.app.Invoices.FindAll().Count;
+            byte[] pdf = this.app.Pdf.Generate(
+                this.app.Invoices.FindById(invoice.InvoiceId),
+                this.app.InvoiceLines.FindByInvoiceId(invoice.InvoiceId),
+                this.app.Payments.FindByInvoiceId(invoice.InvoiceId));
+            Assert.IsTrue(pdf.Length > 100);
+            Assert.AreEqual(before, this.app.Invoices.FindAll().Count);
+        }
+
+==================================================
+Part: AuthMvcTest (TEST-031)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/AuthMvcTest.cs
+==================================================
+[TestFixture]
+    public class AuthMvcTest
+    {
+        [OneTimeSetUp]
+        public void Db()
+        {
+            TestHarness.EnsureSchema();
+        }
+
+        [Test]
+        public void DemoStaffCanLogInAndInactiveIsRejected()
+        {
+            using (HotelApp app = new HotelApp(new HotelReservation.Data.HotelDbContext(TestHarness.ConnectionString())))
+            {
+                User admin = app.Auth.Login("admin", "admin123");
+                Assert.AreEqual(UserRole.ADMIN, admin.UserRole);
+                Assert.AreEqual("", admin.PasswordHash);
+                User manager = app.Auth.Login("manager", "manager123");
+                Assert.AreEqual(UserRole.MANAGER, manager.UserRole);
+                User user = app.Auth.Login("user", "user123");
+                Assert.AreEqual(UserRole.USER, user.UserRole);
+                Assert.Throws<ValidationException>(delegate { app.Auth.Login("user", "wrong"); });
+            }
+        }
+
+        [Test]
+        public void CrossRolePrefixesAreForbidden()
+        {
+            Assert.IsFalse(HotelReservation.Web.LoginGateFilter.RoleAllows("/admin/rooms", UserRole.USER));
+            Assert.IsFalse(HotelReservation.Web.LoginGateFilter.RoleAllows("/reservations", UserRole.MANAGER));
+            Assert.IsFalse(HotelReservation.Web.LoginGateFilter.RoleAllows("/availability", UserRole.ADMIN));
+            Assert.IsTrue(HotelReservation.Web.LoginGateFilter.RoleAllows("/forbidden", UserRole.ADMIN));
+        }
+    }
+
+==================================================
+Part: Db (TEST-032)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/AuthMvcTest.cs
+==================================================
+[OneTimeSetUp]
+        public void Db()
+        {
+            TestHarness.EnsureSchema();
+        }
+
+==================================================
+Part: DemoStaffCanLogInAndInactiveIsRejected (TEST-033)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/AuthMvcTest.cs
+==================================================
+[Test]
+        public void DemoStaffCanLogInAndInactiveIsRejected()
+        {
+            using (HotelApp app = new HotelApp(new HotelReservation.Data.HotelDbContext(TestHarness.ConnectionString())))
+            {
+                User admin = app.Auth.Login("admin", "admin123");
+                Assert.AreEqual(UserRole.ADMIN, admin.UserRole);
+                Assert.AreEqual("", admin.PasswordHash);
+                User manager = app.Auth.Login("manager", "manager123");
+                Assert.AreEqual(UserRole.MANAGER, manager.UserRole);
+                User user = app.Auth.Login("user", "user123");
+                Assert.AreEqual(UserRole.USER, user.UserRole);
+                Assert.Throws<ValidationException>(delegate { app.Auth.Login("user", "wrong"); });
+            }
+        }
+
+==================================================
+Part: CrossRolePrefixesAreForbidden (TEST-034)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/AuthMvcTest.cs
+==================================================
+[Test]
+        public void CrossRolePrefixesAreForbidden()
+        {
+            Assert.IsFalse(HotelReservation.Web.LoginGateFilter.RoleAllows("/admin/rooms", UserRole.USER));
+            Assert.IsFalse(HotelReservation.Web.LoginGateFilter.RoleAllows("/reservations", UserRole.MANAGER));
+            Assert.IsFalse(HotelReservation.Web.LoginGateFilter.RoleAllows("/availability", UserRole.ADMIN));
+            Assert.IsTrue(HotelReservation.Web.LoginGateFilter.RoleAllows("/forbidden", UserRole.ADMIN));
+        }
+
+==================================================
+Part: AuthServiceTest (SVC-035)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/AuthServiceTest.cs
+==================================================
+[TestFixture]
+    public class AuthServiceTest
+    {
+        [Test]
+        public void HashPasswordIsSha256HexOfKnownDemoPasswords()
+        {
+            Assert.AreEqual("240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9", AuthService.HashPassword("admin123"));
+            Assert.AreEqual("866485796cfa8d7c0cf7111640205b83076433547577511d81f8030ae99ecea5", AuthService.HashPassword("manager123"));
+            Assert.AreEqual("e606e38b0d8c19b24cf0ee3808183162ea7cd63ff7912dbb22b5e803286b4446", AuthService.HashPassword("user123"));
+        }
+
+        [Test]
+        public void LoginRejectsEmptyCredentialsWithoutTouchingStore()
+        {
+            AuthService auth = new AuthService(null);
+            Assert.Throws<ValidationException>(delegate { auth.Login("", "x"); });
+            Assert.Throws<ValidationException>(delegate { auth.Login("user", ""); });
+        }
+    }
+
+==================================================
+Part: HashPasswordIsSha256HexOfKnownDemoPasswords (TEST-036)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/AuthServiceTest.cs
+==================================================
+[Test]
+        public void HashPasswordIsSha256HexOfKnownDemoPasswords()
+        {
+            Assert.AreEqual("240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9", AuthService.HashPassword("admin123"));
+            Assert.AreEqual("866485796cfa8d7c0cf7111640205b83076433547577511d81f8030ae99ecea5", AuthService.HashPassword("manager123"));
+            Assert.AreEqual("e606e38b0d8c19b24cf0ee3808183162ea7cd63ff7912dbb22b5e803286b4446", AuthService.HashPassword("user123"));
+        }
+
+==================================================
+Part: LoginRejectsEmptyCredentialsWithoutTouchingStore (REPO-037)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/AuthServiceTest.cs
+==================================================
+[Test]
+        public void LoginRejectsEmptyCredentialsWithoutTouchingStore()
+        {
+            AuthService auth = new AuthService(null);
+            Assert.Throws<ValidationException>(delegate { auth.Login("", "x"); });
+            Assert.Throws<ValidationException>(delegate { auth.Login("user", ""); });
+        }
+
+==================================================
+Part: ReservationStateMachineTest (TEST-038)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/ReservationStateMachineTest.cs
+==================================================
+[TestFixture]
+    public class ReservationStateMachineTest
+    {
+        [Test]
+        public void ConfirmRequiresPending()
+        {
+            Assert.AreEqual(BookingStatus.CONFIRMED, ReservationStateMachine.Confirm(BookingStatus.PENDING));
+            Assert.Throws<InvalidStateException>(delegate
+            {
+                ReservationStateMachine.Confirm(BookingStatus.CONFIRMED);
+            });
+        }
+
+        [Test]
+        public void CancelAllowsPendingAndConfirmedOnly()
+        {
+            Assert.AreEqual(BookingStatus.CANCELLED, ReservationStateMachine.Cancel(BookingStatus.PENDING));
+            Assert.AreEqual(BookingStatus.CANCELLED, ReservationStateMachine.Cancel(BookingStatus.CONFIRMED));
+            Assert.Throws<InvalidStateException>(delegate
+            {
+                ReservationStateMachine.Cancel(BookingStatus.CHECKED_IN);
+            });
+            Assert.Throws<InvalidStateException>(delegate
+            {
+                ReservationStateMachine.Cancel(BookingStatus.CANCELLED);
+            });
+        }
+
+        [Test]
+        public void CheckInRequiresConfirmed()
+        {
+            Assert.AreEqual(BookingStatus.CHECKED_IN, ReservationStateMachine.CheckIn(BookingStatus.CONFIRMED));
+            Assert.Throws<InvalidStateException>(delegate
+            {
+                ReservationStateMachine.CheckIn(BookingStatus.PENDING);
+            });
+        }
+
+        [Test]
+        public void CheckOutRequiresCheckedIn()
+        {
+            Assert.AreEqual(BookingStatus.CHECKED_OUT, ReservationStateMachine.CheckOut(BookingStatus.CHECKED_IN));
+            Assert.Throws<InvalidStateException>(delegate
+            {
+                ReservationStateMachine.CheckOut(BookingStatus.CONFIRMED);
+            });
+        }
+
+        [Test]
+        public void ActiveOverlapStatusesMatchFr008()
+        {
+            Assert.IsTrue(ReservationStateMachine.IsActiveOverlapStatus(BookingStatus.PENDING));
+            Assert.IsTrue(ReservationStateMachine.IsActiveOverlapStatus(BookingStatus.CONFIRMED));
+            Assert.IsTrue(ReservationStateMachine.IsActiveOverlapStatus(BookingStatus.CHECKED_IN));
+            Assert.IsFalse(ReservationStateMachine.IsActiveOverlapStatus(BookingStatus.CHECKED_OUT));
+            Assert.IsFalse(ReservationStateMachine.IsActiveOverlapStatus(BookingStatus.CANCELLED));
+        }
+    }
+
+==================================================
+Part: ConfirmRequiresPending (UI-039)
+Type: ui_screen
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/ReservationStateMachineTest.cs
+==================================================
+[Test]
+        public void ConfirmRequiresPending()
+        {
+            Assert.AreEqual(BookingStatus.CONFIRMED, ReservationStateMachine.Confirm(BookingStatus.PENDING));
+            Assert.Throws<InvalidStateException>(delegate
+            {
+                ReservationStateMachine.Confirm(BookingStatus.CONFIRMED);
+            });
+        }
+
+==================================================
+Part: CancelAllowsPendingAndConfirmedOnly (TEST-040)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/ReservationStateMachineTest.cs
+==================================================
+[Test]
+        public void CancelAllowsPendingAndConfirmedOnly()
+        {
+            Assert.AreEqual(BookingStatus.CANCELLED, ReservationStateMachine.Cancel(BookingStatus.PENDING));
+            Assert.AreEqual(BookingStatus.CANCELLED, ReservationStateMachine.Cancel(BookingStatus.CONFIRMED));
+            Assert.Throws<InvalidStateException>(delegate
+            {
+                ReservationStateMachine.Cancel(BookingStatus.CHECKED_IN);
+            });
+            Assert.Throws<InvalidStateException>(delegate
+            {
+                ReservationStateMachine.Cancel(BookingStatus.CANCELLED);
+            });
+        }
+
+==================================================
+Part: CheckInRequiresConfirmed (UI-041)
+Type: ui_screen
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/ReservationStateMachineTest.cs
+==================================================
+[Test]
+        public void CheckInRequiresConfirmed()
+        {
+            Assert.AreEqual(BookingStatus.CHECKED_IN, ReservationStateMachine.CheckIn(BookingStatus.CONFIRMED));
+            Assert.Throws<InvalidStateException>(delegate
+            {
+                ReservationStateMachine.CheckIn(BookingStatus.PENDING);
+            });
+        }
+
+==================================================
+Part: CheckOutRequiresCheckedIn (UI-042)
+Type: ui_screen
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/ReservationStateMachineTest.cs
+==================================================
+[Test]
+        public void CheckOutRequiresCheckedIn()
+        {
+            Assert.AreEqual(BookingStatus.CHECKED_OUT, ReservationStateMachine.CheckOut(BookingStatus.CHECKED_IN));
+            Assert.Throws<InvalidStateException>(delegate
+            {
+                ReservationStateMachine.CheckOut(BookingStatus.CONFIRMED);
+            });
+        }
+
+==================================================
+Part: ActiveOverlapStatusesMatchFr008 (TEST-043)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/ReservationStateMachineTest.cs
+==================================================
+[Test]
+        public void ActiveOverlapStatusesMatchFr008()
+        {
+            Assert.IsTrue(ReservationStateMachine.IsActiveOverlapStatus(BookingStatus.PENDING));
+            Assert.IsTrue(ReservationStateMachine.IsActiveOverlapStatus(BookingStatus.CONFIRMED));
+            Assert.IsTrue(ReservationStateMachine.IsActiveOverlapStatus(BookingStatus.CHECKED_IN));
+            Assert.IsFalse(ReservationStateMachine.IsActiveOverlapStatus(BookingStatus.CHECKED_OUT));
+            Assert.IsFalse(ReservationStateMachine.IsActiveOverlapStatus(BookingStatus.CANCELLED));
+        }
+
+==================================================
+Part: LoginInterceptorTest (TEST-044)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/LoginInterceptorTest.cs
+==================================================
+[TestFixture]
+    public class LoginInterceptorTest
+    {
+        [Test]
+        public void AdminSeesRoomsAndUsersOnly()
+        {
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/", UserRole.ADMIN));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/", UserRole.MANAGER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/", UserRole.USER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/help", UserRole.ADMIN));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/admin/rooms", UserRole.ADMIN));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/admin/users", UserRole.ADMIN));
+            Assert.IsFalse(LoginGateFilter.RoleAllows("/reservations", UserRole.ADMIN));
+            Assert.IsFalse(LoginGateFilter.RoleAllows("/admin/room-types", UserRole.ADMIN));
+        }
+
+        [Test]
+        public void ManagerSeesPricingMasterDataOnly()
+        {
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/admin/room-types", UserRole.MANAGER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/admin/seasonal-rates", UserRole.MANAGER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/admin/rate-plans", UserRole.MANAGER));
+            Assert.IsFalse(LoginGateFilter.RoleAllows("/admin/rooms", UserRole.MANAGER));
+            Assert.IsFalse(LoginGateFilter.RoleAllows("/reservations", UserRole.MANAGER));
+            Assert.IsFalse(LoginGateFilter.RoleAllows("/api/availability", UserRole.MANAGER));
+        }
+
+        [Test]
+        public void UserSeesFrontDeskOnly()
+        {
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/reservations/1", UserRole.USER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/invoices/2/pdf", UserRole.USER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/availability", UserRole.USER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/admin/guests", UserRole.USER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/api/availability", UserRole.USER));
+            Assert.IsFalse(LoginGateFilter.RoleAllows("/admin/users", UserRole.USER));
+            Assert.IsFalse(LoginGateFilter.RoleAllows("/admin/room-types", UserRole.USER));
+        }
+
+        [Test]
+        public void PublicPathsDoNotRequireARole()
+        {
+            Assert.IsTrue(LoginGateFilter.IsPublic("/login"));
+            Assert.IsTrue(LoginGateFilter.IsPublic("/logout"));
+            Assert.IsTrue(LoginGateFilter.IsPublic("/css/app.css"));
+            Assert.IsTrue(LoginGateFilter.IsPublic("/js/app.js"));
+            Assert.IsFalse(LoginGateFilter.IsPublic("/"));
+            Assert.IsFalse(LoginGateFilter.IsPublic("/reservations"));
+        }
+    }
+
+==================================================
+Part: AdminSeesRoomsAndUsersOnly (TEST-045)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/LoginInterceptorTest.cs
+==================================================
+[Test]
+        public void AdminSeesRoomsAndUsersOnly()
+        {
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/", UserRole.ADMIN));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/", UserRole.MANAGER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/", UserRole.USER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/help", UserRole.ADMIN));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/admin/rooms", UserRole.ADMIN));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/admin/users", UserRole.ADMIN));
+            Assert.IsFalse(LoginGateFilter.RoleAllows("/reservations", UserRole.ADMIN));
+            Assert.IsFalse(LoginGateFilter.RoleAllows("/admin/room-types", UserRole.ADMIN));
+        }
+
+==================================================
+Part: ManagerSeesPricingMasterDataOnly (SVC-046)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/LoginInterceptorTest.cs
+==================================================
+[Test]
+        public void ManagerSeesPricingMasterDataOnly()
+        {
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/admin/room-types", UserRole.MANAGER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/admin/seasonal-rates", UserRole.MANAGER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/admin/rate-plans", UserRole.MANAGER));
+            Assert.IsFalse(LoginGateFilter.RoleAllows("/admin/rooms", UserRole.MANAGER));
+            Assert.IsFalse(LoginGateFilter.RoleAllows("/reservations", UserRole.MANAGER));
+            Assert.IsFalse(LoginGateFilter.RoleAllows("/api/availability", UserRole.MANAGER));
+        }
+
+==================================================
+Part: UserSeesFrontDeskOnly (TEST-047)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/LoginInterceptorTest.cs
+==================================================
+[Test]
+        public void UserSeesFrontDeskOnly()
+        {
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/reservations/1", UserRole.USER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/invoices/2/pdf", UserRole.USER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/availability", UserRole.USER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/admin/guests", UserRole.USER));
+            Assert.IsTrue(LoginGateFilter.RoleAllows("/api/availability", UserRole.USER));
+            Assert.IsFalse(LoginGateFilter.RoleAllows("/admin/users", UserRole.USER));
+            Assert.IsFalse(LoginGateFilter.RoleAllows("/admin/room-types", UserRole.USER));
+        }
+
+==================================================
+Part: PublicPathsDoNotRequireARole (UI-048)
+Type: ui_screen
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/LoginInterceptorTest.cs
+==================================================
+[Test]
+        public void PublicPathsDoNotRequireARole()
+        {
+            Assert.IsTrue(LoginGateFilter.IsPublic("/login"));
+            Assert.IsTrue(LoginGateFilter.IsPublic("/logout"));
+            Assert.IsTrue(LoginGateFilter.IsPublic("/css/app.css"));
+            Assert.IsTrue(LoginGateFilter.IsPublic("/js/app.js"));
+            Assert.IsFalse(LoginGateFilter.IsPublic("/"));
+            Assert.IsFalse(LoginGateFilter.IsPublic("/reservations"));
+        }
+
+==================================================
+Part: PricingEngine (SVC-107)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/PricingEngine.cs
+==================================================
+public class PricingEngine
+    {
+        private readonly RoomTypeRepository roomTypeRepository;
+        private readonly RatePlanRepository ratePlanRepository;
+        private readonly SeasonalRateRepository seasonalRateRepository;
+        private readonly OperationAuditLog auditLog;
+
+        public PricingEngine(RoomTypeRepository roomTypeRepository, RatePlanRepository ratePlanRepository, SeasonalRateRepository seasonalRateRepository, OperationAuditLog auditLog)
+        {
+            this.roomTypeRepository = roomTypeRepository;
+            this.ratePlanRepository = ratePlanRepository;
+            this.seasonalRateRepository = seasonalRateRepository;
+            this.auditLog = auditLog;
+        }
+
+        public PricingBreakdown CalculateReservationPrice(long roomTypeId, long ratePlanId, DateTime checkInDate, DateTime checkOutDate)
+        {
+            AvailabilityService.ValidateDates(checkInDate, checkOutDate);
+            RoomType roomType = this.roomTypeRepository.FindById(roomTypeId);
+            if (roomType == null)
+            {
+                throw new ValidationException("RoomType not found: " + roomTypeId);
+            }
+            RatePlan ratePlan = this.ratePlanRepository.FindById(ratePlanId);
+            if (ratePlan == null)
+            {
+                throw new ValidationException("RatePlan not found: " + ratePlanId);
+            }
+            if (roomType.RoomTypeId != ratePlan.RoomTypeId)
+            {
+                throw new ValidationException("RatePlan.room_type_id does not match RoomType");
+            }
+            int nights = (int)(checkOutDate.Date - checkInDate.Date).TotalDays;
+            if (nights < 1)
+            {
+                throw new ValidationException("nights must be at least 1");
+            }
+            List<SeasonalRate> windows = this.seasonalRateRepository.FindByRoomTypeId(roomTypeId);
+            decimal discount = ratePlan.DiscountPercentage;
+            if (discount < 0m || discount > 100m)
+            {
+                throw new ValidationException("discount_percentage must be 0-100");
+            }
+            decimal discountFactor = 1m - (discount / 100m);
+            PricingBreakdown breakdown = new PricingBreakdown();
+            breakdown.Nights = nights;
+            decimal subtotal = 0m;
+            DateTime cursor = checkInDate.Date;
+            while (cursor < checkOutDate.Date)
+            {
+                decimal multiplier = ResolveMultiplier(windows, cursor);
+                decimal nightRate = PricingBreakdown.Round2(roomType.BaseRate * multiplier * discountFactor);
+                breakdown.AddNightRate(nightRate);
+                subtotal = subtotal + nightRate;
+                cursor = cursor.AddDays(1);
+            }
+            subtotal = PricingBreakdown.Round2(subtotal);
+            decimal taxAmount = PricingBreakdown.Round2(subtotal * PricingBreakdown.TAX_RATE);
+            decimal totalAmount = PricingBreakdown.Round2(subtotal + taxAmount);
+            decimal nightlyRate = PricingBreakdown.Round2(subtotal / nights);
+            breakdown.Subtotal = subtotal;
+            breakdown.TaxAmount = taxAmount;
+            breakdown.TotalAmount = totalAmount;
+            breakdown.NightlyRate = nightlyRate;
+            this.auditLog.Price(roomTypeId, ratePlanId, totalAmount.ToString("0.00"));
+            return breakdown;
+        }
+
+        private decimal ResolveMultiplier(List<SeasonalRate> windows, DateTime night)
+        {
+            List<SeasonalRate> hits = new List<SeasonalRate>();
+            int i;
+            for (i = 0; i < windows.Count; i++)
+            {
+                SeasonalRate window = windows[i];
+                if (window.Covers(night))
+                {
+                    hits.Add(window);
+                }
+            }
+            if (hits.Count > 1)
+            {
+                throw new ValidationException("Overlapping SeasonalRate windows for night " + night.ToString("yyyy-MM-dd"));
+            }
+            if (hits.Count == 0)
+            {
+                return 1m;
+            }
+            return hits[0].RateMultiplier;
+        }
+    }
+
+==================================================
+Part: CalculateReservationPrice (SVC-108)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/PricingEngine.cs
+==================================================
+public PricingBreakdown CalculateReservationPrice(long roomTypeId, long ratePlanId, DateTime checkInDate, DateTime checkOutDate)
+        {
+            AvailabilityService.ValidateDates(checkInDate, checkOutDate);
+            RoomType roomType = this.roomTypeRepository.FindById(roomTypeId);
+            if (roomType == null)
+            {
+                throw new ValidationException("RoomType not found: " + roomTypeId);
+            }
+            RatePlan ratePlan = this.ratePlanRepository.FindById(ratePlanId);
+            if (ratePlan == null)
+            {
+                throw new ValidationException("RatePlan not found: " + ratePlanId);
+            }
+            if (roomType.RoomTypeId != ratePlan.RoomTypeId)
+            {
+                throw new ValidationException("RatePlan.room_type_id does not match RoomType");
+            }
+            int nights = (int)(checkOutDate.Date - checkInDate.Date).TotalDays;
+            if (nights < 1)
+            {
+                throw new ValidationException("nights must be at least 1");
+            }
+            List<SeasonalRate> windows = this.seasonalRateRepository.FindByRoomTypeId(roomTypeId);
+            decimal discount = ratePlan.DiscountPercentage;
+            if (discount < 0m || discount > 100m)
+            {
+                throw new ValidationException("discount_percentage must be 0-100");
+            }
+            decimal discountFactor = 1m - (discount / 100m);
+            PricingBreakdown breakdown = new PricingBreakdown();
+            breakdown.Nights = nights;
+            decimal subtotal = 0m;
+            DateTime cursor = checkInDate.Date;
+            while (cursor < checkOutDate.Date)
+            {
+                decimal multiplier = ResolveMultiplier(windows, cursor);
+                decimal nightRate = PricingBreakdown.Round2(roomType.BaseRate * multiplier * discountFactor);
+                breakdown.AddNightRate(nightRate);
+                subtotal = subtotal + nightRate;
+                cursor = cursor.AddDays(1);
+            }
+            subtotal = PricingBreakdown.Round2(subtotal);
+            decimal taxAmount = PricingBreakdown.Round2(subtotal * PricingBreakdown.TAX_RATE);
+            decimal totalAmount = PricingBreakdown.Round2(subtotal + taxAmount);
+            decimal nightlyRate = PricingBreakdown.Round2(subtotal / nights);
+            breakdown.Subtotal = subtotal;
+            breakdown.TaxAmount = taxAmount;
+            breakdown.TotalAmount = totalAmount;
+            breakdown.NightlyRate = nightlyRate;
+            this.auditLog.Price(roomTypeId, ratePlanId, totalAmount.ToString("0.00"));
+            return breakdown;
+        }
+
+==================================================
+Part: BusinessDateService (SVC-111)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/BusinessDateService.cs
+==================================================
+public class BusinessDateService
+    {
+        private readonly TimeZoneInfo zone;
+        private DateTime? fixedUtc;
+
+        public BusinessDateService()
+            : this(ConfigurationManager.AppSettings["hotel.business-timezone"])
+        {
+        }
+
+        public BusinessDateService(string windowsTimeZoneId)
+        {
+            string id = windowsTimeZoneId;
+            if (string.IsNullOrEmpty(id))
+            {
+                id = "India Standard Time";
+            }
+            this.zone = TimeZoneInfo.FindSystemTimeZoneById(id);
+        }
+
+        public DateTime Today()
+        {
+            DateTime utc = this.fixedUtc.HasValue ? this.fixedUtc.Value : DateTime.UtcNow;
+            return TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), this.zone).Date;
+        }
+
+        public void SetClock(DateTime utcInstant)
+        {
+            this.fixedUtc = DateTime.SpecifyKind(utcInstant, DateTimeKind.Utc);
+        }
+
+        public TimeZoneInfo GetZone()
+        {
+            return this.zone;
+        }
+    }
+
+==================================================
+Part: Today (SVC-112)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/BusinessDateService.cs
+==================================================
+public DateTime Today()
+        {
+            DateTime utc = this.fixedUtc.HasValue ? this.fixedUtc.Value : DateTime.UtcNow;
+            return TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), this.zone).Date;
+        }
+
+==================================================
+Part: SetClock (SVC-113)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/BusinessDateService.cs
+==================================================
+public void SetClock(DateTime utcInstant)
+        {
+            this.fixedUtc = DateTime.SpecifyKind(utcInstant, DateTimeKind.Utc);
+        }
+
+==================================================
+Part: ReservationService (SVC-117)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/ReservationService.cs
+==================================================
+public class ReservationService
+    {
+        private readonly HotelDbContext db;
+        private readonly GuestRepository guestRepository;
+        private readonly RoomRepository roomRepository;
+        private readonly RatePlanRepository ratePlanRepository;
+        private readonly ReservationRepository reservationRepository;
+        private readonly PricingEngine pricingEngine;
+        private readonly OperationAuditLog auditLog;
+
+        public ReservationService(
+            HotelDbContext db,
+            GuestRepository guestRepository,
+            RoomRepository roomRepository,
+            RatePlanRepository ratePlanRepository,
+            ReservationRepository reservationRepository,
+            PricingEngine pricingEngine,
+            OperationAuditLog auditLog)
+        {
+            this.db = db;
+            this.guestRepository = guestRepository;
+            this.roomRepository = roomRepository;
+            this.ratePlanRepository = ratePlanRepository;
+            this.reservationRepository = reservationRepository;
+            this.pricingEngine = pricingEngine;
+            this.auditLog = auditLog;
+        }
+
+        public Reservation CreateReservation(long guestId, long roomId, long ratePlanId, DateTime checkInDate, DateTime checkOutDate)
+        {
+            AvailabilityService.ValidateDates(checkInDate, checkOutDate);
+            using (DbContextTransaction scope = LocalTx.Begin(this.db))
+            {
+                Guest guest = this.guestRepository.FindById(guestId);
+                if (guest == null)
+                {
+                    throw new ValidationException("Guest not found: " + guestId);
+                }
+                RatePlan ratePlan = this.ratePlanRepository.FindById(ratePlanId);
+                if (ratePlan == null)
+                {
+                    throw new ValidationException("RatePlan not found: " + ratePlanId);
+                }
+                Room room = this.roomRepository.LockById(roomId);
+                if (room == null)
+                {
+                    throw new ValidationException("Room not found: " + roomId);
+                }
+                if (room.RoomStatus == RoomStatus.MAINTENANCE || room.RoomStatus == RoomStatus.OUT_OF_SERVICE)
+                {
+                    throw new ValidationException("Room is " + room.RoomStatus + " and cannot be booked");
+                }
+                if (room.RoomTypeId != ratePlan.RoomTypeId)
+                {
+                    throw new ValidationException("RatePlan does not apply to this Room.room_type_id");
+                }
+                List<BookingStatus> active = new List<BookingStatus>();
+                active.Add(BookingStatus.PENDING);
+                active.Add(BookingStatus.CONFIRMED);
+                active.Add(BookingStatus.CHECKED_IN);
+                List<Reservation> overlapping = this.reservationRepository.LockOverlapping(
+                    roomId, checkInDate.Date, checkOutDate.Date, active);
+                if (overlapping.Count > 0)
+                {
+                    throw new ValidationException("DoubleBooking: overlapping active Reservation for room_id " + roomId);
+                }
+                PricingBreakdown price = this.pricingEngine.CalculateReservationPrice(
+                    room.RoomTypeId, ratePlanId, checkInDate.Date, checkOutDate.Date);
+                Reservation reservation = new Reservation();
+                reservation.Guest = guest;
+                reservation.GuestId = guest.GuestId;
+                reservation.Room = room;
+                reservation.RoomId = room.RoomId;
+                reservation.RatePlan = ratePlan;
+                reservation.RatePlanId = ratePlan.RatePlanId;
+                reservation.CheckInDate = checkInDate.Date;
+                reservation.CheckOutDate = checkOutDate.Date;
+                reservation.BookingStatus = BookingStatus.PENDING;
+                reservation.NightlyRate = price.NightlyRate;
+                reservation.TotalAmount = price.TotalAmount;
+                reservation.Version = 1;
+                Reservation saved = this.reservationRepository.Save(reservation);
+                this.auditLog.CreateReservation(saved.ReservationId, roomId);
+                LocalTx.Complete(scope);
+                return saved;
+            }
+        }
+
+        public Reservation ConfirmReservation(long reservationId)
+        {
+            using (DbContextTransaction scope = LocalTx.Begin(this.db))
+            {
+                Reservation reservation = Load(reservationId);
+                reservation.BookingStatus = ReservationStateMachine.Confirm(reservation.BookingStatus);
+                Reservation saved = this.reservationRepository.Save(reservation);
+                this.auditLog.Confirm(reservationId);
+                LocalTx.Complete(scope);
+                return saved;
+            }
+        }
+
+        public Reservation CancelReservation(long reservationId)
+        {
+            using (DbContextTransaction scope = LocalTx.Begin(this.db))
+            {
+                Reservation reservation = Load(reservationId);
+                reservation.BookingStatus = ReservationStateMachine.Cancel(reservation.BookingStatus);
+                Reservation saved = this.reservationRepository.Save(reservation);
+                this.auditLog.Cancel(reservationId);
+                LocalTx.Complete(scope);
+                return saved;
+            }
+        }
+
+        private Reservation Load(long reservationId)
+        {
+            Reservation reservation = this.reservationRepository.FindById(reservationId);
+            if (reservation == null)
+            {
+                throw new ValidationException("Reservation not found: " + reservationId);
+            }
+            return reservation;
+        }
+    }
+
+==================================================
+Part: CreateReservation (SVC-118)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/ReservationService.cs
+==================================================
+public Reservation CreateReservation(long guestId, long roomId, long ratePlanId, DateTime checkInDate, DateTime checkOutDate)
+        {
+            AvailabilityService.ValidateDates(checkInDate, checkOutDate);
+            using (DbContextTransaction scope = LocalTx.Begin(this.db))
+            {
+                Guest guest = this.guestRepository.FindById(guestId);
+                if (guest == null)
+                {
+                    throw new ValidationException("Guest not found: " + guestId);
+                }
+                RatePlan ratePlan = this.ratePlanRepository.FindById(ratePlanId);
+                if (ratePlan == null)
+                {
+                    throw new ValidationException("RatePlan not found: " + ratePlanId);
+                }
+                Room room = this.roomRepository.LockById(roomId);
+                if (room == null)
+                {
+                    throw new ValidationException("Room not found: " + roomId);
+                }
+                if (room.RoomStatus == RoomStatus.MAINTENANCE || room.RoomStatus == RoomStatus.OUT_OF_SERVICE)
+                {
+                    throw new ValidationException("Room is " + room.RoomStatus + " and cannot be booked");
+                }
+                if (room.RoomTypeId != ratePlan.RoomTypeId)
+                {
+                    throw new ValidationException("RatePlan does not apply to this Room.room_type_id");
+                }
+                List<BookingStatus> active = new List<BookingStatus>();
+                active.Add(BookingStatus.PENDING);
+                active.Add(BookingStatus.CONFIRMED);
+                active.Add(BookingStatus.CHECKED_IN);
+                List<Reservation> overlapping = this.reservationRepository.LockOverlapping(
+                    roomId, checkInDate.Date, checkOutDate.Date, active);
+                if (overlapping.Count > 0)
+                {
+                    throw new ValidationException("DoubleBooking: overlapping active Reservation for room_id " + roomId);
+                }
+                PricingBreakdown price = this.pricingEngine.CalculateReservationPrice(
+                    room.RoomTypeId, ratePlanId, checkInDate.Date, checkOutDate.Date);
+                Reservation reservation = new Reservation();
+                reservation.Guest = guest;
+                reservation.GuestId = guest.GuestId;
+                reservation.Room = room;
+                reservation.RoomId = room.RoomId;
+                reservation.RatePlan = ratePlan;
+                reservation.RatePlanId = ratePlan.RatePlanId;
+                reservation.CheckInDate = checkInDate.Date;
+                reservation.CheckOutDate = checkOutDate.Date;
+                reservation.BookingStatus = BookingStatus.PENDING;
+                reservation.NightlyRate = price.NightlyRate;
+                reservation.TotalAmount = price.TotalAmount;
+                reservation.Version = 1;
+                Reservation saved = this.reservationRepository.Save(reservation);
+                this.auditLog.CreateReservation(saved.ReservationId, roomId);
+                LocalTx.Complete(scope);
+                return saved;
+            }
+        }

@@ -1,0 +1,12 @@
+
+==================================================
+Part: ErrorPage (UI-179)
+Type: ui_screen
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/HomeController.cs
+==================================================
+[HttpGet]
+        [Route("error")]
+        public ActionResult ErrorPage()
+        {
+            return View("Error");
+        }

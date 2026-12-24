@@ -1,0 +1,24 @@
+private PdfPCell Stack(string heading, string a, string b, string c, string d, Font kicker, Font body, Font small)
+        {
+            PdfPCell cell = new PdfPCell();
+            cell.Border = Rectangle.BOX;
+            cell.BorderColor = Line;
+            cell.BackgroundColor = Paper;
+            cell.Padding = 10;
+            cell.PaddingBottom = 12;
+            cell.AddElement(new Paragraph(heading, kicker));
+            cell.AddElement(new Paragraph(Safe(a), body));
+            if (!string.IsNullOrEmpty(b) && b.Trim().Length > 0)
+            {
+                cell.AddElement(new Paragraph(b, small));
+            }
+            if (!string.IsNullOrEmpty(c) && c.Trim().Length > 0)
+            {
+                cell.AddElement(new Paragraph(c, small));
+            }
+            if (!string.IsNullOrEmpty(d) && d.Trim().Length > 0)
+            {
+                cell.AddElement(new Paragraph(d, small));
+            }
+            return cell;
+        }

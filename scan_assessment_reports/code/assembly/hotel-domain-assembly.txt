@@ -1,0 +1,496 @@
+
+==================================================
+Part: HotelApp (REPO-049)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/HotelApp.cs
+==================================================
+public class HotelApp : IDisposable
+    {
+        private readonly HotelDbContext db;
+        private bool disposed;
+
+        public HotelApp()
+            : this(new HotelDbContext())
+        {
+        }
+
+        public HotelApp(HotelDbContext db)
+        {
+            this.db = db;
+            OperationAuditLog audit = new OperationAuditLog();
+            RoomTypeRepository roomTypes = new RoomTypeRepository(db);
+            RoomRepository rooms = new RoomRepository(db);
+            RatePlanRepository ratePlans = new RatePlanRepository(db);
+            SeasonalRateRepository seasonal = new SeasonalRateRepository(db);
+            GuestRepository guests = new GuestRepository(db);
+            UserRepository users = new UserRepository(db);
+            ReservationRepository reservations = new ReservationRepository(db);
+            InvoiceRepository invoices = new InvoiceRepository(db);
+            InvoiceLineItemRepository lines = new InvoiceLineItemRepository(db);
+            PaymentRepository payments = new PaymentRepository(db);
+            this.Db = db;
+            this.RoomTypes = roomTypes;
+            this.Rooms = rooms;
+            this.RatePlans = ratePlans;
+            this.SeasonalRates = seasonal;
+            this.Guests = guests;
+            this.Users = users;
+            this.Reservations = reservations;
+            this.Invoices = invoices;
+            this.InvoiceLines = lines;
+            this.Payments = payments;
+            this.AuditLog = audit;
+            this.BusinessDate = new BusinessDateService();
+            this.Auth = new AuthService(users);
+            this.MasterData = new MasterDataService(roomTypes, rooms, ratePlans, seasonal, guests);
+            this.Availability = new AvailabilityService(rooms, reservations, audit);
+            this.Pricing = new PricingEngine(roomTypes, ratePlans, seasonal, audit);
+            this.ReservationsSvc = new ReservationService(db, guests, rooms, ratePlans, reservations, this.Pricing, audit);
+            this.Billing = new BillingService(db, reservations, invoices, payments, this.Pricing, this.BusinessDate, audit);
+            this.CheckIn = new CheckInService(db, reservations, rooms, this.Billing, this.BusinessDate, audit);
+            this.Workflow = new FrontDeskWorkflowFacade(
+                this.Availability, this.Pricing, this.ReservationsSvc, this.CheckIn, this.Billing, invoices);
+            this.Pdf = new InvoicePdfGenerator();
+        }
+
+        public HotelDbContext Db { get; private set; }
+        public RoomTypeRepository RoomTypes { get; private set; }
+        public RoomRepository Rooms { get; private set; }
+        public RatePlanRepository RatePlans { get; private set; }
+        public SeasonalRateRepository SeasonalRates { get; private set; }
+        public GuestRepository Guests { get; private set; }
+        public UserRepository Users { get; private set; }
+        public ReservationRepository Reservations { get; private set; }
+        public InvoiceRepository Invoices { get; private set; }
+        public InvoiceLineItemRepository InvoiceLines { get; private set; }
+        public PaymentRepository Payments { get; private set; }
+        public OperationAuditLog AuditLog { get; private set; }
+        public BusinessDateService BusinessDate { get; private set; }
+        public AuthService Auth { get; private set; }
+        public MasterDataService MasterData { get; private set; }
+        public AvailabilityService Availability { get; private set; }
+        public PricingEngine Pricing { get; private set; }
+        public ReservationService ReservationsSvc { get; private set; }
+        public BillingService Billing { get; private set; }
+        public CheckInService CheckIn { get; private set; }
+        public FrontDeskWorkflowFacade Workflow { get; private set; }
+        public InvoicePdfGenerator Pdf { get; private set; }
+
+        public void Dispose()
+        {
+            if (!this.disposed)
+            {
+                this.db.Dispose();
+                this.disposed = true;
+            }
+        }
+    }
+
+==================================================
+Part: HotelApp (REPO-051)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/HotelApp.cs
+==================================================
+public HotelApp()
+            : this(new HotelDbContext())
+        {
+        }
+
+==================================================
+Part: HotelApp (REPO-052)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/HotelApp.cs
+==================================================
+public HotelApp(HotelDbContext db)
+        {
+            this.db = db;
+            OperationAuditLog audit = new OperationAuditLog();
+            RoomTypeRepository roomTypes = new RoomTypeRepository(db);
+            RoomRepository rooms = new RoomRepository(db);
+            RatePlanRepository ratePlans = new RatePlanRepository(db);
+            SeasonalRateRepository seasonal = new SeasonalRateRepository(db);
+            GuestRepository guests = new GuestRepository(db);
+            UserRepository users = new UserRepository(db);
+            ReservationRepository reservations = new ReservationRepository(db);
+            InvoiceRepository invoices = new InvoiceRepository(db);
+            InvoiceLineItemRepository lines = new InvoiceLineItemRepository(db);
+            PaymentRepository payments = new PaymentRepository(db);
+            this.Db = db;
+            this.RoomTypes = roomTypes;
+            this.Rooms = rooms;
+            this.RatePlans = ratePlans;
+            this.SeasonalRates = seasonal;
+            this.Guests = guests;
+            this.Users = users;
+            this.Reservations = reservations;
+            this.Invoices = invoices;
+            this.InvoiceLines = lines;
+            this.Payments = payments;
+            this.AuditLog = audit;
+            this.BusinessDate = new BusinessDateService();
+            this.Auth = new AuthService(users);
+            this.MasterData = new MasterDataService(roomTypes, rooms, ratePlans, seasonal, guests);
+            this.Availability = new AvailabilityService(rooms, reservations, audit);
+            this.Pricing = new PricingEngine(roomTypes, ratePlans, seasonal, audit);
+            this.ReservationsSvc = new ReservationService(db, guests, rooms, ratePlans, reservations, this.Pricing, audit);
+            this.Billing = new BillingService(db, reservations, invoices, payments, this.Pricing, this.BusinessDate, audit);
+            this.CheckIn = new CheckInService(db, reservations, rooms, this.Billing, this.BusinessDate, audit);
+            this.Workflow = new FrontDeskWorkflowFacade(
+                this.Availability, this.Pricing, this.ReservationsSvc, this.CheckIn, this.Billing, invoices);
+            this.Pdf = new InvoicePdfGenerator();
+        }
+
+==================================================
+Part: HotelApiController (API-149)
+Type: api
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/HotelApiController.cs
+==================================================
+public class HotelApiController : HotelController
+    {
+        private static readonly JsonSerializerSettings JsonSettings = CreateSettings();
+
+        [HttpGet]
+        [Route("api/availability")]
+        public ActionResult Availability()
+        {
+            try
+            {
+                List<Room> rooms = App.Availability.CheckAvailability(
+                    FormLong("room_type_id").Value,
+                    FormDate("check_in_date"),
+                    FormDate("check_out_date"));
+                return JsonNet(rooms);
+            }
+            catch (ValidationException ex)
+            {
+                return ApiError(HttpStatusCode.BadRequest, "ValidationException", ex.Message);
+            }
+        }
+
+        [HttpGet]
+        [Route("api/price")]
+        public ActionResult Price()
+        {
+            try
+            {
+                PricingBreakdown breakdown = App.Pricing.CalculateReservationPrice(
+                    FormLong("room_type_id").Value,
+                    FormLong("rate_plan_id").Value,
+                    FormDate("check_in_date"),
+                    FormDate("check_out_date"));
+                return JsonNet(breakdown);
+            }
+            catch (ValidationException ex)
+            {
+                return ApiError(HttpStatusCode.BadRequest, "ValidationException", ex.Message);
+            }
+        }
+
+        [HttpPost]
+        [Route("api/reservations")]
+        public ActionResult Create()
+        {
+            try
+            {
+                Reservation created = App.ReservationsSvc.CreateReservation(
+                    FormLong("guest_id").Value,
+                    FormLong("room_id").Value,
+                    FormLong("rate_plan_id").Value,
+                    FormDate("check_in_date"),
+                    FormDate("check_out_date"));
+                return JsonNet(created);
+            }
+            catch (ValidationException ex)
+            {
+                return ApiError(HttpStatusCode.BadRequest, "ValidationException", ex.Message);
+            }
+            catch (InvalidStateException ex)
+            {
+                return ApiError(HttpStatusCode.Conflict, "InvalidStateException", ex.Message);
+            }
+        }
+
+        [HttpPost]
+        [Route("api/reservations/{reservation_id:long}/confirm")]
+        public ActionResult Confirm(long reservation_id)
+        {
+            return ApiState(delegate { return App.ReservationsSvc.ConfirmReservation(reservation_id); });
+        }
+
+        [HttpPost]
+        [Route("api/reservations/{reservation_id:long}/cancel")]
+        public ActionResult Cancel(long reservation_id)
+        {
+            return ApiState(delegate { return App.ReservationsSvc.CancelReservation(reservation_id); });
+        }
+
+        [HttpPost]
+        [Route("api/reservations/{reservation_id:long}/check-in")]
+        public ActionResult CheckIn(long reservation_id)
+        {
+            return ApiState(delegate { return App.CheckIn.ProcessCheckIn(reservation_id); });
+        }
+
+        [HttpPost]
+        [Route("api/reservations/{reservation_id:long}/check-out")]
+        public ActionResult CheckOut(long reservation_id)
+        {
+            try
+            {
+                return JsonNet(App.CheckIn.ProcessCheckOut(reservation_id));
+            }
+            catch (ValidationException ex)
+            {
+                return ApiError(HttpStatusCode.BadRequest, "ValidationException", ex.Message);
+            }
+            catch (InvalidStateException ex)
+            {
+                return ApiError(HttpStatusCode.Conflict, "InvalidStateException", ex.Message);
+            }
+        }
+
+        [HttpPost]
+        [Route("api/invoices/{invoice_id:long}/payments")]
+        public ActionResult Pay(long invoice_id)
+        {
+            try
+            {
+                Payment payment = App.Billing.RecordPayment(
+                    invoice_id, decimal.Parse(Form("amount")), Form("payment_method"));
+                return JsonNet(payment);
+            }
+            catch (ValidationException ex)
+            {
+                return ApiError(HttpStatusCode.BadRequest, "ValidationException", ex.Message);
+            }
+            catch (InvalidStateException ex)
+            {
+                return ApiError(HttpStatusCode.Conflict, "InvalidStateException", ex.Message);
+            }
+        }
+
+        private ActionResult ApiState(Func<Reservation> work)
+        {
+            try
+            {
+                return JsonNet(work());
+            }
+            catch (ValidationException ex)
+            {
+                return ApiError(HttpStatusCode.BadRequest, "ValidationException", ex.Message);
+            }
+            catch (InvalidStateException ex)
+            {
+                return ApiError(HttpStatusCode.Conflict, "InvalidStateException", ex.Message);
+            }
+        }
+
+        private ActionResult JsonNet(object value)
+        {
+            string json = JsonConvert.SerializeObject(value, JsonSettings);
+            return Content(json, "application/json");
+        }
+
+        private ActionResult ApiError(HttpStatusCode status, string error, string message)
+        {
+            Response.StatusCode = (int)status;
+            Dictionary<string, string> body = new Dictionary<string, string>();
+            body.Add("error", error);
+            body.Add("message", message);
+            return JsonNet(body);
+        }
+
+        private static JsonSerializerSettings CreateSettings()
+        {
+            JsonSerializerSettings settings = new JsonSerializerSettings();
+            settings.ContractResolver = new CamelCasePropertyNamesContractResolver();
+            settings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore;
+            settings.Converters.Add(new StringEnumConverter());
+            settings.DateFormatString = "yyyy-MM-dd";
+            return settings;
+        }
+    }
+
+==================================================
+Part: HotelController (CTRL-204)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/HotelController.cs
+==================================================
+public abstract class HotelController : Controller
+    {
+        private HotelApp app;
+
+        protected HotelController()
+        {
+            this.app = new HotelApp();
+        }
+
+        protected HotelController(HotelApp app)
+        {
+            this.app = app;
+        }
+
+        protected HotelApp App
+        {
+            get { return this.app; }
+        }
+
+        protected User CurrentStaff
+        {
+            get { return Session == null ? null : Session[AuthService.SESSION_USER] as User; }
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && this.app != null)
+            {
+                this.app.Dispose();
+            }
+            base.Dispose(disposing);
+        }
+
+        protected ActionResult RedirectWithError(string url, string message)
+        {
+            TempData["error"] = message;
+            return Redirect(url);
+        }
+
+        protected ActionResult RedirectWithSuccess(string url, string message)
+        {
+            TempData["success"] = message;
+            return Redirect(url);
+        }
+
+        protected string Form(string name)
+        {
+            return Request[name];
+        }
+
+        protected long? FormLong(string name)
+        {
+            string text = Request[name];
+            if (string.IsNullOrEmpty(text))
+            {
+                return null;
+            }
+            long value;
+            if (long.TryParse(text, out value))
+            {
+                return value;
+            }
+            return null;
+        }
+
+        protected DateTime FormDate(string name)
+        {
+            return DateTime.Parse(Request[name]).Date;
+        }
+
+        protected ActionResult CatchDesk(System.Exception ex, string fallbackUrl)
+        {
+            if (ex is InvalidStateException || ex is ValidationException)
+            {
+                return RedirectWithError(fallbackUrl, ex.Message);
+            }
+            throw ex;
+        }
+    }
+
+==================================================
+Part: HotelController (CTRL-212)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/HotelController.cs
+==================================================
+protected HotelController()
+        {
+            this.app = new HotelApp();
+        }
+
+==================================================
+Part: HotelController (CTRL-213)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/HotelController.cs
+==================================================
+protected HotelController(HotelApp app)
+        {
+            this.app = app;
+        }
+
+==================================================
+Part: HotelDbContext (REPO-214)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Data/HotelDbContext.cs
+==================================================
+public class HotelDbContext : DbContext
+    {
+        public HotelDbContext()
+            : base(ConnectionSettings.Resolve())
+        {
+            this.Configuration.LazyLoadingEnabled = false;
+            this.Configuration.ProxyCreationEnabled = false;
+            Database.SetInitializer<HotelDbContext>(null);
+        }
+
+        public HotelDbContext(string nameOrConnectionString)
+            : base(nameOrConnectionString)
+        {
+            this.Configuration.LazyLoadingEnabled = false;
+            this.Configuration.ProxyCreationEnabled = false;
+            Database.SetInitializer<HotelDbContext>(null);
+        }
+
+        public DbSet<RoomType> RoomTypes { get; set; }
+        public DbSet<Room> Rooms { get; set; }
+        public DbSet<RatePlan> RatePlans { get; set; }
+        public DbSet<SeasonalRate> SeasonalRates { get; set; }
+        public DbSet<Guest> Guests { get; set; }
+        public DbSet<Reservation> Reservations { get; set; }
+        public DbSet<Invoice> Invoices { get; set; }
+        public DbSet<InvoiceLineItem> InvoiceLineItems { get; set; }
+        public DbSet<Payment> Payments { get; set; }
+        public DbSet<User> Users { get; set; }
+
+        protected override void OnModelCreating(DbModelBuilder modelBuilder)
+        {
+            modelBuilder.Conventions.Remove<PluralizingTableNameConvention>();
+            modelBuilder.Entity<User>().ToTable("User");
+            modelBuilder.Entity<Reservation>()
+                .Property(r => r.Version)
+                .IsConcurrencyToken();
+            modelBuilder.Entity<Invoice>()
+                .HasMany(i => i.LineItems)
+                .WithRequired(l => l.Invoice)
+                .HasForeignKey(l => l.InvoiceId);
+            modelBuilder.Entity<Invoice>()
+                .HasMany(i => i.Payments)
+                .WithRequired(p => p.Invoice)
+                .HasForeignKey(p => p.InvoiceId);
+            base.OnModelCreating(modelBuilder);
+        }
+    }
+
+==================================================
+Part: HotelDbContext (REPO-216)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Data/HotelDbContext.cs
+==================================================
+public HotelDbContext()
+            : base(ConnectionSettings.Resolve())
+        {
+            this.Configuration.LazyLoadingEnabled = false;
+            this.Configuration.ProxyCreationEnabled = false;
+            Database.SetInitializer<HotelDbContext>(null);
+        }
+
+==================================================
+Part: HotelDbContext (REPO-217)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Data/HotelDbContext.cs
+==================================================
+public HotelDbContext(string nameOrConnectionString)
+            : base(nameOrConnectionString)
+        {
+            this.Configuration.LazyLoadingEnabled = false;
+            this.Configuration.ProxyCreationEnabled = false;
+            Database.SetInitializer<HotelDbContext>(null);
+        }

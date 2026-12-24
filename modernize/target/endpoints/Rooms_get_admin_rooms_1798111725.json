@@ -1,0 +1,301 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Hotel Reservation API - Admin Rooms",
+    "description": "OpenAPI contract migrated from the legacy Dot Net 4 ASP.NET MVC action `HotelReservation.Controllers.AdminController.Rooms` (`[HttpGet] [Route(\"admin/rooms\")]`).\n\nThe legacy action loaded room master data and rendered the `Rooms` view using `ViewBag.items`, `ViewBag.roomTypes`, and `ViewBag.statuses`. This contract exposes the same data as a JSON document so that the Dot Net 9 Clean Architecture target can serve it to any client.\n\nQualified name: `HotelReservation.Controllers.AdminController.Rooms.0`",
+    "license": {
+      "name": "Proprietary"
+    },
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000",
+      "description": "Local development server (assumed base URL for the migrated application)"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Admin",
+      "description": "Administrative master-data management endpoints for rooms, room types, rate plans, seasonal rates, and guests"
+    }
+  ],
+  "paths": {
+    "/admin/rooms": {
+      "summary": "Admin rooms master data",
+      "description": "Read-only access to the room master data used by the admin Rooms screen.",
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Get rooms for administration",
+        "description": "Returns all rooms (ordered by `roomNumber`, each including its `roomType`), all room types (ordered by `roomTypeId`), and the list of valid room status names.\n\nThis replaces the legacy `Rooms()` action, which assigned `ViewBag.items`, `ViewBag.roomTypes`, and `ViewBag.statuses` and returned the `Rooms` view. The legacy action takes no input and performs no write operations. Legacy code does not enforce authentication or authorization on this action.",
+        "operationId": "getAdminRooms(HotelReservation.Controllers.AdminController.Rooms.0)",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Rooms, room types, and room status names retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminRoomsResponse"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "roomId": 1,
+                      "roomTypeId": 1,
+                      "roomType": {
+                        "roomTypeId": 1,
+                        "name": "Standard Double",
+                        "description": "Double bed room with city view",
+                        "capacity": 2,
+                        "baseRate": 120.00
+                      },
+                      "roomNumber": "101",
+                      "floor": 1,
+                      "roomStatusCode": "AVAILABLE",
+                      "roomStatus": "AVAILABLE"
+                    },
+                    {
+                      "roomId": 2,
+                      "roomTypeId": 2,
+                      "roomType": {
+                        "roomTypeId": 2,
+                        "name": "Suite",
+                        "description": "Large suite with living area",
+                        "capacity": 4,
+                        "baseRate": 260.00
+                      },
+                      "roomNumber": "501",
+                      "floor": 5,
+                      "roomStatusCode": "MAINTENANCE",
+                      "roomStatus": "MAINTENANCE"
+                    }
+                  ],
+                  "roomTypes": [
+                    {
+                      "roomTypeId": 1,
+                      "name": "Standard Double",
+                      "description": "Double bed room with city view",
+                      "capacity": 2,
+                      "baseRate": 120.00
+                    },
+                    {
+                      "roomTypeId": 2,
+                      "name": "Suite",
+                      "description": "Large suite with living area",
+                      "capacity": 4,
+                      "baseRate": 260.00
+                    }
+                  ],
+                  "statuses": [
+                    "AVAILABLE",
+                    "OCCUPIED",
+                    "MAINTENANCE",
+                    "OUT_OF_SERVICE"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized. Not enforced by the legacy action; reserved for the migrated application's authentication middleware.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "message": "Authentication is required to access this resource."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. Not enforced by the legacy action; reserved for role-based authorization of admin users.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "message": "You do not have permission to access admin rooms."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error. Unhandled exceptions from the room or room type repositories are propagated (the legacy action has no try/catch).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "message": "An unexpected error occurred while retrieving rooms."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "RoomStatus": {
+        "type": "string",
+        "description": "Room status name. Mirrors the legacy `HotelReservation.Domain.RoomStatus` enum; values are stored and returned by name.",
+        "enum": [
+          "AVAILABLE",
+          "OCCUPIED",
+          "MAINTENANCE",
+          "OUT_OF_SERVICE"
+        ],
+        "example": "AVAILABLE"
+      },
+      "RoomType": {
+        "type": "object",
+        "description": "Room type master data (legacy `HotelReservation.Domain.RoomType`).",
+        "required": [
+          "roomTypeId",
+          "name",
+          "description",
+          "capacity",
+          "baseRate"
+        ],
+        "properties": {
+          "roomTypeId": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true,
+            "description": "Unique identifier of the room type.",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Display name of the room type.",
+            "example": "Standard Double"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Description of the room type.",
+            "example": "Double bed room with city view"
+          },
+          "capacity": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Maximum number of guests for this room type.",
+            "example": 2
+          },
+          "baseRate": {
+            "type": "number",
+            "format": "double",
+            "description": "Base nightly rate for this room type (legacy type: decimal).",
+            "example": 120.00
+          }
+        }
+      },
+      "Room": {
+        "type": "object",
+        "description": "Room master data (legacy `HotelReservation.Domain.Room`). `roomType` is eagerly loaded by the legacy repository.",
+        "required": [
+          "roomId",
+          "roomTypeId",
+          "roomNumber",
+          "floor",
+          "roomStatusCode",
+          "roomStatus"
+        ],
+        "properties": {
+          "roomId": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true,
+            "description": "Unique identifier of the room.",
+            "example": 1
+          },
+          "roomTypeId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Identifier of the room type this room belongs to.",
+            "example": 1
+          },
+          "roomType": {
+            "$ref": "#/components/schemas/RoomType"
+          },
+          "roomNumber": {
+            "type": "string",
+            "maxLength": 20,
+            "description": "Room number as shown to staff. Rooms are sorted by this value.",
+            "example": "101"
+          },
+          "floor": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Floor on which the room is located.",
+            "example": 1
+          },
+          "roomStatusCode": {
+            "type": "string",
+            "maxLength": 32,
+            "description": "Persisted room status code (legacy `room_status` column).",
+            "example": "AVAILABLE"
+          },
+          "roomStatus": {
+            "$ref": "#/components/schemas/RoomStatus"
+          }
+        }
+      },
+      "AdminRoomsResponse": {
+        "type": "object",
+        "description": "Response body equivalent to the legacy `Rooms` view model (`ViewBag.items`, `ViewBag.roomTypes`, `ViewBag.statuses`).",
+        "required": [
+          "items",
+          "roomTypes",
+          "statuses"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "description": "All rooms, ordered by room number (legacy `ViewBag.items`).",
+            "items": {
+              "$ref": "#/components/schemas/Room"
+            }
+          },
+          "roomTypes": {
+            "type": "array",
+            "description": "All room types, ordered by room type id (legacy `ViewBag.roomTypes`).",
+            "items": {
+              "$ref": "#/components/schemas/RoomType"
+            }
+          },
+          "statuses": {
+            "type": "array",
+            "description": "Names of all room statuses (legacy `ViewBag.statuses`, produced by `Enum.GetNames(typeof(RoomStatus))`).",
+            "items": {
+              "$ref": "#/components/schemas/RoomStatus"
+            }
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "description": "Standard error response body.",
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message.",
+            "example": "An unexpected error occurred while retrieving rooms."
+          }
+        }
+      }
+    }
+  }
+}

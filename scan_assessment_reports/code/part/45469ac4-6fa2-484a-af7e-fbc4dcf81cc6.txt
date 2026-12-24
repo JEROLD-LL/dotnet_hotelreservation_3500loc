@@ -1,0 +1,4 @@
+public long Count()
+        {
+            return this.db.Users.Count();
+        }

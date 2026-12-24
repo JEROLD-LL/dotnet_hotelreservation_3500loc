@@ -1,0 +1,7 @@
+public static void EnsureSchema()
+        {
+            string cs = ConnectionString();
+            SchemaBootstrap.EnsureDatabase(cs);
+            SchemaBootstrap.ExecuteFile(cs, Path.Combine(SqlFolder(), "schema.sql"));
+            SchemaBootstrap.ExecuteFile(cs, Path.Combine(SqlFolder(), "seed.sql"));
+        }

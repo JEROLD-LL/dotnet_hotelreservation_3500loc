@@ -1,0 +1,151 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Hotel Reservation API - Availability",
+    "description": "Front desk endpoint that serves the room availability search page. Migrated from the legacy ASP.NET MVC `FrontDeskController.AvailabilityForm` action (`GET /availability`).",
+    "license": {
+      "name": "Proprietary",
+      "url": "https://spec.openapis.org/oas/v3.0.3"
+    },
+    "version": "1.0.0"
+  },
+  "externalDocs": {
+    "description": "OpenAPI Specification 3.0.3",
+    "url": "https://spec.openapis.org/oas/v3.0.3"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000",
+      "description": "Local development server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Availability",
+      "description": "Room availability search for front desk staff"
+    }
+  ],
+  "paths": {
+    "/availability": {
+      "get": {
+        "tags": [
+          "Availability"
+        ],
+        "summary": "Show the availability search form",
+        "description": "Renders the front desk availability search page. The page is populated with all room types (`roomTypeId`, `name`, `description`, `capacity`, `baseRate`) so the user can select a room type before searching for available rooms.\n\nThis operation takes no input and has no side effects (read-only).\n\n**Legacy behavior:** `FrontDeskController.AvailabilityForm` sets `ViewBag.roomTypes` from `App.MasterData.ListRoomTypes()` and returns the `~/Views/Availability/Index.cshtml` view. Access is governed by `LoginGateFilter`: only callers with the USER role may access `/availability`. Unauthenticated callers are redirected to `/login`, and callers with another role are redirected to `/forbidden`.",
+        "operationId": "getAvailabilityForm(HotelReservation.Controllers.FrontDeskController.AvailabilityForm.0)",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The availability search page was rendered successfully. The HTML page includes the list of room types.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string",
+                  "description": "Rendered HTML page for the room availability search form"
+                },
+                "example": "<!DOCTYPE html><html><head><title>Availability</title></head><body><h1>Availability</h1><form method=\"post\" action=\"/availability\">...</form></body></html>"
+              }
+            }
+          },
+          "302": {
+            "description": "Found. The caller has no authenticated staff session and is redirected to the login page (legacy `LoginGateFilter` behavior).",
+            "headers": {
+              "Location": {
+                "description": "Redirect target. `/login` when the caller is not authenticated",
+                "schema": {
+                  "type": "string",
+                  "example": "/login"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized. No valid `HotelStaffSession` cookie was supplied. Documented for API consistency; the legacy application redirects to `/login` instead.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "code": "UNAUTHORIZED",
+                  "message": "Authentication is required. No valid HotelStaffSession cookie was provided."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. The authenticated user's role is not permitted to access `/availability` (only the USER role is allowed). Documented for API consistency; the legacy application redirects to `/forbidden` instead.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Your role is not permitted to access the availability search."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error. An unexpected failure occurred, for example while loading room types from the data store.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "code": "INTERNAL_SERVER_ERROR",
+                  "message": "An unexpected error occurred while loading the availability search page."
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "hotelStaffSession": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ErrorResponse": {
+        "type": "object",
+        "description": "Standard error payload returned for failed requests",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Machine-readable error code",
+            "example": "UNAUTHORIZED"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message",
+            "example": "Authentication is required."
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "hotelStaffSession": {
+        "type": "apiKey",
+        "description": "Staff session cookie issued by the login flow. The legacy application stores the authenticated User in the session under the HotelStaffSession cookie.",
+        "in": "cookie",
+        "name": "HotelStaffSession"
+      }
+    }
+  },
+  "security": [
+    {
+      "hotelStaffSession": []
+    }
+  ]
+}

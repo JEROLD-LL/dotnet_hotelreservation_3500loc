@@ -1,0 +1,9 @@
+@{
+    ViewBag.Title = "Something went wrong · Hotel Reservation";
+}
+<header class="hero">
+    <p class="kicker">The desk paused</p>
+    <h1>We could not finish that step.</h1>
+    <p class="lede">@(ViewBag.error ?? "Check the message, then return home and try the legal next action.")</p>
+</header>
+<a class="btn role" href="/">Return home</a>

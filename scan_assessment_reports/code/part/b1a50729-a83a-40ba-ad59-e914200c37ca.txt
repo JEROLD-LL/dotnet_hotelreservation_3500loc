@@ -1,0 +1,8 @@
+protected void Application_Error()
+        {
+            Exception ex = Server.GetLastError();
+            if (ex != null)
+            {
+                System.Diagnostics.Trace.TraceError("Unhandled: " + ex);
+            }
+        }

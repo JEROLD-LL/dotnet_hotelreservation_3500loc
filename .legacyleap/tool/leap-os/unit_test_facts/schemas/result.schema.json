@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "unit_test_facts/result.schema.json",
+  "title": "Normalized test run result",
+  "description": "The only thing a test runner agent may hand back to the core. Written to scan_assessment_reports/canonical/<FEATURE_ID>/results/<side>.json, where side is legacy or modern.",
+  "type": "object",
+  "required": ["schema_version", "feature", "side", "adapter", "command", "ran_at", "results"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "feature": { "type": "string" },
+    "side": { "enum": ["legacy", "modern"] },
+    "adapter": { "type": "string", "description": "Name of the adapter manifest the runner belongs to." },
+    "command": { "type": "string", "description": "The exact command that was run." },
+    "ran_at": { "type": "string" },
+    "build": {
+      "type": "object",
+      "required": ["ok"],
+      "additionalProperties": false,
+      "properties": { "ok": { "type": "boolean" }, "summary": { "type": "string" } }
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["ctc_id", "status"],
+        "additionalProperties": false,
+        "properties": {
+          "ctc_id": { "type": "string", "pattern": "^CTC-[A-Z0-9][A-Z0-9-]*-[0-9]{3}$" },
+          "status": { "enum": ["pass", "fail", "not-executable", "error"] },
+          "failure_class": {
+            "enum": ["not-implemented", "wrong-behavior", "build-error", "environment"],
+            "description": "Only for fail and error. not-implemented: the target stub has no body yet. wrong-behavior: the code ran and the assertion failed. build-error: the test or code did not compile. environment: the runner could not run it."
+          },
+          "reason": { "type": "string" },
+          "duration_ms": { "type": "integer", "minimum": 0 }
+        }
+      }
+    }
+  }
+}

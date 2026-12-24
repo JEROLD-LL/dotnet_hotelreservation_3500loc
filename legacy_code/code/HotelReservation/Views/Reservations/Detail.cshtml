@@ -1,0 +1,58 @@
+@using HotelReservation.Domain
+@{
+    ViewBag.Title = "Stay · Hotel Reservation";
+    Reservation reservation = ViewBag.reservation as Reservation;
+    Invoice invoice = ViewBag.invoice as Invoice;
+}
+<header class="hero">
+    <p class="kicker">Stay #@reservation.ReservationId</p>
+    <h1>@reservation.Guest.FullName</h1>
+    <p class="lede">Walk this booking through the house: hold, confirm, arrive, then settle the folio at departure.</p>
+</header>
+@if (reservation.BookingStatus.ToString() != "CANCELLED")
+{
+    <ol class="flow @reservation.BookingStatus">
+        <li><b>1 Pending</b> Hold created</li>
+        <li><b>2 Confirmed</b> Ready for arrival</li>
+        <li><b>3 In house</b> Room occupied</li>
+        <li><b>4 Checked out</b> Folio opened</li>
+    </ol>
+}
+else
+{
+    <p>
+        <span class="pill st-CANCELLED">CANCELLED</span>
+        This stay is closed. No further desk actions.
+    </p>
+}
+<dl class="facts">
+    <div><dt>Status</dt><dd><span class="pill st-@reservation.BookingStatus">@reservation.BookingStatus</span></dd></div>
+    <div><dt>Room</dt><dd>@reservation.Room.RoomNumber · @reservation.Room.RoomStatus</dd></div>
+    <div><dt>Dates</dt><dd>@reservation.CheckInDate.ToString("yyyy-MM-dd") → @reservation.CheckOutDate.ToString("yyyy-MM-dd")</dd></div>
+    <div><dt>Nightly / total</dt><dd>@reservation.NightlyRate.ToString("0.00") / @reservation.TotalAmount.ToString("0.00")</dd></div>
+</dl>
+<div class="card">
+    <h3>Desk actions</h3>
+    <p class="muted">Only the legal next step will succeed. The server rejects anything else with InvalidStateException.</p>
+    <div class="btn-row">
+        <form method="post" action="/reservations/@reservation.ReservationId/confirm">
+            <button type="submit" class="role">Confirm stay</button>
+        </form>
+        <form method="post" action="/reservations/@reservation.ReservationId/check-in">
+            <button type="submit">Check in</button>
+        </form>
+        <form method="post" action="/reservations/@reservation.ReservationId/check-out">
+            <button type="submit">Check out &amp; bill</button>
+        </form>
+        <form method="post" action="/reservations/@reservation.ReservationId/cancel" data-confirm="Cancel this stay? This cannot be undone.">
+            <button type="submit" class="danger">Cancel stay</button>
+        </form>
+    </div>
+    @if (invoice != null)
+    {
+        <p>
+            Folio ready:
+            <a class="btn ghost" href="/invoices/@invoice.InvoiceId">Invoice #@invoice.InvoiceId</a>
+        </p>
+    }
+</div>

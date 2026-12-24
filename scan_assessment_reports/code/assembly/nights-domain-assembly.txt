@@ -1,0 +1,22 @@
+
+==================================================
+Part: NightsIsWholeDayDifference (TEST-006)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/CanonicalValidatorsTest.cs
+==================================================
+[Test]
+        public void NightsIsWholeDayDifference()
+        {
+            Assert.AreEqual(2, CanonicalValidators.Nights(new DateTime(2026, 8, 22), new DateTime(2026, 8, 24)));
+        }
+
+==================================================
+Part: Nights (SVC-148)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/CanonicalValidators.cs
+==================================================
+public static int Nights(DateTime checkInDate, DateTime checkOutDate)
+        {
+            RequireStayDates(checkInDate, checkOutDate);
+            return (int)(checkOutDate.Date - checkInDate.Date).TotalDays;
+        }

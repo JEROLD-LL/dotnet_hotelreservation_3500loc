@@ -1,0 +1,29 @@
+public class GuestRepository
+    {
+        private readonly HotelDbContext db;
+
+        public GuestRepository(HotelDbContext db)
+        {
+            this.db = db;
+        }
+
+        public Guest FindById(long guestId)
+        {
+            return this.db.Guests.Find(guestId);
+        }
+
+        public List<Guest> FindAll()
+        {
+            return this.db.Guests.OrderBy(g => g.LastName).ThenBy(g => g.FirstName).ToList();
+        }
+
+        public Guest Save(Guest entity)
+        {
+            if (entity.GuestId == 0)
+            {
+                this.db.Guests.Add(entity);
+            }
+            this.db.SaveChanges();
+            return entity;
+        }
+    }

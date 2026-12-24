@@ -1,0 +1,655 @@
+{
+  "features": [
+    {
+      "id": "30361cb4-8a9a-441b-82e2-d5c8f26553b0",
+      "name": "Unnamed",
+      "description": "Covers 14 component(s): Verifies that stay date validation requires the checkout date to be strictly after the check-in date, rejecting reversed and same-day ranges. Verifies that the canonical reservation overlap validator follows the locked date-overlap formula, including the rule that a check-out date does not conflict with a new check-in on the same day. Verifies that the CanonicalValidators methods accept valid...",
+      "part_ids": [
+        "60d9d374-b936-46e5-9ec1-e2cbd722a24f",
+        "a06eaccf-8400-402e-9ec5-66835e8e99b3",
+        "77750836-7f27-47de-8a86-5d861b187245",
+        "685d565b-cd7c-4cb2-a82f-494efc3691bf",
+        "d6839cc6-cbee-4593-975f-7556acf87cd5",
+        "7b506f81-c4cc-43d0-847e-fca396986f5e",
+        "1bcbfb42-1ed7-4e5f-81c7-c92469030796",
+        "537c62dd-a23e-4dbd-b5d6-76298e370d85",
+        "c3cc86bc-f7b4-461f-9300-678832a0745a",
+        "371420f3-2c4d-45bb-b87b-01fc58732abd",
+        "20851336-3446-4b9b-b1f1-4b591f558c10",
+        "bf938eb9-8175-4935-82ea-fdb17541b607",
+        "deb38446-2e8e-46ba-97a3-ca6ce3490bb1",
+        "bacab9fb-e844-43c6-94a1-4405a5190085"
+      ],
+      "confidence": 0.5
+    },
+    {
+      "id": "b076ec88-0afd-4664-ab7a-14da5ee48f37",
+      "name": "Unnamed (2)",
+      "description": "Covers 27 component(s): Prepares the test environment once before any tests in the fixture run by ensuring the required database schema exists. It is an NUnit one-time setup hook. Prepares a clean, deterministic test fixture before each test by clearing operational data and seeding a room type, rate plan, rooms in three statuses, two guests, and a fixed business date. Releases the application resources held by the test...",
+      "part_ids": [
+        "0bfdc4b5-3098-4fc5-ae77-9c2f2eb3b170",
+        "703f7d12-3c4d-41f5-ac97-0afc43912b9f",
+        "e623d976-4aad-402c-ad25-d71dc5dd8cfa",
+        "836bc9fc-f2cf-4394-a464-1c19dc7f0676",
+        "e1ec80b0-777e-4e04-ada4-3856adff9e12",
+        "7a9818d6-5011-4fdd-a661-2ed2fa6be388",
+        "140e9e35-100e-4756-85f9-d5e1f52a28e6",
+        "5d70cca2-61a6-4067-b522-43c788466032",
+        "43d7b3ef-1f50-49a3-8bf0-9dcc91bbab0b",
+        "83be9b7b-93f3-4b6e-a023-b07f93b67f10",
+        "96952b49-65aa-41c9-9695-811363635de6",
+        "6aa79a12-70a2-4cd2-a648-b8442e7a0e33",
+        "edd6e382-dede-4aef-9c47-20e622492dcc",
+        "f63f7e99-df6d-4440-9ac5-37fe6cf66afe",
+        "36b237d2-9bd4-43ad-a81a-5c41da132b1b",
+        "6f69e0f3-7fb5-418d-a950-941817a05a0f",
+        "1b7bc93f-3813-457a-ade9-63c3d55149e7",
+        "eb769bf1-502e-4d81-b6cf-093ee2789803",
+        "7a68cfd4-1031-4d81-8dc6-3a6a80aa7f4c",
+        "086216d6-68a6-4ddc-a749-c40fb33527c0",
+        "cbb003fb-62fd-48b2-ab4f-eec425d5764f",
+        "c5ab450c-84bb-4a51-91f7-cb289d99360e",
+        "30c9ed22-ab03-43fe-aa1f-ef366e78ca4b",
+        "f1e90ac4-d3ff-45d2-aee7-9670e58872fd",
+        "20e8d796-b6bc-4091-9401-41ed3a6fde84",
+        "e7932d53-1056-43f6-bb6b-1ab172fe6ff6",
+        "5d7dcf35-741f-471a-b638-6974cfa720f2"
+      ],
+      "confidence": 0.5
+    },
+    {
+      "id": "38c5c1dd-73c6-4326-b4a9-ef8cc23dd5e5",
+      "name": "Unnamed (3)",
+      "description": "Covers 8 component(s): Prepares the test fixture by ensuring the required database schema exists before any tests in the fixture run. Verifies that seeded demo staff accounts (admin, manager, user) can log in and receive the expected roles, and that a login with a wrong password is rejected with a ValidationException. The test name also refers to inactive accounts being rejected, but the body does not exercise that...",
+      "part_ids": [
+        "8f028d49-8a8b-461c-982d-fe03af76d105",
+        "70b7db69-2855-4da5-9c61-f6e5660872bb",
+        "009bc5e4-471b-46b5-bba5-95e40fd3b1a6",
+        "1863d507-27ef-4dd7-8a8f-7ef1aacc77fe",
+        "cbb003fb-62fd-48b2-ab4f-eec425d5764f",
+        "c5ab450c-84bb-4a51-91f7-cb289d99360e",
+        "c908b415-5f64-49e1-8664-a078e4ee3ba5",
+        "98d8d526-f638-4031-a9f9-4fbe8898ab4e"
+      ],
+      "confidence": 0.5
+    },
+    {
+      "id": "4fed0dea-a614-49a7-a24b-5ff9672c37ec",
+      "name": "Unnamed (4)",
+      "description": "Covers 5 component(s): Verifies that AuthService.HashPassword produces the expected SHA-256 hex digest for the known demo passwords used by the application. Verifies that AuthService.Login rejects empty username or password values with a ValidationException before any credential store is accessed. Verifies that AuthService.HashPassword produces the expected SHA-256 hex digests for the demo passwords, and that...",
+      "part_ids": [
+        "6b34cbad-a3ba-4de5-a3f2-f07a46f4ac18",
+        "f39073c7-88ce-4f7b-9469-66a65574925d",
+        "59f6c672-830c-4e24-9382-8fe3c7b77205",
+        "c908b415-5f64-49e1-8664-a078e4ee3ba5",
+        "4846ef84-567a-489e-8a6d-b6ef77335ec7"
+      ],
+      "confidence": 0.5
+    },
+    {
+      "id": "3dcf3114-ea93-451f-8c91-86bf086ae22a",
+      "name": "Unnamed (5)",
+      "description": "Covers 11 component(s): Verify that the reservation state machine allows confirmation only from the PENDING state. Confirming a PENDING booking should yield CONFIRMED, and confirming an already CONFIRMED booking should throw InvalidStateException. Verifies that the reservation state machine allows cancellation only from PENDING or CONFIRMED bookings. Cancelling a CHECKED_IN or already CANCELLED booking must raise an...",
+      "part_ids": [
+        "33984c28-9cc9-4741-9da1-2a13ea81439c",
+        "d927d2c4-b845-4d61-942c-99b04db88732",
+        "69716697-2f8d-4c7e-a6b1-a92f3e4c150c",
+        "00d77ce0-7425-4be4-9f9d-38ae9478aea9",
+        "eaf4559f-0f88-4358-9ff4-0f8e68389b0f",
+        "2c260880-9f8d-454f-8e3a-3469bc2e05b0",
+        "4a3bd97e-cc4e-4717-b3dc-0091cb0d7f44",
+        "bc6a37fe-3ee9-4562-a5ac-683c1d302e8b",
+        "c7c17bcb-dab7-49f5-b523-cdf65d367420",
+        "cf923bf8-cd13-4645-ae68-6abe0330f380",
+        "c64d180a-4f72-45b6-87e7-dd8e3f8e9a32"
+      ],
+      "confidence": 0.5
+    },
+    {
+      "id": "75707fd5-ad99-487f-a15b-85f36f6da83f",
+      "name": "Unnamed (6)",
+      "description": "Covers 7 component(s): Verifies that the LoginGateFilter role-based access rules let an ADMIN reach the root, help, admin rooms, and admin users pages, and deny ADMIN access to reservations and admin room-types pages. Verifies that the MANAGER role can access pricing and master-data admin routes (room types, seasonal rates, rate plans) but is denied access to operational routes (rooms, reservations, availability API)...",
+      "part_ids": [
+        "c56ae0d5-a49a-4cbf-a8dc-2830f44c33dc",
+        "35bd44bf-b98c-4438-8f01-06c30ac65ba1",
+        "dbbb97fb-235a-4515-b7f7-af22042d5d8d",
+        "061b6667-4a76-4c10-b179-272347029393",
+        "b029ad6b-5c49-4aeb-b676-367e79ecbffa",
+        "4e8ba57f-5e3b-46c5-a33f-be18e08152e3",
+        "98d8d526-f638-4031-a9f9-4fbe8898ab4e"
+      ],
+      "confidence": 0.5
+    },
+    {
+      "id": "e62cc397-abb1-4fdf-9beb-ddaa86ddfae7",
+      "name": "Unnamed (7)",
+      "description": "Covers 4 component(s): Release the database resource held by this instance exactly once, so that repeated Dispose calls are safe and the resource is not disposed twice. Provides a parameterless way to construct a HotelApp instance by supplying a default HotelDbContext, so callers do not need to create the data context themselves. Serves as the composition root for the hotel management application, wiring a shared...",
+      "part_ids": [
+        "aee2aafd-9212-4daa-bf34-0c46b7799ff0",
+        "af978606-91d4-41c2-9f1d-97155b0dbce7",
+        "54e7d0ca-ab5d-447a-bcd9-af773f6735f3",
+        "40d131e0-2a09-4690-821a-f2f3ae0f566d"
+      ],
+      "confidence": 0.9
+    },
+    {
+      "id": "98ec2a15-7146-44a1-9843-dc82c5b14ad3",
+      "name": "Unnamed (8)",
+      "description": "Covers 6 component(s): Performs one-time ASP.NET MVC application startup configuration: registers areas, global filters, and routes, replaces the default view engines with a Razor engine using custom view locations, and ensures the database schema exists and is seeded. Bootstraps the ASP.NET MVC web application at startup by registering areas, filters, routes, and a custom Razor view engine, initializing the database...",
+      "part_ids": [
+        "d544bec6-5d57-449a-b3e8-e6f5d18cc536",
+        "b481d919-e194-496f-8ca5-62ff965b1d91",
+        "23a60e8b-3aa5-4c89-9b29-0e27f5dd3f84",
+        "e0e0b5fe-ef81-44ba-8e27-81e2ad8bc427",
+        "6ffb3a58-3f34-40d7-a41b-d942a3482458",
+        "1d2bf476-6d74-462a-a038-6f19fee4b172"
+      ],
+      "confidence": 0.7
+    },
+    {
+      "id": "a2e870ea-6d41-4a16-b503-75550b611e6d",
+      "name": "Unnamed (9)",
+      "description": "Covers 3 component(s): Defines a custom exception type that signals validation failures and carries a descriptive error message to the caller. Defines a custom exception type that signals validation failures and can wrap an underlying exception to preserve the original cause. Defines a dedicated exception type that lets callers signal and catch validation failures separately from other exceptions. It can optionally...",
+      "part_ids": [
+        "fc5d1786-65a5-4f7b-8dd4-50ad742b5bbe",
+        "82f1d73e-b311-44d8-b9c3-532d559d0608",
+        "dbafaa67-c196-4449-9dcd-6116f988f30f"
+      ],
+      "confidence": 0.9
+    },
+    {
+      "id": "a5478b7e-94ad-44ea-a04a-5d5019d4287d",
+      "name": "Unnamed (10)",
+      "description": "Covers 3 component(s): Defines a custom exception type, InvalidStateException, that lets code signal an invalid object or system state with a descriptive error message. Defines a custom exception type that signals an invalid state in the application, allowing callers to catch it specifically and preserve the original exception that caused the failure. Defines a custom exception type that signals an invalid object or...",
+      "part_ids": [
+        "d9204ca6-c58c-48c4-8e41-6de77deed4e0",
+        "0e4bd1e9-f392-4e91-b36f-04846c20b85c",
+        "2e9e5235-f2c4-48b7-8fd5-4f4c51be4200"
+      ],
+      "confidence": 0.9
+    },
+    {
+      "id": "074aeb65-476b-4576-a9ca-5843fd1c2c29",
+      "name": "Unnamed (11)",
+      "description": "Covers 4 component(s): Orchestrates an end-to-end hotel booking flow: it checks room availability, prices the stay, creates and confirms a reservation, processes check-in and check-out, and returns the resulting invoice. Pays the entire outstanding balance of a given invoice using the specified payment method. It is a convenience operation that determines the remaining amount and records a payment for exactly that...",
+      "part_ids": [
+        "e639cdc6-9044-44a7-98b3-8ce137aa1a4c",
+        "ecacc3de-45de-463b-b41b-e4ddcde17f8d",
+        "6635eb7f-bf93-46a5-a123-2a1ac1c4fcaf",
+        "b71715e4-8a18-4066-88cc-175ab9d86c91"
+      ],
+      "confidence": 0.9
+    },
+    {
+      "id": "0e397ed8-5ca0-4116-b199-6fd108cb7abd",
+      "name": "Unnamed (12)",
+      "description": "Covers 10 component(s): Performs a guarded check-in of a reservation: it transitions the booking to its checked-in status, marks the assigned room as occupied, and persists both changes atomically with an audit record. The check-in is allowed only when the room is available and the business date falls within the stay window. Completes a guest's checkout by transitioning the reservation to the checked-out state...",
+      "part_ids": [
+        "3ef83618-9a45-4a94-b11a-03b5d7f32d7b",
+        "007927be-9714-4d2b-a278-8c4021dd4838",
+        "442024df-5375-4b33-829f-526a16c96b50",
+        "f6882412-8e8c-404f-ae09-ee20a3b9f5e4",
+        "1a22cd3e-8c61-4662-9fde-b7166a73a4ef",
+        "68be91b6-eeae-4a79-b21c-fdf8aac89a8e",
+        "6856bad9-76c7-4860-8470-280bc34df6e6",
+        "cf923bf8-cd13-4645-ae68-6abe0330f380",
+        "c64d180a-4f72-45b6-87e7-dd8e3f8e9a32",
+        "0f551c06-da44-444c-8e61-d21758e42e95"
+      ],
+      "confidence": 0.5
+    },
+    {
+      "id": "0e72f1da-53a4-4483-9055-04c677c79a71",
+      "name": "Unnamed (13)",
+      "description": "Covers 12 component(s): Determines which rooms of a given room type are free for a requested check-in/check-out date range, so that booking flows can offer only rooms that are not already reserved for those dates. Provides a service-level entry point for validating that a stay's check-in and check-out dates are valid by delegating to the canonical stay-date validation rules. Determines whether a requested date range...",
+      "part_ids": [
+        "1258674c-652e-450a-880c-f73a3dbcb76e",
+        "107ec284-0ef0-4939-a848-ea3d86915174",
+        "a64e9ef0-b5e0-41aa-a5da-ddcd386e5112",
+        "0eabdcce-b804-467e-a3f2-517068c0d204",
+        "cc3da4a5-a0e0-4724-8bb2-df934b42b734",
+        "3b773294-105b-4715-a342-ec253090c085",
+        "ff26dc1e-cb72-4fdb-a765-ee14408961d1",
+        "62108a0b-f1df-4a2b-866e-83b7ce33a7c8",
+        "072f38b8-d455-4f07-a78c-102794902936",
+        "20851336-3446-4b9b-b1f1-4b591f558c10",
+        "521f04ba-c05b-48c2-a452-a7e2ba11ab71",
+        "d5ab3344-c268-4bcb-80e5-a62ffec43994"
+      ],
+      "confidence": 0.5
+    },
+    {
+      "id": "b8a26785-5536-44fa-a3d4-e656a710db47",
+      "name": "Unnamed (14)",
+      "description": "Covers 20 component(s): Generates a new UNPAID invoice for a reservation that is checked in or checked out, pricing its nights and tax, and persists it. It prevents duplicate invoices for the same reservation. Records a payment against an existing invoice, validating that the invoice is payable and the amount does not exceed the remaining balance, then updates the invoice status to PARTIALLY_PAID or PAID within a single...",
+      "part_ids": [
+        "a59893fe-ce43-46f3-8c62-617ddc447314",
+        "1d1aeb4c-2cd8-44d9-a831-2035b99fe2f1",
+        "a21dd7d5-8ff4-4490-9058-1db061328624",
+        "ee2ac71d-f4a8-4243-8514-fc8384eda419",
+        "0f6e617e-9e16-499f-8b63-b6b8b1ac9428",
+        "cd5654df-0ea8-4c8c-84c4-f5555735d37a",
+        "67db900f-b1ba-46c6-92c1-86c0851f613b",
+        "8f0e4950-83a3-4305-8745-3776e9fb1ece",
+        "13d372b2-6c8a-4fc4-84d3-fd18fd5f5e5a",
+        "1ecaf982-87d3-4bbb-9457-20056335e1b5",
+        "f63014aa-0089-4ad1-9516-c7107ee80a79",
+        "bb87ab03-3c37-40c1-8053-b0c63a339716",
+        "19f8baa7-36ba-4dfa-9171-285a182b217e",
+        "c7196f43-7223-4ee8-a82c-4a093f2a6ca2",
+        "a78c3c02-3581-4bdf-a4ee-4024b210d411",
+        "a4c3ec05-2a22-4821-9a97-c755a81b0f1f",
+        "0f551c06-da44-444c-8e61-d21758e42e95",
+        "deb38446-2e8e-46ba-97a3-ca6ce3490bb1",
+        "bacab9fb-e844-43c6-94a1-4405a5190085",
+        "d5ab3344-c268-4bcb-80e5-a62ffec43994"
+      ],
+      "confidence": 0.5
+    },
+    {
+      "id": "22b66d0e-456f-4635-be75-50d6e7148136",
+      "name": "Unnamed (15)",
+      "description": "Covers 7 component(s): Calculate the total price of a hotel reservation for a given room type and rate plan over a date range, applying seasonal multipliers and rate-plan discounts, and record the resulting price in the audit log. Determine the single seasonal rate multiplier that applies to a given night, and enforce that no two seasonal rate windows overlap for that night. Callers rely on this to price a night...",
+      "part_ids": [
+        "5efde15a-4329-4b17-9fc0-c1e7e0e0051b",
+        "c263411f-0212-4a51-80b8-afb884c9b06f",
+        "167117d5-f543-406e-83d5-ec604366789c",
+        "6c946d26-15b3-4b7a-82b7-3433f2642d7b",
+        "a6a542e9-b998-4ae4-9d68-0810b58cf573",
+        "dd49a8b9-9137-4264-b095-a249f0306a6d",
+        "4bcd7286-e641-44b9-ba06-03d5d0a6817f"
+      ],
+      "confidence": 0.7
+    },
+    {
+      "id": "271a3446-7a55-45a3-88e5-98e1e45aedaa",
+      "name": "Unnamed (16)",
+      "description": "Covers 14 component(s): Creates a PENDING reservation for a guest and room under a given rate plan after validating dates, room eligibility, and the absence of overlapping active bookings. It also prices the stay and records an audit entry, all within a single database transaction. Confirms a reservation by advancing its booking status through the reservation state machine, persisting the change, and recording an audit...",
+      "part_ids": [
+        "ccbb6deb-75d6-43d6-9e24-6281e61bdccc",
+        "6c26a019-99e3-4415-8708-67296ed792d7",
+        "dfab0ae6-0a2f-43f6-b4c7-f6ab72b4842d",
+        "6519f6eb-f973-4049-86eb-fa136fc3136f",
+        "fe182fa9-ba8d-4cfd-bb9f-98c59624b91f",
+        "bccb79ea-b92e-49f4-8285-46462d38a04a",
+        "906ff03b-1566-4c20-80e4-5e2d4195bfef",
+        "80b6020c-47c5-4995-9644-16b9257aa23b",
+        "41fbf453-8df2-4545-8391-5fc0c1a9e1db",
+        "fa3c96aa-98f4-4a69-8cff-cb9f150fde69",
+        "bc6a37fe-3ee9-4562-a5ac-683c1d302e8b",
+        "c7c17bcb-dab7-49f5-b523-cdf65d367420",
+        "8d1deac4-7be5-4103-aab7-8f130cc27647",
+        "f7207984-421a-424c-92a3-50b80c019053"
+      ],
+      "confidence": 0.7
+    },
+    {
+      "id": "8cf2197d-448b-42b3-a638-97756c44fa6f",
+      "name": "Unnamed (17)",
+      "description": "Covers 3 component(s): Starts a new database transaction on the hotel database context, unless one is already active, so that callers can share a single transaction scope without nesting. Finalizes a database unit of work by committing the supplied Entity Framework transaction, if one exists. Provides a nesting-aware helper for starting and committing a database transaction on a HotelDbContext. It starts a transaction...",
+      "part_ids": [
+        "04c72a26-2afc-4198-a026-9aed820fd0eb",
+        "02ea4659-6e2f-487f-95ea-0792188caab2",
+        "4b926b0c-259f-4639-931e-a971b4dd5958"
+      ],
+      "confidence": 0.9
+    },
+    {
+      "id": "e20031c9-c3ef-4381-bd0d-1dc863959f85",
+      "name": "Unnamed (18)",
+      "description": "Covers 2 component(s): Serves the invoice listing page by loading all invoices and pairing each with its remaining balance, then rendering the Invoices Index view. Serves the invoice listing page by loading all invoices and pairing each with its remaining balance so the Invoices index view can display them.",
+      "part_ids": [
+        "e5868ae6-af67-44ea-a488-f69278f8d363",
+        "8863c75e-8b65-47bb-8875-4e9e2a80f59b"
+      ],
+      "confidence": 0.9
+    },
+    {
+      "id": "04e3add8-3293-434b-8710-49301afce5fd",
+      "name": "Unnamed (19)",
+      "description": "Covers 22 component(s): Serves the admin room types page by loading the list of room types and rendering the RoomTypes view. Creates or updates a room type from the admin form submission and redirects back to the room types admin page with a success or error message. Serves the admin Rooms page by loading room, room-type, and room-status reference data and rendering the 'Rooms' view.",
+      "part_ids": [
+        "90e57210-f5c2-424e-8880-122e03e65162",
+        "f04a47dd-8bda-4175-b062-493be16161d1",
+        "f9e80410-268a-46dc-b1e3-3a92981937ac",
+        "639fb995-c0a3-4418-a2e0-0abae456d27b",
+        "fd9bee0c-0072-407d-9dd0-45be32c5c604",
+        "ee44a340-d3f7-4c3e-b3ad-f933172950f3",
+        "77daf14a-2bda-4c19-97a3-77e6efa923d1",
+        "538cb622-4851-49fd-a0ec-4b73623539fb",
+        "dd90fbaf-0137-4567-890d-c5ffaf90b2c4",
+        "7b85dd31-a5b1-4509-ae9f-bca04c44eee9",
+        "29305a90-e5fb-447a-ac38-16c22455873f",
+        "d39a411a-b80f-4ebc-ae8f-dd3020973225",
+        "cc23a8f6-2ddf-44d7-8f92-efa0732fb9fe",
+        "e33b18e9-e059-413e-bc05-a4a17afda085",
+        "d3ba02e7-30a7-469f-98ae-3e89692cd19f",
+        "30c9ed22-ab03-43fe-aa1f-ef366e78ca4b",
+        "f1e90ac4-d3ff-45d2-aee7-9670e58872fd",
+        "20e8d796-b6bc-4091-9401-41ed3a6fde84",
+        "e7932d53-1056-43f6-bb6b-1ab172fe6ff6",
+        "5d7dcf35-741f-471a-b638-6974cfa720f2",
+        "53b1ece1-a591-463f-9053-f0ff39ebd888",
+        "5f2c32d4-b1b6-416d-b8a1-36a8bb347bc4"
+      ],
+      "confidence": 0.5
+    },
+    {
+      "id": "f7a2d792-40ff-4b90-8d2a-c24093a0e2d6",
+      "name": "Unnamed (20)",
+      "description": "Covers 6 component(s): Serves the default landing page at the controller root. It routes admin and manager staff to their dedicated home views and prepares room type, guest, and reservation data for the general Index view. Serves the access-denied page to users who are not authorized to reach a requested resource. It gives the user a clear 'Forbidden' response instead of an error. Serves a generic error page to the...",
+      "part_ids": [
+        "33d882bf-fda2-4fe5-bfd0-36859c8e05a9",
+        "7b8b6354-772a-4504-af9b-54a9c977a6fd",
+        "3221c508-c942-46a5-8471-df340cd16c0c",
+        "90186be2-e156-499f-a696-1dc27e7d86e6",
+        "53b1ece1-a591-463f-9053-f0ff39ebd888",
+        "5f2c32d4-b1b6-416d-b8a1-36a8bb347bc4"
+      ],
+      "confidence": 0.5
+    },
+    {
+      "id": "062cb15f-9aad-41cb-be77-4950cb7d8020",
+      "name": "Unnamed (21)",
+      "description": "Covers 5 component(s): Serves the admin user-management page by loading all users and available user roles, then rendering the admin Users view. Creates or updates a user account from submitted admin form data, then redirects back to the user list with a success or error message. Provides an administrative web endpoint for listing existing users and creating or updating user accounts, including role assignment, active...",
+      "part_ids": [
+        "f17aa5b4-c728-4640-824f-ed6d453061eb",
+        "53573ccb-82a4-4cbb-8d6f-fe704c392fec",
+        "3ee6e3ff-564b-46d4-ac18-9638bbcf949e",
+        "84c0eac9-8d8f-4342-b551-ed03fbbf4331",
+        "4846ef84-567a-489e-8a6d-b6ef77335ec7"
+      ],
+      "confidence": 0.5
+    },
+    {
+      "id": "a31d0550-f7ce-468a-ab88-e0b5bf17bb46",
+      "name": "Unnamed (22)",
+      "description": "Covers 2 component(s): Serves the help page by handling HTTP GET requests to the 'help' route and rendering the 'Ops' view. Serves the help page at the /help route by rendering the 'Ops' view. It is a minimal MVC endpoint for displaying operational help content.",
+      "part_ids": [
+        "fe76fa80-ce39-4c01-9b7c-defbdb47e704",
+        "88eaa729-6cee-4140-9bc5-bffeb84f75a4"
+      ],
+      "confidence": 0.9
+    },
+    {
+      "id": "10b68562-5ed1-4b99-b67f-f610a41ce080",
+      "name": "Unnamed (23)",
+      "description": "Covers 6 component(s): Serves the login page to the user by handling HTTP GET requests to the /login route and rendering the Login view. Handles the login form submission by authenticating the supplied username and password, establishing the user's session on success, and redirecting the user appropriately. Signs the current user out of the application by clearing authentication state and session data, then redirects...",
+      "part_ids": [
+        "57f24ca3-88c7-4a1b-a9d0-94ea70bbefc3",
+        "f32cc51e-d531-448e-ade3-28c98eb83d84",
+        "ff18d687-0251-44ea-9011-49090f7a2dfe",
+        "cffcdd8d-6cea-405a-a93c-075094d92d8b",
+        "dfc76623-89cb-4459-9f19-79bd4a4a91cd",
+        "c908b415-5f64-49e1-8664-a078e4ee3ba5"
+      ],
+      "confidence": 0.5
+    },
+    {
+      "id": "f2a5f107-61f1-4574-a234-dba9d688a820",
+      "name": "Unnamed (24)",
+      "description": "Covers 18 component(s): Serves the availability search page by loading room types from master data and rendering the Availability Index view. Handles the room availability search request by validating the submitted room type and stay dates, then rendering the availability page with matching rooms, rate plans, and a price quote. Handles the HTTP POST request that creates a new hotel reservation from submitted form data...",
+      "part_ids": [
+        "39469a83-299f-4505-8dc3-c2420141b8ae",
+        "cf0afea9-fcc5-4079-9ec7-14746f5f19d5",
+        "73c1f256-4b9a-41d5-ae9f-2534be4901c1",
+        "8d5133ab-eb1a-4c50-9913-25e8e51edad5",
+        "4647b5c2-4a59-4089-a7a2-4074d9db0eca",
+        "7ff9f2e2-edcb-49c1-b36e-9976a7704cf2",
+        "db3a7c9c-aa8e-4694-ad85-e6d187cc5640",
+        "ac677a05-782c-4919-ad25-baddbe07e4a9",
+        "77533f4d-37c1-4392-81ce-4ba18b750268",
+        "3763a3d3-1bba-40a8-b15b-c9d8a83dfd53",
+        "4aea1eb2-8438-457c-b14d-cc733960983e",
+        "21ff5ecd-cf3a-4864-97a7-116850b9168a",
+        "eb535e11-5f59-4b8d-a96f-e458fc3c193c",
+        "5a6f6609-01d9-42f7-ab4e-b668a14d221a",
+        "451285ed-ac9f-491f-86bf-f750a20dafee",
+        "9e375a5d-509b-4ff5-8cf6-adcbd23c4834",
+        "53b1ece1-a591-463f-9053-f0ff39ebd888",
+        "5f2c32d4-b1b6-416d-b8a1-36a8bb347bc4"
+      ],
+      "confidence": 0.5
+    },
+    {
+      "id": "7677b1c4-e361-4f3c-878e-7e4c57120fac",
+      "name": "Unnamed (25)",
+      "description": "Covers 10 component(s): Releases resources held by the controller, specifically the owned 'app' instance, when the controller is being explicitly disposed. It follows the standard dispose pattern by delegating to the base class afterward. Redirects the user to a specified URL while carrying an error message forward to the next request, so the target page can display it. Redirects the user to a given URL while carrying a...",
+      "part_ids": [
+        "d6489a8a-ea47-483d-8850-94fc4a27d4e1",
+        "36bcb1a5-05ca-4e92-b447-0a2ace175a56",
+        "96af1db0-57d8-4fc3-a629-459e0e535043",
+        "96662384-408b-40aa-bc86-e9720e60ea62",
+        "8e7a183d-3580-477c-8f31-8eb6f8c0a2f6",
+        "593cdd75-41de-403b-ba89-c232b34a2f9d",
+        "e8ac0558-5c4e-44a5-9af7-e6e697fcc41b",
+        "960880a6-41a1-4559-92af-120618f01029",
+        "cb177eaa-5a42-4871-980b-41bd888fba07",
+        "7060918c-6df8-4940-8a04-e9ed19a1f921"
+      ],
+      "confidence": 0.9
+    },
+    {
+      "id": "8675ce4d-74f2-4415-a8c6-b00c65c536c3",
+      "name": "Unnamed (26)",
+      "description": "Covers 4 component(s): Configures the Entity Framework 6 model for the data context by setting table naming, concurrency control, and relationships between invoices, line items, and payments. It defines how the domain entities map to the relational database schema. Initializes a Hotel Entity Framework DbContext with a connection resolved from application settings and sets EF runtime behavior for predictable data...",
+      "part_ids": [
+        "400d357b-3349-4b83-8b29-699d04972ec4",
+        "22f01ff2-811b-47b8-9a53-4677e736085f",
+        "ab40efaa-122d-4403-bdf0-7dc89613ab1d",
+        "5d9a652b-0819-41b5-b47f-6ec26bc4bee4"
+      ],
+      "confidence": 0.9
+    },
+    {
+      "id": "b6a274dd-26a8-41ed-b557-355f92f10e29",
+      "name": "Unnamed (27)",
+      "description": "Covers 2 component(s): Resolves the database connection string for the HotelDbContext, preferring an environment variable override and falling back to the application configuration file. It fails fast if no usable value exists. Resolves the database connection string for the Hotel application, preferring an environment variable (HOTEL_DB) and falling back to the HotelDbContext entry in the application configuration...",
+      "part_ids": [
+        "a4fb4f5b-7d15-43e7-bc39-92c8c87249ed",
+        "56e5f1fe-ba5a-41b6-9ec0-2de32e7235d5"
+      ],
+      "confidence": 0.9
+    },
+    {
+      "id": "e0aa68f1-cbe4-4423-9868-e6ea2e72082e",
+      "name": "Unnamed (28)",
+      "description": "Covers 2 component(s): Handles InvalidStateException and ValidationException raised in an MVC controller by marking them as handled and showing the error to the user. POST requests are redirected back to the referring page, and other requests render a shared error view. Handles InvalidStateException and ValidationException raised during controller action execution, so the user gets an error message instead of an...",
+      "part_ids": [
+        "95181bc1-9263-4210-b4af-c6142e2582dc",
+        "430f7817-4f07-47d9-a18e-552dd76f3eda"
+      ],
+      "confidence": 0.9
+    },
+    {
+      "id": "213020f2-2d59-4961-8d0e-6b311b13e98e",
+      "name": "Unnamed (29)",
+      "description": "Covers 2 component(s): Populates view-level ViewBag values before each controller action runs, exposing the logged-in user and any one-time success or error messages to views. It makes these values available without each action setting them manually. Makes the currently logged-in user and any one-time success or error messages available to views by copying them into the controller's ViewBag before an action runs.",
+      "part_ids": [
+        "e5dff9d7-e6c7-4c95-b6b8-f49a84f193e7",
+        "80476225-b3d7-4505-a6a1-d093b74bf308"
+      ],
+      "confidence": 0.9
+    },
+    {
+      "id": "21a10fe9-f315-43b6-b1da-dbc141172867",
+      "name": "Unnamed (30)",
+      "description": "Covers 3 component(s): Retrieves all line items belonging to a specific invoice, returned in ascending order of their line item ID. Serves as a data access repository for invoice line items by receiving the hotel database context through constructor injection. It is the entry point for persistence operations on InvoiceLineItem entities. Provides read access to the line items belonging to a specific invoice, returned in...",
+      "part_ids": [
+        "8099e04f-519d-4881-acdb-e57b04128fde",
+        "d4b5faac-424a-46dc-90e0-1d3a81fee461",
+        "8fd2c04d-f257-4bf4-b6f5-87aa63704795"
+      ],
+      "confidence": 0.9
+    },
+    {
+      "id": "da4ba113-1a43-4de9-85b7-784e1859e01f",
+      "name": "Unnamed (31)",
+      "description": "Covers 6 component(s): Retrieves a single rate plan by its identifier, including its associated room type, so callers can use the rate plan together with its room type context. Retrieves all rate plans, eagerly loading their associated room type, sorted by rate plan ID, for use by callers that need the full rate plan catalog. Retrieves all rate plans associated with a given room type, including the related room type...",
+      "part_ids": [
+        "ca2dc84f-f974-4d22-9bf6-28749240a456",
+        "1db5eac9-87a6-4c87-b176-e67e4c95b08b",
+        "14e8a48d-eee1-41ab-9fb0-5dc7c31488b1",
+        "bb54bf3a-1c28-4432-85f1-03b3509a15f9",
+        "0d081bff-33ef-4a59-90f4-f4e21150f51c",
+        "492f9871-675a-4b0a-8b28-485892ef75cf"
+      ],
+      "confidence": 0.9
+    },
+    {
+      "id": "d1f8b4ab-5744-4a99-a9a7-f8162af115dc",
+      "name": "Unnamed (32)",
+      "description": "Covers 6 component(s): Retrieves a single SeasonalRate record by its unique identifier, eagerly loading its related RoomType so callers receive a complete rate entity. Retrieves all seasonal rate records, including their associated room type, ordered chronologically by start date. It serves as a read-only repository query for seasonal pricing data. Retrieves all seasonal rate records for a given room type, with the...",
+      "part_ids": [
+        "493c624f-8ba5-410c-bcec-957a91697f03",
+        "904d3c0b-8fe0-411a-b6b3-c2a07a9d3bfb",
+        "0a5c3fe0-8c15-460e-90f0-868c28db94b0",
+        "dec4fbc9-24c0-40da-a180-1fd0a4a305ef",
+        "a564b7ea-f2f6-4703-97d6-00ac3cf3f59b",
+        "98abe11b-13a8-445f-8f8b-7ec5c1a6475e"
+      ],
+      "confidence": 0.9
+    },
+    {
+      "id": "3fb6f69f-eba7-444c-aeac-513cebc3c70e",
+      "name": "Unnamed (33)",
+      "description": "Covers 5 component(s): Retrieves a single Guest entity from the data store using its numeric identifier. It serves as a repository-level lookup by primary key. Retrieves all guests from the data store, sorted by last name and then first name, for use by callers that need a complete, ordered guest list. Persists a Guest entity to the data store, inserting it when it is new (GuestId is 0) and flushing any pending changes...",
+      "part_ids": [
+        "4ebe97a8-bc8d-45e9-be90-8de6a9fd7dc3",
+        "a8d6c4db-2be9-4aee-89f8-9baab0394745",
+        "9c193ef8-eec2-4fdd-95f6-f9d32da91d97",
+        "a2bd0848-077b-4f8b-943e-08e9eb24fe70",
+        "a77863c4-22f3-4277-b2f0-de3e2ef28d78"
+      ],
+      "confidence": 0.9
+    },
+    {
+      "id": "deb0d7d1-171c-440c-babb-5be702540764",
+      "name": "Unnamed (34)",
+      "description": "Covers 12 component(s): Generates a printable A4 PDF guest folio (invoice) for a hotel stay, showing the guest and stay details, itemized charges, payments, and the remaining balance. Builds a bordered, styled PDF table cell that presents a heading followed by up to four text lines, used to lay out labeled content blocks in a generated PDF document. Creates a formatted paragraph to serve as a section heading in a...",
+      "part_ids": [
+        "77465777-347f-459d-876d-0b3e28f069cd",
+        "ea2144d4-4697-41c4-b5ae-cf48c1fb0990",
+        "ac812234-49b7-43b1-9d48-7ee87b2f64fe",
+        "b44bff4e-21fb-4954-a19b-9554b1c92283",
+        "65f447e6-2dab-4c50-85cf-cdaac516196d",
+        "a0b262bd-a69a-4842-bd54-fa8282d001b7",
+        "d7c3da4a-35f6-4aac-82c3-5fddf823a638",
+        "9e603035-d1ef-4353-905a-26774f547543",
+        "1ff199bd-ae16-436a-a2f5-1330e29451c4",
+        "9aa18952-5f9f-4a8c-833c-82de9a742b47",
+        "dbbfc701-e95b-4708-8d80-8175e830bb50",
+        "1ad721c0-dc77-4763-aa1c-fb5ae3651f16"
+      ],
+      "confidence": 0.9
+    },
+    {
+      "id": "910212b2-3dd5-4d1e-bd34-12a55aaaecd2",
+      "name": "Unnamed (35)",
+      "description": "Covers 3 component(s): Determines whether this booking's stay period overlaps with a requested date range, so that conflicting reservations can be detected. Determines whether a booking is in a status that should be treated as occupying its time slot when checking for date or resource overlaps. Represents a hotel room reservation as a persisted entity, holding the guest, room, rate plan, stay dates, pricing, and...",
+      "part_ids": [
+        "b02e6ece-98df-44db-981f-a316db02f745",
+        "4e9e7468-5f99-4363-95a4-95908d455a9e",
+        "23f1b3f1-cc4e-4b82-aed0-8a51697427fb"
+      ],
+      "confidence": 0.9
+    }
+  ],
+  "unassigned_part_ids": [
+    "c94687be-9c52-4c9a-a3c3-9e465a4d0411",
+    "c9d15e10-7a33-4213-9bec-a53a81611345",
+    "bcd61938-095b-4e6b-8746-003ccc5fa950",
+    "b3070b34-c256-4930-a343-622c564af2ac",
+    "bd2c25d3-8dcf-4cec-928c-7a2fefc11c5e",
+    "b7734c9f-2b18-46ba-b411-64d41f894fc4",
+    "c989dbf6-cd3c-4591-9abc-ff402532f5b2",
+    "59df0e33-c4d0-4c64-88ae-71e26ae117ea",
+    "d672e9ee-a691-4701-81b9-caed4d55a5fa",
+    "a3016129-0516-444a-b8f2-ff870671931a",
+    "b28d0224-96c0-479e-b656-746bef62356a",
+    "6a7b82d8-cd62-40b5-8086-4749b75a8b25",
+    "226e3b58-366d-4e52-9464-04904bdedd33",
+    "843b10d1-f14b-4bb6-9d78-9b449b15780a",
+    "85294e23-e9e3-4628-a57f-c41bbcb14d79",
+    "623341ea-0992-42ac-bbfb-d046ddf6c15e",
+    "5f9b1e9c-5ab4-4b96-9dc0-ce6e0da25d1f",
+    "e810bced-32c7-468a-8062-578cc3bc54a9",
+    "2c0dd036-ccae-4986-a455-cc1087d51a4b",
+    "b2573b07-adfc-45be-8df3-3a73607954a7",
+    "30652c20-4c73-4476-93e5-62af52d8bf80",
+    "a6264b67-5d80-406d-b90e-d23b486e9c55",
+    "76ac8032-3c22-4bc9-a069-1784749a246f",
+    "774bf71d-4854-4f84-8e02-32721d757b59",
+    "b2ab941a-c3b8-485f-8d33-11b0eeddcb31",
+    "430480d0-668d-4ab3-8be0-32cc4a4cf6ae",
+    "8d70db87-4801-44f4-8ebe-743d15fd166f",
+    "54fdf9e0-091c-4073-9bd2-05cd3b764848",
+    "a1a671cf-9d65-4619-9dc4-1e6a06ff1d08",
+    "80754836-39d6-414b-bc83-d6638fac003a",
+    "ac0d5a56-238d-4955-92ec-3e7835386625",
+    "594645cb-20d8-4225-94e7-95e0b93a6499",
+    "b09ea7ca-a4f6-477d-b554-bf934b057f50",
+    "b9274ecc-3ce4-4b9b-98b0-5da1dab5e729",
+    "5fd56d6b-379d-4feb-868a-7b98b7254ebc",
+    "45ffd5bb-1c75-4aab-a650-dda67528f915",
+    "994e0907-37fb-4bb1-987c-ebf2a6826bc3",
+    "ext-type::HttpApplication",
+    "638eac0d-e75f-467d-9f39-a5ef869580b1",
+    "feb71c99-3ec7-412d-9476-2f39bf786ca1",
+    "239a45a4-7b37-4691-87eb-78693a55c1c8",
+    "29f652af-7fe7-4d4f-ade6-fcf58490ec0f",
+    "6ba06a14-f440-4c47-929d-b302447e060e",
+    "1fc64e83-6978-4866-b730-420f12686255",
+    "e3703092-99ac-4fd7-ad44-ab5eb9e215c2",
+    "345e02a2-046b-4c72-b30f-d4e14cdd059d",
+    "5b660033-64df-4cec-9b82-f1cd9beec999",
+    "2407d1b9-01b5-4680-97b6-6e390fa4b9d6",
+    "ext-type::DbContext",
+    "2d90cf5e-ace3-4c30-a226-4c1b067433f0",
+    "2edcefd1-701d-4e2b-96aa-bda2eb60775d",
+    "d5c6d19f-3e4f-4247-97cc-d138d79efc95",
+    "0c82a5f1-73a6-4e31-b4df-da397c0caff1",
+    "859e02e8-fd11-4984-8a7f-e2e2f33f1f7c",
+    "ext-type::ActionFilterAttribute",
+    "ext-type::IExceptionFilter",
+    "f790d858-2197-432b-a9aa-a1dfb6668d04",
+    "a9c618b2-b22b-4934-bb68-8c184eeb07b1",
+    "2c4dfb45-c871-471f-a3b8-f5fbd3dff955",
+    "3ba18345-49e6-413d-8ec2-7483e3deaa16",
+    "db679d20-0a61-42e5-93ac-15d968e33bff",
+    "71cdbea6-0774-40a7-85c0-188ccadf015a",
+    "61500055-b04c-4e07-bdb1-bdc1c524c945",
+    "146a9778-45d1-4ae7-9c54-81b90c9b15c4",
+    "9434bf16-4ce0-4e35-a106-c0dcb15bf9e6",
+    "a35bac1d-1e91-4b6b-a671-f304b14af945",
+    "9a7354ad-e030-43c6-9737-375be3bff074",
+    "4bb8739c-6cc5-48cc-8c6a-2d214e5f65f4",
+    "fc69b4e7-188e-48db-8c3d-de19dcb66cef",
+    "8677db43-50e5-4714-bd4d-2e642cdda871",
+    "c6f58251-1a0f-4d88-9d55-96851ab9416a",
+    "51e88e7e-2e64-46f6-80ad-6e8d15b99247",
+    "c6f4d973-11d6-4c7d-b705-791e4064a985",
+    "ext-type::IDisposable",
+    "83bbf29b-6d4c-44ee-9dc5-098746065bd7",
+    "d1d0e3f2-a406-4715-a11b-ad41790a1b76",
+    "ext-type::Controller",
+    "138d3a23-e8c7-48e6-98a2-4a59eb2f05e0",
+    "6113e93a-4c43-44b0-b00a-68e31396e7bf",
+    "e284e248-49c0-4312-b628-6ddcdae7dae2",
+    "58ba5438-bc7d-48eb-93a8-c1d2dbb9fc47",
+    "e988f3ed-0117-4b28-88fb-d6e97f28db34",
+    "728a5d44-d370-44f6-ba9f-0efa38e1d957",
+    "329c40c0-fad6-40da-8ed8-b21970a73259",
+    "c037e921-9cfc-4c81-91ca-153c82508c6d",
+    "beb23693-fab4-4441-8a3b-aded03fbe0e3",
+    "ea02401e-27af-4851-9b4f-e38d7c7814d3",
+    "a8161f98-dbd0-4927-af31-6732881416b9",
+    "79e200fb-380f-45b2-9d05-267ec775b9c2",
+    "79704651-67ac-4de0-82fa-197f211ee5ad",
+    "21407f2d-5a83-4843-bd1e-3d8a34ed3037",
+    "ec55a0c0-654b-4b0f-9cd2-210d9a1feeea",
+    "007a8b15-58b4-4a36-8afa-20de43c0a293",
+    "8d9107f9-8e68-41f2-b22c-e160c545c0e7",
+    "62988674-9d65-4388-8f73-a81aac7b12d0"
+  ]
+}

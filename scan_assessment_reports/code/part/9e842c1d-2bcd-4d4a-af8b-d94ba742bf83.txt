@@ -1,0 +1,6 @@
+public void Invoice(long reservationId, long invoiceId)
+        {
+            Trace.TraceInformation(
+                "AUDIT BillingService.generateInvoice reservation_id={0} invoice_id={1}",
+                reservationId, invoiceId);
+        }

@@ -1,0 +1,4 @@
+public RatePlanRepository(HotelDbContext db)
+        {
+            this.db = db;
+        }

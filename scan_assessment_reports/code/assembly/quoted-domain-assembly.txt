@@ -1,0 +1,16 @@
+
+==================================================
+Part: QuotedCodes (REPO-241)
+Type: repository
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Repositories/BookingRepositories.cs
+==================================================
+private static string QuotedCodes(IList<BookingStatus> statuses)
+        {
+            List<string> parts = new List<string>();
+            int i;
+            for (i = 0; i < statuses.Count; i++)
+            {
+                parts.Add("'" + StatusCodec.Code(statuses[i]).Replace("'", "''") + "'");
+            }
+            return string.Join(",", parts.ToArray());
+        }

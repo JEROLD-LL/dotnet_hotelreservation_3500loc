@@ -1,0 +1,193 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Hotel Reservation API - Availability Search",
+    "description": "Front desk endpoint that runs a room availability search for a room type and date range, calculates a price quote using the first rate plan of that room type, and renders the availability results page. Migrated from the legacy ASP.NET MVC `FrontDeskController.CheckAvailability` action (`POST /availability`).\n\n**Legacy behavior summary:**\n1. Reads `room_type_id`, `check_in_date` and `check_out_date` from the posted form.\n2. Calls `AvailabilityService.CheckAvailability` to list rooms of the room type that are not blocked by an overlapping PENDING, CONFIRMED or CHECKED_IN reservation for the requested stay.\n3. Loads the rate plans of the room type (`RatePlanRepository.FindByRoomTypeId`). If at least one exists, it calculates a price quote for the first rate plan via `PricingEngine.CalculateReservationPrice`.\n4. Renders the `~/Views/Availability/Index.cshtml` view with the rooms, rate plans, quote, the submitted search values (dates formatted as `yyyy-MM-dd`), the guest list and the room type list.\n\nNo data is persisted by this operation. The only side effect is an audit log entry written by the availability and pricing services.",
+    "license": {
+      "name": "Proprietary",
+      "url": "https://spec.openapis.org/oas/v3.0.3"
+    },
+    "version": "1.0.0"
+  },
+  "externalDocs": {
+    "description": "OpenAPI Specification 3.0.3",
+    "url": "https://spec.openapis.org/oas/v3.0.3"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000",
+      "description": "Local development server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Availability",
+      "description": "Room availability search for front desk staff"
+    }
+  ],
+  "paths": {
+    "/availability": {
+      "post": {
+        "tags": [
+          "Availability"
+        ],
+        "summary": "Search room availability and price quote",
+        "description": "Searches for rooms of the given room type that are free for the requested stay and renders the availability results page.\n\n**Input rules (legacy):**\n- `room_type_id` is parsed as a 64-bit integer. The legacy code reads it with `FormLong(\"room_type_id\").Value`, so a missing or non-numeric value fails with an unhandled error (HTTP 500).\n- `check_in_date` and `check_out_date` are parsed with `DateTime.Parse` and only the date part is used. A missing or unparseable date fails with an unhandled error (HTTP 500).\n- `check_out_date` must be strictly after `check_in_date` (`CanonicalValidators.RequireStayDates`). Otherwise a validation error is raised and the caller is redirected back to `/availability` with the error message in `TempData` (HTTP 302).\n\n**Pricing (legacy):**\n- The rate plans of the room type are loaded. If none exist, `quote` is `null` and the rest of the search still succeeds.\n- If at least one exists, the quote is calculated for the first rate plan returned by the repository. Its `totalAmount` is the sum of the nightly rates plus tax.\n\nThis operation is a form submission. It does not persist any data.",
+        "operationId": "checkAvailability(HotelReservation.Controllers.FrontDeskController.CheckAvailability.0)",
+        "parameters": [],
+        "requestBody": {
+          "description": "Availability search form fields submitted as `application/x-www-form-urlencoded`, matching the legacy `Request[...]` form reads.",
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "room_type_id",
+                  "check_in_date",
+                  "check_out_date"
+                ],
+                "properties": {
+                  "room_type_id": {
+                    "type": "integer",
+                    "format": "int64",
+                    "minimum": 1,
+                    "description": "Identifier of the room type to search. Read by the legacy `FormLong(\"room_type_id\").Value`.",
+                    "example": 1
+                  },
+                  "check_in_date": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "First night of the stay (inclusive), in `yyyy-MM-dd` format. Parsed with `DateTime.Parse` and only the date part is used.",
+                    "example": "2026-03-10"
+                  },
+                  "check_out_date": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "Departure date (exclusive), in `yyyy-MM-dd` format. Must be strictly after `check_in_date`.",
+                    "example": "2026-03-13"
+                  }
+                }
+              },
+              "example": {
+                "room_type_id": 1,
+                "check_in_date": "2026-03-10",
+                "check_out_date": "2026-03-13"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The availability results page was rendered. The page shows the rooms that are free for the stay, the rate plans of the room type, the price quote (or `null` when the room type has no rate plan), the submitted dates, the guest list and the room type list.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string",
+                  "description": "Rendered HTML page `~/Views/Availability/Index.cshtml`. Page data (legacy ViewBag): `rooms` (list of Room), `ratePlans` (list of RatePlan), `quote` (PricingBreakdown or null with `nights`, `nightlyRate`, `subtotal`, `taxAmount`, `totalAmount`, `nightRates`), `room_type_id`, `check_in_date` and `check_out_date` (`yyyy-MM-dd`), `guests` (list of Guest) and `roomTypes` (list of RoomType)."
+                },
+                "example": "<!DOCTYPE html><html><head><title>Availability</title></head><body><h1>Availability</h1><p>Room type 1: 2 room(s) available from 2026-03-10 to 2026-03-13.</p></body></html>"
+              }
+            }
+          },
+          "302": {
+            "description": "Found. A `ValidationException` was raised (for example, `check_out_date` is not after `check_in_date`, or a date is missing). The legacy code stores the message in `TempData[\"error\"]` and redirects the caller back to the search form.",
+            "headers": {
+              "Location": {
+                "description": "Redirect target. Always `/availability` for this operation.",
+                "schema": {
+                  "type": "string",
+                  "example": "/availability"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized. No valid `HotelStaffSession` cookie was supplied. Documented for API consistency; the legacy application redirects to `/login` instead.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "code": "UNAUTHORIZED",
+                  "message": "Authentication is required. No valid HotelStaffSession cookie was provided."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. The authenticated user's role is not permitted to run an availability search (only the USER role is allowed). Documented for API consistency; the legacy application redirects to `/forbidden` instead.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Your role is not permitted to access the availability search."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error. Unhandled failure in the legacy action. Examples: `room_type_id` missing or not numeric, `check_in_date` or `check_out_date` missing or not a valid date, or a data store failure while loading rooms, rate plans or master data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "code": "INTERNAL_SERVER_ERROR",
+                  "message": "An unexpected error occurred while searching room availability."
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "hotelStaffSession": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ErrorResponse": {
+        "type": "object",
+        "description": "Standard error payload returned for failed requests",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Machine-readable error code",
+            "example": "UNAUTHORIZED"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message",
+            "example": "Authentication is required."
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "hotelStaffSession": {
+        "type": "apiKey",
+        "description": "Staff session cookie issued by the login flow. The legacy application stores the authenticated User in the session under the HotelStaffSession cookie.",
+        "in": "cookie",
+        "name": "HotelStaffSession"
+      }
+    }
+  },
+  "security": [
+    {
+      "hotelStaffSession": []
+    }
+  ]
+}

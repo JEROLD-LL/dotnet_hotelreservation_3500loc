@@ -1,0 +1,37 @@
+public class RatePlanRepository
+    {
+        private readonly HotelDbContext db;
+
+        public RatePlanRepository(HotelDbContext db)
+        {
+            this.db = db;
+        }
+
+        public RatePlan FindById(long ratePlanId)
+        {
+            return this.db.RatePlans.Include("RoomType").FirstOrDefault(p => p.RatePlanId == ratePlanId);
+        }
+
+        public List<RatePlan> FindAll()
+        {
+            return this.db.RatePlans.Include("RoomType").OrderBy(p => p.RatePlanId).ToList();
+        }
+
+        public List<RatePlan> FindByRoomTypeId(long roomTypeId)
+        {
+            return this.db.RatePlans.Include("RoomType")
+                .Where(p => p.RoomTypeId == roomTypeId)
+                .OrderBy(p => p.RatePlanId)
+                .ToList();
+        }
+
+        public RatePlan Save(RatePlan entity)
+        {
+            if (entity.RatePlanId == 0)
+            {
+                this.db.RatePlans.Add(entity);
+            }
+            this.db.SaveChanges();
+            return entity;
+        }
+    }

@@ -1,0 +1,15 @@
+
+==================================================
+Part: HelpController (CTRL-183)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/HelpController.cs
+==================================================
+public class HelpController : HotelController
+    {
+        [HttpGet]
+        [Route("help")]
+        public ActionResult Index()
+        {
+            return View("Ops");
+        }
+    }

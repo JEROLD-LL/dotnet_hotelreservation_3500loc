@@ -1,0 +1,4 @@
+protected string Form(string name)
+        {
+            return Request[name];
+        }

@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "unit_test_facts/inventory.schema.json",
+  "title": "Testable unit inventory",
+  "description": "What can be unit tested, taken from the MCM and classified. Written to scan_assessment_reports/canonical/inventory.json. The tool fills the facts and hints; the classifier agent fills kind, testability and scope.",
+  "type": "object",
+  "required": ["schema_version", "mcm_sha256", "units"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "mcm_sha256": { "type": "string" },
+    "units": { "type": "array", "items": { "$ref": "#/$defs/unit" } }
+  },
+  "$defs": {
+    "unit": {
+      "type": "object",
+      "required": ["part_id", "qualified_name", "name", "feature", "mcm_kind", "facts"],
+      "additionalProperties": false,
+      "properties": {
+        "part_id": { "type": "string" },
+        "qualified_name": { "type": "string" },
+        "name": { "type": "string" },
+        "feature": { "type": ["string", "null"] },
+        "parent": { "type": ["string", "null"], "description": "Qualified name of the containing class or module." },
+        "mcm_kind": { "type": "string" },
+        "language": { "type": "string" },
+        "file_path": { "type": "string" },
+        "line_start": { "type": ["integer", "null"] },
+        "line_end": { "type": ["integer", "null"] },
+        "facts": {
+          "type": "object",
+          "required": ["cyclomatic_complexity", "loc"],
+          "additionalProperties": false,
+          "properties": {
+            "cyclomatic_complexity": { "type": "integer" },
+            "loc": { "type": "integer" },
+            "dependency_types": { "type": "array", "items": { "type": "string" }, "description": "Distinct dependency_type values the MCM records for this unit (for example DATABASE, FILE, NETWORK, INTERNAL)." },
+            "calls": { "type": "array", "items": { "type": "string" }, "description": "Qualified names this unit calls." },
+            "called_by_count": { "type": "integer" }
+          }
+        },
+        "classification": {
+          "type": ["object", "null"],
+          "required": ["kind", "testability", "scope", "reason"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "enum": ["pure-function", "service", "entity", "data-access", "ui-handler", "batch-job"] },
+            "testability": { "enum": ["pure", "pre-io", "io-bound"] },
+            "scope": { "enum": ["canonical", "collaborator-only", "supplemental", "out-of-scope"] },
+            "reason": { "type": "string" }
+          }
+        }
+      }
+    }
+  }
+}

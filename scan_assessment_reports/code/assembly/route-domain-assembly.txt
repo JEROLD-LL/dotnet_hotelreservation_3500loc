@@ -1,0 +1,29 @@
+
+==================================================
+Part: RouteConfig (CFG-062)
+Type: configuration
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/App_Start/RouteConfig.cs
+==================================================
+public class RouteConfig
+    {
+        public static void RegisterRoutes(RouteCollection routes)
+        {
+            routes.IgnoreRoute("{resource}.axd/{*pathInfo}");
+            routes.IgnoreRoute("css/{*pathInfo}");
+            routes.IgnoreRoute("js/{*pathInfo}");
+            routes.MapMvcAttributeRoutes();
+        }
+    }
+
+==================================================
+Part: RegisterRoutes (UTIL-063)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/App_Start/RouteConfig.cs
+==================================================
+public static void RegisterRoutes(RouteCollection routes)
+        {
+            routes.IgnoreRoute("{resource}.axd/{*pathInfo}");
+            routes.IgnoreRoute("css/{*pathInfo}");
+            routes.IgnoreRoute("js/{*pathInfo}");
+            routes.MapMvcAttributeRoutes();
+        }

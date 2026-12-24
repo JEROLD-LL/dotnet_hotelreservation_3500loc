@@ -1,0 +1,259 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Hotel Reservation API - Front Desk Reservations",
+    "description": "OpenAPI definition for the Front Desk reservation state transition migrated from the legacy Dot Net 4 `FrontDeskController.Confirm` action.\n\nThe endpoint moves a reservation from `PENDING` to `CONFIRMED`. The legacy MVC action redirected to `/reservations/{reservation_id}` with a flash message; the target API returns the saved reservation as JSON.",
+    "license": {
+      "name": "Proprietary",
+      "url": "https://example.com/license"
+    },
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000",
+      "description": "Local development server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "FrontDesk",
+      "description": "Front desk operations for managing reservation lifecycle"
+    }
+  ],
+  "paths": {
+    "/reservations/{reservation_id}/confirm": {
+      "post": {
+        "tags": [
+          "FrontDesk"
+        ],
+        "summary": "Confirm a pending reservation",
+        "description": "Confirms a reservation that is currently in `PENDING` status by transitioning it to `CONFIRMED`.\n\nBusiness rules (from the legacy `ReservationStateMachine.Confirm` and `ReservationService.ConfirmReservation`):\n- The reservation must exist; otherwise a validation error is returned.\n- The current `bookingStatus` must be `PENDING`; any other status returns a state conflict.\n- The `version` field is incremented by the persistence layer on save (optimistic concurrency).\n- The state change and audit log entry are executed in a single transaction.\n\nThe request has no body.",
+        "operationId": "confirmReservation(HotelReservation.Controllers.FrontDeskController.Confirm.1.long)",
+        "parameters": [
+          {
+            "name": "reservation_id",
+            "in": "path",
+            "description": "Unique identifier of the reservation to confirm",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            },
+            "example": 101
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reservation confirmed successfully. The body contains the saved reservation with `bookingStatus` set to `CONFIRMED`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfirmReservationResponse"
+                },
+                "example": {
+                  "message": "Confirmed",
+                  "reservation": {
+                    "reservationId": 101,
+                    "guestId": 12,
+                    "roomId": 7,
+                    "ratePlanId": 3,
+                    "checkInDate": "2026-09-01",
+                    "checkOutDate": "2026-09-04",
+                    "bookingStatus": "CONFIRMED",
+                    "nightlyRate": 150.00,
+                    "totalAmount": 450.00,
+                    "version": 2
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failure. Raised when the reservation does not exist (legacy message: `Reservation not found: {id}`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "status": 400,
+                  "error": "Bad Request",
+                  "message": "Reservation not found: 101"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Invalid state transition. Raised when the reservation is not in `PENDING` status (legacy message: `confirmReservation requires booking_status PENDING, found {status}`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "status": 409,
+                  "error": "Conflict",
+                  "message": "confirmReservation requires booking_status PENDING, found CONFIRMED"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error. Returned for unexpected failures not handled by the legacy action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "status": 500,
+                  "error": "Internal Server Error",
+                  "message": "An unexpected error occurred"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BookingStatus": {
+        "type": "string",
+        "description": "Lifecycle status of a reservation",
+        "enum": [
+          "PENDING",
+          "CONFIRMED",
+          "CHECKED_IN",
+          "CHECKED_OUT",
+          "CANCELLED"
+        ],
+        "example": "CONFIRMED"
+      },
+      "Reservation": {
+        "type": "object",
+        "description": "Reservation entity returned after a state change",
+        "required": [
+          "reservationId",
+          "guestId",
+          "roomId",
+          "ratePlanId",
+          "checkInDate",
+          "checkOutDate",
+          "bookingStatus",
+          "nightlyRate",
+          "totalAmount",
+          "version"
+        ],
+        "properties": {
+          "reservationId": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true,
+            "description": "Unique identifier of the reservation",
+            "example": 101
+          },
+          "guestId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Identifier of the guest who owns the reservation",
+            "example": 12
+          },
+          "roomId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Identifier of the reserved room",
+            "example": 7
+          },
+          "ratePlanId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Identifier of the rate plan applied to the reservation",
+            "example": 3
+          },
+          "checkInDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Check-in date (inclusive)",
+            "example": "2026-09-01"
+          },
+          "checkOutDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Check-out date (exclusive)",
+            "example": "2026-09-04"
+          },
+          "bookingStatus": {
+            "$ref": "#/components/schemas/BookingStatus"
+          },
+          "nightlyRate": {
+            "type": "number",
+            "format": "double",
+            "description": "Nightly rate charged for the stay",
+            "example": 150.00
+          },
+          "totalAmount": {
+            "type": "number",
+            "format": "double",
+            "description": "Total amount for the stay",
+            "example": 450.00
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Optimistic concurrency version, incremented on each save",
+            "example": 2
+          }
+        }
+      },
+      "ConfirmReservationResponse": {
+        "type": "object",
+        "description": "Success response for confirming a reservation",
+        "required": [
+          "message",
+          "reservation"
+        ],
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Success message (legacy flash message for this action)",
+            "example": "Confirmed"
+          },
+          "reservation": {
+            "$ref": "#/components/schemas/Reservation"
+          }
+        }
+      },
+      "ApiErrorResponse": {
+        "type": "object",
+        "description": "Standard error response",
+        "required": [
+          "status",
+          "error",
+          "message"
+        ],
+        "properties": {
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "description": "HTTP status code",
+            "example": 400
+          },
+          "error": {
+            "type": "string",
+            "description": "HTTP reason phrase",
+            "example": "Bad Request"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message",
+            "example": "Reservation not found: 101"
+          }
+        }
+      }
+    }
+  }
+}

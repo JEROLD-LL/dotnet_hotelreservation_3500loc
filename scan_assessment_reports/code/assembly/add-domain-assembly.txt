@@ -1,0 +1,48 @@
+
+==================================================
+Part: AddTotalRow (PRT-301)
+Type: model
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Pdf/InvoicePdfGenerator.cs
+==================================================
+private void AddTotalRow(PdfPTable table, string name, string value, Font nameFont, Font valueFont, bool emphasize)
+        {
+            PdfPCell k = new PdfPCell(new Phrase(name, nameFont));
+            PdfPCell v = new PdfPCell(new Phrase(value, valueFont));
+            k.Border = Rectangle.NO_BORDER;
+            v.Border = Rectangle.NO_BORDER;
+            v.HorizontalAlignment = Element.ALIGN_RIGHT;
+            k.Padding = 4;
+            v.Padding = 4;
+            if (emphasize)
+            {
+                k.BackgroundColor = Cream;
+                v.BackgroundColor = Cream;
+                k.PaddingTop = 7;
+                v.PaddingTop = 7;
+                k.PaddingBottom = 7;
+                v.PaddingBottom = 7;
+            }
+            table.AddCell(k);
+            table.AddCell(v);
+        }
+
+==================================================
+Part: AddLineItem (UTIL-324)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Domain/Invoice.cs
+==================================================
+public void AddLineItem(InvoiceLineItem item)
+        {
+            this.LineItems.Add(item);
+            item.Invoice = this;
+        }
+
+==================================================
+Part: AddNightRate (UTIL-338)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Domain/PricingBreakdown.cs
+==================================================
+public void AddNightRate(decimal nightRate)
+        {
+            this.nightRates.Add(nightRate);
+        }

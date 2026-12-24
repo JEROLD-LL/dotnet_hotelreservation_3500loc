@@ -1,0 +1,21 @@
+
+==================================================
+Part: DemoStaffCanLogInAndInactiveIsRejected (TEST-033)
+Type: test
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation.Tests/AuthMvcTest.cs
+==================================================
+[Test]
+        public void DemoStaffCanLogInAndInactiveIsRejected()
+        {
+            using (HotelApp app = new HotelApp(new HotelReservation.Data.HotelDbContext(TestHarness.ConnectionString())))
+            {
+                User admin = app.Auth.Login("admin", "admin123");
+                Assert.AreEqual(UserRole.ADMIN, admin.UserRole);
+                Assert.AreEqual("", admin.PasswordHash);
+                User manager = app.Auth.Login("manager", "manager123");
+                Assert.AreEqual(UserRole.MANAGER, manager.UserRole);
+                User user = app.Auth.Login("user", "user123");
+                Assert.AreEqual(UserRole.USER, user.UserRole);
+                Assert.Throws<ValidationException>(delegate { app.Auth.Login("user", "wrong"); });
+            }
+        }

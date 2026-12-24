@@ -1,0 +1,8 @@
+public static PaymentStatus ParsePayment(string value)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                throw new ArgumentException("payment_status is required");
+            }
+            return (PaymentStatus)Enum.Parse(typeof(PaymentStatus), value);
+        }

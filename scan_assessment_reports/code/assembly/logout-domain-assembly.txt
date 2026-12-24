@@ -1,0 +1,24 @@
+
+==================================================
+Part: Logout (SVC-104)
+Type: service
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Services/AuthService.cs
+==================================================
+public void Logout()
+        {
+        }
+
+==================================================
+Part: Logout (CTRL-188)
+Type: controller
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Controllers/LoginController.cs
+==================================================
+[HttpPost]
+        [Route("logout")]
+        public ActionResult Logout()
+        {
+            App.Auth.Logout();
+            Session.Clear();
+            Session.Abandon();
+            return Redirect("/login");
+        }

@@ -1,0 +1,4 @@
+public User FindById(long userId)
+        {
+            return this.db.Users.Find(userId);
+        }

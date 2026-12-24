@@ -1,0 +1,581 @@
+
+==================================================
+Part: Dispose (UTIL-050)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/HotelApp.cs
+==================================================
+public void Dispose()
+        {
+            if (!this.disposed)
+            {
+                this.db.Dispose();
+                this.disposed = true;
+            }
+        }
+
+==================================================
+Part: Application_Error (UTIL-055)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Global.asax.cs
+==================================================
+protected void Application_Error()
+        {
+            Exception ex = Server.GetLastError();
+            if (ex != null)
+            {
+                System.Diagnostics.Trace.TraceError("Unhandled: " + ex);
+            }
+        }
+
+==================================================
+Part: ValidationException (UTIL-056)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Exception/ValidationException.cs
+==================================================
+public class ValidationException : System.Exception
+    {
+        public ValidationException(string message)
+            : base(message)
+        {
+        }
+
+        public ValidationException(string message, System.Exception inner)
+            : base(message, inner)
+        {
+        }
+    }
+
+==================================================
+Part: ValidationException (UTIL-057)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Exception/ValidationException.cs
+==================================================
+public ValidationException(string message)
+            : base(message)
+        {
+        }
+
+==================================================
+Part: ValidationException (UTIL-058)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Exception/ValidationException.cs
+==================================================
+public ValidationException(string message, System.Exception inner)
+            : base(message, inner)
+        {
+        }
+
+==================================================
+Part: InvalidStateException (UTIL-059)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Exception/InvalidStateException.cs
+==================================================
+public class InvalidStateException : System.Exception
+    {
+        public InvalidStateException(string message)
+            : base(message)
+        {
+        }
+
+        public InvalidStateException(string message, System.Exception inner)
+            : base(message, inner)
+        {
+        }
+    }
+
+==================================================
+Part: InvalidStateException (UTIL-060)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Exception/InvalidStateException.cs
+==================================================
+public InvalidStateException(string message)
+            : base(message)
+        {
+        }
+
+==================================================
+Part: InvalidStateException (UTIL-061)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Exception/InvalidStateException.cs
+==================================================
+public InvalidStateException(string message, System.Exception inner)
+            : base(message, inner)
+        {
+        }
+
+==================================================
+Part: RegisterRoutes (UTIL-063)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/App_Start/RouteConfig.cs
+==================================================
+public static void RegisterRoutes(RouteCollection routes)
+        {
+            routes.IgnoreRoute("{resource}.axd/{*pathInfo}");
+            routes.IgnoreRoute("css/{*pathInfo}");
+            routes.IgnoreRoute("js/{*pathInfo}");
+            routes.MapMvcAttributeRoutes();
+        }
+
+==================================================
+Part: Stack (UTIL-297)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Pdf/InvoicePdfGenerator.cs
+==================================================
+private PdfPCell Stack(string heading, string a, string b, string c, string d, Font kicker, Font body, Font small)
+        {
+            PdfPCell cell = new PdfPCell();
+            cell.Border = Rectangle.BOX;
+            cell.BorderColor = Line;
+            cell.BackgroundColor = Paper;
+            cell.Padding = 10;
+            cell.PaddingBottom = 12;
+            cell.AddElement(new Paragraph(heading, kicker));
+            cell.AddElement(new Paragraph(Safe(a), body));
+            if (!string.IsNullOrEmpty(b) && b.Trim().Length > 0)
+            {
+                cell.AddElement(new Paragraph(b, small));
+            }
+            if (!string.IsNullOrEmpty(c) && c.Trim().Length > 0)
+            {
+                cell.AddElement(new Paragraph(c, small));
+            }
+            if (!string.IsNullOrEmpty(d) && d.Trim().Length > 0)
+            {
+                cell.AddElement(new Paragraph(d, small));
+            }
+            return cell;
+        }
+
+==================================================
+Part: SectionTitle (UTIL-298)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Pdf/InvoicePdfGenerator.cs
+==================================================
+private Paragraph SectionTitle(string text, Font font)
+        {
+            Paragraph p = new Paragraph(text, font);
+            p.SpacingBefore = 4;
+            p.SpacingAfter = 6;
+            return p;
+        }
+
+==================================================
+Part: HeadCell (UTIL-299)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Pdf/InvoicePdfGenerator.cs
+==================================================
+private PdfPCell HeadCell(string text, Font font, int align)
+        {
+            PdfPCell cell = new PdfPCell(new Phrase(text, font));
+            cell.BackgroundColor = Navy;
+            cell.HorizontalAlignment = align;
+            cell.Padding = 7;
+            cell.Border = Rectangle.NO_BORDER;
+            return cell;
+        }
+
+==================================================
+Part: Money (UTIL-302)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Pdf/InvoicePdfGenerator.cs
+==================================================
+private string Money(decimal amount)
+        {
+            return amount.ToString("0.00");
+        }
+
+==================================================
+Part: Percent (UTIL-303)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Pdf/InvoicePdfGenerator.cs
+==================================================
+private string Percent(decimal rate)
+        {
+            return (rate * 100m).ToString("0.##") + "%";
+        }
+
+==================================================
+Part: PhoneLine (UTIL-304)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Pdf/InvoicePdfGenerator.cs
+==================================================
+private string PhoneLine(Reservation stay)
+        {
+            string phone = stay.Guest.Phone;
+            if (string.IsNullOrEmpty(phone) || phone.Trim().Length == 0)
+            {
+                return "";
+            }
+            return phone;
+        }
+
+==================================================
+Part: Safe (UTIL-305)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Pdf/InvoicePdfGenerator.cs
+==================================================
+private string Safe(string value)
+        {
+            return value == null ? "" : value;
+        }
+
+==================================================
+Part: Remaining (UTIL-306)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Pdf/InvoicePdfGenerator.cs
+==================================================
+private decimal Remaining(Invoice invoice, IList<Payment> payments)
+        {
+            decimal paid = 0m;
+            int i;
+            for (i = 0; i < payments.Count; i++)
+            {
+                Payment payment = payments[i];
+                if (payment.PaymentStatus == PaymentStatus.SUCCESSFUL)
+                {
+                    paid = paid + payment.Amount;
+                }
+            }
+            return PricingBreakdown.Round2(invoice.TotalAmount - paid);
+        }
+
+==================================================
+Part: StatusCodec (UTIL-308)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Domain/StatusCodec.cs
+==================================================
+public static class StatusCodec
+    {
+        public static BookingStatus ParseBooking(string value)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                throw new ArgumentException("booking_status is required");
+            }
+            return (BookingStatus)Enum.Parse(typeof(BookingStatus), value);
+        }
+
+        public static RoomStatus ParseRoom(string value)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                throw new ArgumentException("room_status is required");
+            }
+            return (RoomStatus)Enum.Parse(typeof(RoomStatus), value);
+        }
+
+        public static InvoiceStatus ParseInvoice(string value)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                throw new ArgumentException("invoice_status is required");
+            }
+            return (InvoiceStatus)Enum.Parse(typeof(InvoiceStatus), value);
+        }
+
+        public static PaymentStatus ParsePayment(string value)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                throw new ArgumentException("payment_status is required");
+            }
+            return (PaymentStatus)Enum.Parse(typeof(PaymentStatus), value);
+        }
+
+        public static UserRole ParseRole(string value)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                throw new ArgumentException("user_role is required");
+            }
+            return (UserRole)Enum.Parse(typeof(UserRole), value);
+        }
+
+        public static string Code(BookingStatus status)
+        {
+            return status.ToString();
+        }
+
+        public static string Code(RoomStatus status)
+        {
+            return status.ToString();
+        }
+
+        public static string Code(InvoiceStatus status)
+        {
+            return status.ToString();
+        }
+
+        public static string Code(PaymentStatus status)
+        {
+            return status.ToString();
+        }
+
+        public static string Code(UserRole role)
+        {
+            return role.ToString();
+        }
+    }
+
+==================================================
+Part: ParseBooking (UTIL-309)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Domain/StatusCodec.cs
+==================================================
+public static BookingStatus ParseBooking(string value)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                throw new ArgumentException("booking_status is required");
+            }
+            return (BookingStatus)Enum.Parse(typeof(BookingStatus), value);
+        }
+
+==================================================
+Part: ParseRoom (UTIL-310)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Domain/StatusCodec.cs
+==================================================
+public static RoomStatus ParseRoom(string value)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                throw new ArgumentException("room_status is required");
+            }
+            return (RoomStatus)Enum.Parse(typeof(RoomStatus), value);
+        }
+
+==================================================
+Part: ParseInvoice (UTIL-311)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Domain/StatusCodec.cs
+==================================================
+public static InvoiceStatus ParseInvoice(string value)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                throw new ArgumentException("invoice_status is required");
+            }
+            return (InvoiceStatus)Enum.Parse(typeof(InvoiceStatus), value);
+        }
+
+==================================================
+Part: ParsePayment (UTIL-312)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Domain/StatusCodec.cs
+==================================================
+public static PaymentStatus ParsePayment(string value)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                throw new ArgumentException("payment_status is required");
+            }
+            return (PaymentStatus)Enum.Parse(typeof(PaymentStatus), value);
+        }
+
+==================================================
+Part: ParseRole (UTIL-313)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Domain/StatusCodec.cs
+==================================================
+public static UserRole ParseRole(string value)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                throw new ArgumentException("user_role is required");
+            }
+            return (UserRole)Enum.Parse(typeof(UserRole), value);
+        }
+
+==================================================
+Part: Code (UTIL-314)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Domain/StatusCodec.cs
+==================================================
+public static string Code(BookingStatus status)
+        {
+            return status.ToString();
+        }
+
+==================================================
+Part: Code (UTIL-315)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Domain/StatusCodec.cs
+==================================================
+public static string Code(RoomStatus status)
+        {
+            return status.ToString();
+        }
+
+==================================================
+Part: Code (UTIL-316)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Domain/StatusCodec.cs
+==================================================
+public static string Code(InvoiceStatus status)
+        {
+            return status.ToString();
+        }
+
+==================================================
+Part: Code (UTIL-317)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Domain/StatusCodec.cs
+==================================================
+public static string Code(PaymentStatus status)
+        {
+            return status.ToString();
+        }
+
+==================================================
+Part: Code (UTIL-318)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Domain/StatusCodec.cs
+==================================================
+public static string Code(UserRole role)
+        {
+            return role.ToString();
+        }
+
+==================================================
+Part: AddLineItem (UTIL-324)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Domain/Invoice.cs
+==================================================
+public void AddLineItem(InvoiceLineItem item)
+        {
+            this.LineItems.Add(item);
+            item.Invoice = this;
+        }
+
+==================================================
+Part: Invoice (UTIL-325)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Domain/Invoice.cs
+==================================================
+public Invoice()
+        {
+            this.LineItems = new List<InvoiceLineItem>();
+            this.Payments = new List<Payment>();
+        }
+
+==================================================
+Part: Covers (UTIL-327)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Domain/SeasonalRate.cs
+==================================================
+public bool Covers(DateTime night)
+        {
+            DateTime d = night.Date;
+            return this.StartDate.Date <= d && d <= this.EndDate.Date;
+        }
+
+==================================================
+Part: Overlaps (UTIL-330)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Domain/Reservation.cs
+==================================================
+public bool Overlaps(DateTime requestedIn, DateTime requestedOut)
+        {
+            return this.CheckInDate.Date < requestedOut.Date && this.CheckOutDate.Date > requestedIn.Date;
+        }
+
+==================================================
+Part: PricingBreakdown (UTIL-335)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Domain/PricingBreakdown.cs
+==================================================
+public class PricingBreakdown
+    {
+        public static readonly decimal TAX_RATE = 0.10m;
+        private List<decimal> nightRates;
+
+        public PricingBreakdown()
+        {
+            this.nightRates = new List<decimal>();
+        }
+
+        public static decimal Round2(decimal value)
+        {
+            return Math.Round(value, 2, MidpointRounding.AwayFromZero);
+        }
+
+        public decimal NightlyRate { get; set; }
+        public int Nights { get; set; }
+        public decimal Subtotal { get; set; }
+        public decimal TaxAmount { get; set; }
+        public decimal TotalAmount { get; set; }
+
+        public IList<decimal> NightRates
+        {
+            get { return new ReadOnlyCollection<decimal>(this.nightRates); }
+        }
+
+        public void SetNightRates(IList<decimal> values)
+        {
+            this.nightRates = new List<decimal>();
+            if (values == null)
+            {
+                return;
+            }
+            int i;
+            for (i = 0; i < values.Count; i++)
+            {
+                this.nightRates.Add(values[i]);
+            }
+        }
+
+        public void AddNightRate(decimal nightRate)
+        {
+            this.nightRates.Add(nightRate);
+        }
+    }
+
+==================================================
+Part: Round2 (UTIL-336)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Domain/PricingBreakdown.cs
+==================================================
+public static decimal Round2(decimal value)
+        {
+            return Math.Round(value, 2, MidpointRounding.AwayFromZero);
+        }
+
+==================================================
+Part: SetNightRates (UTIL-337)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Domain/PricingBreakdown.cs
+==================================================
+public void SetNightRates(IList<decimal> values)
+        {
+            this.nightRates = new List<decimal>();
+            if (values == null)
+            {
+                return;
+            }
+            int i;
+            for (i = 0; i < values.Count; i++)
+            {
+                this.nightRates.Add(values[i]);
+            }
+        }
+
+==================================================
+Part: AddNightRate (UTIL-338)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Domain/PricingBreakdown.cs
+==================================================
+public void AddNightRate(decimal nightRate)
+        {
+            this.nightRates.Add(nightRate);
+        }
+
+==================================================
+Part: PricingBreakdown (UTIL-339)
+Type: utility
+File: /home/jerold/workspacevm/2.1.4/dotnet4/dotnetsamplemo_21477b/dotnet-sample-monolith-hotel-reservation_21477b/legacy_code/code/HotelReservation/Domain/PricingBreakdown.cs
+==================================================
+public PricingBreakdown()
+        {
+            this.nightRates = new List<decimal>();
+        }

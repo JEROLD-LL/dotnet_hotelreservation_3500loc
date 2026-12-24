@@ -1,0 +1,248 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Hotel Reservation API - Check Out Reservation",
+    "description": "OpenAPI contract for the **Check Out Reservation** endpoint migrated from the legacy ASP.NET MVC `FrontDeskController.CheckOut` action.\n\n**Legacy behavior:** The action calls `CheckInService.ProcessCheckOut(reservationId)` inside a transaction. The service loads the reservation, transitions its booking status from `CHECKED_IN` to `CHECKED_OUT`, sets the room status to `AVAILABLE`, saves both entities, generates the invoice through `BillingService.GenerateInvoice`, writes an audit entry, and returns the generated `Invoice`.\n\nThe legacy action answered with a redirect: on success it redirected to `/invoices/{invoice_id}` with the flash message `Checked out. invoice_id={invoice_id}`; on a business failure it redirected back to `/reservations/{reservation_id}` with the error message. The migrated API returns the generated `Invoice` as JSON instead, and the client can navigate to `/invoices/{invoiceId}` from the response.\n\n**Qualified name (legacy unique identifier):** `HotelReservation.Controllers.FrontDeskController.CheckOut.1.long`",
+    "version": "1.0.0",
+    "license": {
+      "name": "Proprietary"
+    }
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Relative server URL for the migrated Hotel Reservation API"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Reservations",
+      "description": "Operations for managing the lifecycle of hotel reservations"
+    }
+  ],
+  "paths": {
+    "/reservations/{reservation_id}/check-out": {
+      "post": {
+        "tags": [
+          "Reservations"
+        ],
+        "summary": "Check out a checked-in reservation",
+        "description": "Checks out a reservation that is currently `CHECKED_IN`. The operation runs inside a single transaction:\n\n1. The reservation is loaded by id.\n2. Its `bookingStatus` is transitioned from `CHECKED_IN` to `CHECKED_OUT`.\n3. The assigned room's `roomStatus` is set to `AVAILABLE` and saved.\n4. The reservation is saved.\n5. An invoice is generated for the reservation.\n6. An audit entry is recorded and the transaction is committed.\n\nOn success the generated `Invoice` is returned. The legacy flash message was `Checked out. invoice_id={invoiceId}`.\n\n**Business rules:**\n- The reservation must exist. Otherwise a `ValidationException` is returned as `400` (legacy message `Reservation not found: {reservation_id}`).\n- The current `bookingStatus` must be `CHECKED_IN`. Otherwise an `InvalidStateException` is returned as `409` (legacy message `processCheckOut requires booking_status CHECKED_IN, found {status}`).\n- An invoice may only be generated once per reservation. If one already exists, an `InvalidStateException` is returned as `409` (legacy message `Invoice already exists for reservation_id {reservation_id}`).\n\n**Authentication:** Requires an authenticated user with the USER role (see `security`).",
+        "operationId": "checkOut(HotelReservation.Controllers.FrontDeskController.CheckOut.1.long)",
+        "parameters": [
+          {
+            "name": "reservation_id",
+            "in": "path",
+            "description": "Unique identifier of the reservation to check out (legacy route constraint `reservation_id:long`). Must reference a reservation in `CHECKED_IN` status.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1,
+              "example": 42
+            },
+            "example": 42
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reservation checked out successfully. The response body is the generated `Invoice` (legacy `ProcessCheckOut` return value). The legacy flash message was `Checked out. invoice_id={invoiceId}`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Invoice"
+                },
+                "example": {
+                  "invoiceId": 5001,
+                  "reservationId": 42,
+                  "invoiceDate": "2025-07-12T11:00:00Z",
+                  "subtotal": 300.00,
+                  "taxAmount": 36.00,
+                  "totalAmount": 336.00,
+                  "invoiceStatus": "UNPAID"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failure. The reservation was not found (legacy `ValidationException`, message `Reservation not found: {reservation_id}`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "error": "ValidationException",
+                  "message": "Reservation not found: 42"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized. No authenticated user. The legacy application redirected the caller to `/login`; the migrated API returns `401` instead.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "error": "Unauthorized",
+                  "message": "Authentication is required to access this resource."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. The authenticated user does not have the USER role required for `/reservations/**`. The legacy application redirected the caller to `/forbidden`; the migrated API returns `403` instead.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "error": "Forbidden",
+                  "message": "The current user is not permitted to access this resource."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found. No route matches the request, for example when `reservation_id` is not a valid 64-bit integer (legacy route constraint `reservation_id:long`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "error": "NotFound",
+                  "message": "The requested resource was not found."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict. The reservation is not in `CHECKED_IN` status, or an invoice already exists for the reservation (legacy `InvalidStateException`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                },
+                "example": {
+                  "error": "InvalidStateException",
+                  "message": "processCheckOut requires booking_status CHECKED_IN, found CONFIRMED"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error. An unexpected failure occurred (for example, a database error). Legacy unhandled exceptions are not caught by the action and surface as a server error; the transaction is rolled back."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Invoice": {
+        "type": "object",
+        "description": "Invoice generated when a reservation is checked out. Serialized by the legacy `JsonNet` helper (camelCase property names, enums as strings, dates as ISO 8601).",
+        "required": [
+          "invoiceId",
+          "reservationId",
+          "invoiceDate",
+          "subtotal",
+          "taxAmount",
+          "totalAmount",
+          "invoiceStatus"
+        ],
+        "properties": {
+          "invoiceId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Unique invoice identifier",
+            "example": 5001
+          },
+          "reservationId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Identifier of the reservation the invoice belongs to",
+            "example": 42
+          },
+          "invoiceDate": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Date and time the invoice was generated",
+            "example": "2025-07-12T11:00:00Z"
+          },
+          "subtotal": {
+            "type": "number",
+            "format": "double",
+            "description": "Sum of the invoice line items before tax",
+            "example": 300.00
+          },
+          "taxAmount": {
+            "type": "number",
+            "format": "double",
+            "description": "Tax amount applied to the subtotal",
+            "example": 36.00
+          },
+          "totalAmount": {
+            "type": "number",
+            "format": "double",
+            "description": "Total amount due (subtotal plus tax)",
+            "example": 336.00
+          },
+          "invoiceStatus": {
+            "type": "string",
+            "description": "Invoice payment status enum value",
+            "enum": [
+              "UNPAID",
+              "PARTIALLY_PAID",
+              "PAID",
+              "CANCELLED"
+            ],
+            "example": "UNPAID"
+          }
+        }
+      },
+      "ApiErrorResponse": {
+        "type": "object",
+        "description": "Error body returned by the legacy `ApiError` helper",
+        "required": [
+          "error",
+          "message"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Error type name (for example `ValidationException` or `InvalidStateException`)",
+            "example": "InvalidStateException"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message",
+            "example": "processCheckOut requires booking_status CHECKED_IN, found CONFIRMED"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Bearer token for an authenticated user with the USER role. The legacy application used a server-side session cookie for this check."
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ]
+}

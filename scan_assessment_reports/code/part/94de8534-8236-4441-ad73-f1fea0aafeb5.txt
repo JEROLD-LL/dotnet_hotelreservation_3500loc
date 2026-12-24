@@ -1,0 +1,5 @@
+public Invoice()
+        {
+            this.LineItems = new List<InvoiceLineItem>();
+            this.Payments = new List<Payment>();
+        }

@@ -1,0 +1,22 @@
+public List<Room> CheckAvailability(long roomTypeId, DateTime checkInDate, DateTime checkOutDate)
+        {
+            ValidateDates(checkInDate, checkOutDate);
+            List<RoomStatus> allowed = new List<RoomStatus>();
+            allowed.Add(RoomStatus.AVAILABLE);
+            allowed.Add(RoomStatus.OCCUPIED);
+            List<Room> candidates = this.roomRepository.FindByRoomTypeIdAndRoomStatusIn(roomTypeId, allowed);
+            List<Room> result = new List<Room>();
+            List<BookingStatus> active = ActiveStatuses();
+            int i;
+            for (i = 0; i < candidates.Count; i++)
+            {
+                Room room = candidates[i];
+                List<Reservation> activeRows = this.reservationRepository.FindByRoomIdAndBookingStatusIn(room.RoomId, active);
+                if (!HasOverlap(activeRows, checkInDate, checkOutDate))
+                {
+                    result.Add(room);
+                }
+            }
+            this.auditLog.Availability(roomTypeId, checkInDate.ToString("yyyy-MM-dd"), checkOutDate.ToString("yyyy-MM-dd"), result.Count);
+            return result;
+        }

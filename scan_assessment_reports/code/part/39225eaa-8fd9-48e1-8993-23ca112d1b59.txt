@@ -1,0 +1,16 @@
+private ActionResult RunState(long reservationId, Action work, string ok)
+        {
+            try
+            {
+                work();
+                return RedirectWithSuccess("/reservations/" + reservationId, ok);
+            }
+            catch (InvalidStateException ex)
+            {
+                return RedirectWithError("/reservations/" + reservationId, ex.Message);
+            }
+            catch (ValidationException ex)
+            {
+                return RedirectWithError("/reservations/" + reservationId, ex.Message);
+            }
+        }
