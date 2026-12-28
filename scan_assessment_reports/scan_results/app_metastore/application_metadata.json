@@ -1,0 +1,1522 @@
+{
+  "application_name": "code",
+  "description": "Hotel Reservation System: a layered .NET Framework (C#) ASP.NET MVC monolith with a JSON API that handles room availability, pricing, reservations, check-in/out, invoicing and payments, master-data and user administration over a SQL Server database via Entity Framework 6.",
+  "files": [
+    {
+      "filename": "meta_cognitive_model.json",
+      "type": "scan_artifact",
+      "description": "Meta Cognitive Model produced by LegacyLeap scan; ground truth for structure and behavior."
+    },
+    {
+      "filename": "mcm_parts_method.summary",
+      "type": "Method",
+      "description": "Summary metadata for 242 MCM parts classified as Method."
+    },
+    {
+      "filename": "mcm_parts_class.summary",
+      "type": "Class",
+      "description": "Summary metadata for 103 MCM parts classified as Class."
+    }
+  ],
+  "api_contracts": [
+    {
+      "path": "/admin/guests",
+      "method": "GET",
+      "description": "Serves the admin Guests page by retrieving the guest list from master data and rendering it in the Guests view. [AdminController]"
+    },
+    {
+      "path": "/admin/guests",
+      "method": "POST",
+      "description": "Handles the HTTP POST for saving a guest record from the admin form. It creates a new guest or updates an existing one, then persists it through the master data service. [AdminController]"
+    },
+    {
+      "path": "/admin/rate-plans",
+      "method": "GET",
+      "description": "Serves the admin rate plans page by loading the available rate plans and room types from master data and rendering the RatePlans view. [AdminController]"
+    },
+    {
+      "path": "/admin/rate-plans",
+      "method": "POST",
+      "description": "Creates or updates a RatePlan from submitted admin form data, linking it to an existing RoomType and persisting it through the master-data service. It is the save endpoint for the admin rate-plan management screen. [AdminController]"
+    },
+    {
+      "path": "/admin/room-types",
+      "method": "GET",
+      "description": "Serves the admin room types page by loading the list of room types and rendering the RoomTypes view. [AdminController]"
+    },
+    {
+      "path": "/admin/room-types",
+      "method": "POST",
+      "description": "Creates or updates a room type from the admin form submission and redirects back to the room types admin page with a success or error message. [AdminController]"
+    },
+    {
+      "path": "/admin/rooms",
+      "method": "GET",
+      "description": "Serves the admin Rooms page by loading room, room-type, and room-status reference data and rendering the 'Rooms' view. [AdminController]"
+    },
+    {
+      "path": "/admin/rooms",
+      "method": "POST",
+      "description": "Handles the admin form submission that creates or updates a hotel room, validating the room type and persisting the room through the master data service. [AdminController]"
+    },
+    {
+      "path": "/admin/seasonal-rates",
+      "method": "GET",
+      "description": "Serves the admin Seasonal Rates page by loading seasonal rate entries and room types so the user can view and manage seasonal pricing. [AdminController]"
+    },
+    {
+      "path": "/admin/seasonal-rates",
+      "method": "POST",
+      "description": "Handles the admin form submission that creates or updates a seasonal rate, linking it to a room type and a date range with a rate multiplier, then saves it and redirects back to the seasonal rates admin page. [AdminController]"
+    },
+    {
+      "path": "/admin/users",
+      "method": "GET",
+      "description": "Serves the admin user-management page by loading all users and available user roles, then rendering the admin Users view. [UserAdminController]"
+    },
+    {
+      "path": "/admin/users",
+      "method": "POST",
+      "description": "Creates or updates a user account from submitted admin form data, then redirects back to the user list with a success or error message. [UserAdminController]"
+    },
+    {
+      "path": "/api/availability",
+      "method": "GET",
+      "description": "Exposes a GET endpoint at api/availability that returns the rooms of a given room type that are available between a check-in and check-out date. [HotelApiController]"
+    },
+    {
+      "path": "/api/invoices/{id}/payments",
+      "method": "POST",
+      "description": "Exposes an HTTP POST endpoint that records a payment against a specific invoice and returns the resulting payment record or a mapped error response. [HotelApiController]"
+    },
+    {
+      "path": "/api/price",
+      "method": "GET",
+      "description": "Exposes an HTTP GET endpoint at api/price that returns the calculated price breakdown for a reservation based on room type, rate plan, and stay dates. [HotelApiController]"
+    },
+    {
+      "path": "/api/reservations",
+      "method": "POST",
+      "description": "Expose an HTTP POST endpoint at api/reservations that creates a reservation from submitted form data and returns the result or a mapped error response. [HotelApiController]"
+    },
+    {
+      "path": "/api/reservations/{id}/cancel",
+      "method": "POST",
+      "description": "Exposes an HTTP POST endpoint that cancels a reservation identified by its ID, delegating the cancellation logic to the reservations service. [HotelApiController]"
+    },
+    {
+      "path": "/api/reservations/{id}/check-in",
+      "method": "POST",
+      "description": "Exposes an HTTP POST endpoint that lets a client check in a reservation identified by its ID. [HotelApiController]"
+    },
+    {
+      "path": "/api/reservations/{id}/check-out",
+      "method": "POST",
+      "description": "Exposes an HTTP POST endpoint that checks out a reservation by its ID and returns the outcome as JSON. It maps validation and invalid-state failures to HTTP 400 and 409 responses. [HotelApiController]"
+    },
+    {
+      "path": "/api/reservations/{id}/confirm",
+      "method": "POST",
+      "description": "Exposes an HTTP POST endpoint that confirms a reservation identified by its numeric ID, delegating the business logic to the reservations service. [HotelApiController]"
+    },
+    {
+      "path": "/availability",
+      "method": "GET",
+      "description": "Serves the availability search page by loading room types from master data and rendering the Availability Index view. [FrontDeskController]"
+    },
+    {
+      "path": "/availability",
+      "method": "POST",
+      "description": "Handles the room availability search request by validating the submitted room type and stay dates, then rendering the availability page with matching rooms, rate plans, and a price quote. [FrontDeskController]"
+    },
+    {
+      "path": "/error",
+      "method": "GET",
+      "description": "Serves a generic error page to the user when the application routes a request to the /error endpoint, such as after an unhandled exception or a redirect from an error handler. [HomeController]"
+    },
+    {
+      "path": "/forbidden",
+      "method": "GET",
+      "description": "Serves the access-denied page to users who are not authorized to reach a requested resource. It gives the user a clear 'Forbidden' response instead of an error. [HomeController]"
+    },
+    {
+      "path": "/help",
+      "method": "GET",
+      "description": "Serves the help page by handling HTTP GET requests to the 'help' route and rendering the 'Ops' view. [HelpController]"
+    },
+    {
+      "path": "/invoices",
+      "method": "GET",
+      "description": "Serves the invoice listing page by loading all invoices and pairing each with its remaining balance, then rendering the Invoices Index view. [InvoiceListController]"
+    },
+    {
+      "path": "/invoices/{id}",
+      "method": "GET",
+      "description": "Serves the invoice detail page by loading a single invoice along with its line items, payments, and remaining balance, then rendering them in the Invoices/Detail view. It rejects requests for invoices that do not exist. [FrontDeskController]"
+    },
+    {
+      "path": "/invoices/{id}/payments",
+      "method": "POST",
+      "description": "Records a payment against a specific invoice from submitted form data, then redirects the user back to the invoice page with a success or error message. [FrontDeskController]"
+    },
+    {
+      "path": "/invoices/{id}/pdf",
+      "method": "GET",
+      "description": "Serves a downloadable PDF invoice for a given invoice ID by gathering the invoice, its line items, and its payments, then rendering them into a PDF document. [FrontDeskController]"
+    },
+    {
+      "path": "/invoices/{id}/print",
+      "method": "GET",
+      "description": "Serves a printable view of a specific invoice by loading the invoice with its line items, payments, and remaining balance, then rendering the print template. It returns an error if the invoice does not exist. [FrontDeskController]"
+    },
+    {
+      "path": "/login",
+      "method": "GET",
+      "description": "Serves the login page to the user by handling HTTP GET requests to the /login route and rendering the Login view. [LoginController]"
+    },
+    {
+      "path": "/login",
+      "method": "POST",
+      "description": "Handles the login form submission by authenticating the supplied username and password, establishing the user's session on success, and redirecting the user appropriately. [LoginController]"
+    },
+    {
+      "path": "/logout",
+      "method": "POST",
+      "description": "Signs the current user out of the application by clearing authentication state and session data, then redirects the user to the login page. [LoginController]"
+    },
+    {
+      "path": "/reservations",
+      "method": "GET",
+      "description": "Serves the reservations listing page by loading all reservations and rendering the reservations index view. [FrontDeskController]"
+    },
+    {
+      "path": "/reservations",
+      "method": "POST",
+      "description": "Handles the HTTP POST request that creates a new hotel reservation from submitted form data and reports the outcome to the user by redirecting to the reservations page. [FrontDeskController]"
+    },
+    {
+      "path": "/reservations/{id}",
+      "method": "GET",
+      "description": "Serves the reservation detail page by loading a reservation and its related invoice by reservation ID, then rendering the detail view. It rejects requests for reservations that do not exist. [FrontDeskController]"
+    },
+    {
+      "path": "/reservations/{id}/cancel",
+      "method": "POST",
+      "description": "Exposes an HTTP POST endpoint that cancels a reservation identified by its ID and reports the resulting state as \"Cancelled\". [FrontDeskController]"
+    },
+    {
+      "path": "/reservations/{id}/check-in",
+      "method": "POST",
+      "description": "Exposes an HTTP POST endpoint that checks in a guest for a given reservation by delegating the check-in logic to the application layer. [FrontDeskController]"
+    },
+    {
+      "path": "/reservations/{id}/check-out",
+      "method": "POST",
+      "description": "Handles the HTTP POST request that checks out a reservation. It delegates the check-out to the check-in service and redirects the user to the resulting invoice or back to the reservation with an error message. [FrontDeskController]"
+    },
+    {
+      "path": "/reservations/{id}/confirm",
+      "method": "POST",
+      "description": "Exposes an HTTP POST endpoint that confirms a reservation identified by its ID, delegating the business action to the reservations service and returning a standardized state result. [FrontDeskController]"
+    }
+  ],
+  "business_objectives": [
+    "Prevent double-booking through canonical overlap validation and a reservation state machine",
+    "Provide accurate, rule-based pricing (seasonal multipliers, rate-plan discounts, tax)",
+    "Streamline front-desk check-in, check-out and room status updates",
+    "Automate invoice generation, payment tracking and PDF folios",
+    "Keep hotel master data (room types, rooms, rate plans, seasonal rates, guests) maintainable by admins",
+    "Enforce role-based access and audit key operations",
+    "Expose the booking workflow through a JSON API"
+  ],
+  "business_context": "Supports hotel front-desk, manager and admin staff in running the daily booking lifecycle: finding free rooms, quoting prices with seasonal and rate-plan rules, creating and confirming reservations, checking guests in and out, billing and collecting payments, and maintaining hotel reference data. Access is role-restricted and key operations are audited.",
+  "integration_points": [
+    "Database: Microsoft SQL Server through Entity Framework 6 HotelDbContext; all repositories share one context per HotelApp instance (SHARES_DATABASE relationships in the MCM).",
+    "Database bootstrap: Data.SchemaBootstrap creates the database and runs schema and seed scripts at MvcApplication start-up.",
+    "Configuration: connection string resolved by ConnectionSettings (HOTEL_DB environment variable, fallback to HotelDbContext setting); business time zone from app configuration.",
+    "Inbound HTTP JSON API: HotelApiController exposes availability, pricing, reservation lifecycle (create, confirm, cancel, check-in, check-out) and payment recording under /api.",
+    "Inbound HTTP MVC UI: FrontDeskController, AdminController, UserAdminController, InvoiceListController, LoginController, HomeController, HelpController.",
+    "Internal facade: controllers call services via HotelApp (App.Auth, App.Availability, App.Pricing, App.ReservationsSvc, App.CheckIn, App.Billing, App.MasterData); MCM tags these as internal library dependencies, not external services.",
+    "Document output: InvoicePdfGenerator renders A4 PDF folios served at /invoices/{id}/pdf.",
+    "Session: authenticated user stored in the ASP.NET session by LoginController and read by CurrentUserFilter / LoginGateFilter.",
+    "External third-party services: none identified in the MCM."
+  ],
+  "architectural_patterns": {
+    "primary_architecture": "Layered monolith (ASP.NET MVC controllers plus a JSON API controller over a service layer and repository data layer)",
+    "layer_analysis": [
+      {
+        "layer_name": "Presentation",
+        "file_count": 12,
+        "components": [
+          "AdminController",
+          "CurrentUserFilter",
+          "DeskExceptionFilter",
+          "FrontDeskController",
+          "HelpController",
+          "HomeController",
+          "HotelApiController",
+          "HotelController",
+          "InvoiceListController",
+          "InvoiceRow",
+          "LoginController",
+          "LoginGateFilter",
+          "MvcApplication",
+          "UserAdminController"
+        ],
+        "patterns": [
+          "ASP.NET MVC controllers",
+          "Global action filters (login gate, current user, exception handling)",
+          "JSON HTTP API controller"
+        ]
+      },
+      {
+        "layer_name": "Business",
+        "file_count": 27,
+        "components": [
+          "AuthService",
+          "AvailabilityService",
+          "BillingService",
+          "BusinessDateService",
+          "CanonicalValidators",
+          "CheckInService",
+          "FrontDeskWorkflowFacade",
+          "Guest",
+          "InvalidStateException",
+          "Invoice",
+          "InvoiceLineItem",
+          "InvoicePdfGenerator",
+          "LocalTx",
+          "MasterDataService",
+          "OperationAuditLog",
+          "Payment",
+          "PricingBreakdown",
+          "PricingEngine",
+          "RatePlan",
+          "Reservation",
+          "ReservationService",
+          "ReservationStateMachine",
+          "Room",
+          "RoomType",
+          "SeasonalRate",
+          "StatusCodec",
+          "User",
+          "ValidationException"
+        ],
+        "patterns": [
+          "Service layer",
+          "State machine",
+          "Facade (FrontDeskWorkflowFacade)",
+          "Domain entities with static codec helpers"
+        ]
+      },
+      {
+        "layer_name": "Data",
+        "file_count": 6,
+        "components": [
+          "ConnectionSettings",
+          "GuestRepository",
+          "HotelApp",
+          "HotelDbContext",
+          "InvoiceLineItemRepository",
+          "InvoiceRepository",
+          "PaymentRepository",
+          "RatePlanRepository",
+          "ReservationRepository",
+          "RoomRepository",
+          "RoomTypeRepository",
+          "SchemaBootstrap",
+          "SeasonalRateRepository",
+          "UserRepository"
+        ],
+        "patterns": [
+          "Repository",
+          "Entity Framework 6 DbContext",
+          "Composition root / facade (HotelApp)"
+        ]
+      },
+      {
+        "layer_name": "Infrastructure",
+        "file_count": 1,
+        "components": [
+          "FilterConfig",
+          "RouteConfig"
+        ],
+        "patterns": [
+          "Attribute routing and bootstrap configuration"
+        ]
+      },
+      {
+        "layer_name": "Tests",
+        "file_count": 7,
+        "components": [
+          "AuthMvcTest",
+          "AuthServiceTest",
+          "CanonicalValidatorsTest",
+          "CanonicalWorkflowTest",
+          "LoginInterceptorTest",
+          "ReservationStateMachineTest",
+          "TestHarness"
+        ],
+        "patterns": [
+          "Unit tests of validators, auth, state machine and workflow"
+        ]
+      }
+    ],
+    "architectural_style": "Single-deployable layered monolith (.NET Framework, C#) with server-rendered MVC screens, a JSON API controller, a HotelApp composition-root facade that wires repositories and services over one shared Entity Framework 6 DbContext, and global MVC filters for authentication and error handling.",
+    "compliance_score": 7,
+    "dependency_flow": "Controllers (Presentation) -> HotelApp facade (App.*) -> Services (Business: Availability, Pricing, Reservation, CheckIn, Billing, MasterData, Auth) -> Repositories (Data) -> HotelDbContext (EF6) -> SQL Server. Domain entities, StatusCodec and exceptions are shared by all layers. Cross-cutting: LoginGateFilter, CurrentUserFilter, DeskExceptionFilter, OperationAuditLog, CanonicalValidators, LocalTx. Note: the MCM architecture_layer tag is noisy (several services are tagged Data or Presentation), so layers here are grouped by source folder."
+  },
+  "design_patterns": {
+    "identified_patterns": [
+      {
+        "pattern_name": "Layered Architecture",
+        "pattern_type": "Architectural",
+        "description": "Presentation, service, repository and domain concerns are separated by folder and class role.",
+        "implementation_files": [
+          "code/HotelReservation/Controllers/HotelController.cs",
+          "code/HotelReservation/Domain/Reservation.cs",
+          "code/HotelReservation/Repositories/BookingRepositories.cs",
+          "code/HotelReservation/Services/ReservationService.cs"
+        ]
+      },
+      {
+        "pattern_name": "Repository",
+        "pattern_type": "Data Access",
+        "description": "One repository class per aggregate (Room, RoomType, RatePlan, SeasonalRate, Guest, User, Reservation, Invoice, InvoiceLineItem, Payment) wraps lookups and persistence over HotelDbContext.",
+        "implementation_files": [
+          "code/HotelReservation/Repositories/BookingRepositories.cs",
+          "code/HotelReservation/Repositories/MasterRepositories.cs"
+        ]
+      },
+      {
+        "pattern_name": "Service Layer",
+        "pattern_type": "Business Logic",
+        "description": "Business operations (availability, pricing, reservations, check-in/out, billing, master data, authentication) are encapsulated in service classes taking repositories via constructor injection.",
+        "implementation_files": [
+          "code/HotelReservation/Services/AuthService.cs",
+          "code/HotelReservation/Services/AvailabilityService.cs",
+          "code/HotelReservation/Services/BillingService.cs",
+          "code/HotelReservation/Services/BusinessDateService.cs",
+          "code/HotelReservation/Services/CanonicalValidators.cs",
+          "code/HotelReservation/Services/CheckInService.cs",
+          "code/HotelReservation/Services/FrontDeskWorkflowFacade.cs",
+          "code/HotelReservation/Services/MasterDataService.cs",
+          "code/HotelReservation/Services/OperationAuditLog.cs",
+          "code/HotelReservation/Services/PricingEngine.cs",
+          "code/HotelReservation/Services/ReservationService.cs",
+          "code/HotelReservation/Services/ReservationStateMachine.cs"
+        ]
+      },
+      {
+        "pattern_name": "Facade / Composition Root",
+        "pattern_type": "Structural",
+        "description": "HotelApp wires the DbContext, repositories and services and exposes them to controllers through App.*; FrontDeskWorkflowFacade coordinates the front-desk workflow across services.",
+        "implementation_files": [
+          "code/HotelReservation/HotelApp.cs",
+          "code/HotelReservation/Services/FrontDeskWorkflowFacade.cs"
+        ]
+      },
+      {
+        "pattern_name": "State Machine",
+        "pattern_type": "Behavioral",
+        "description": "ReservationStateMachine enforces BookingStatus transitions (PENDING->CONFIRMED->CHECKED_IN->CHECKED_OUT, cancel from PENDING/CONFIRMED) and throws InvalidStateException otherwise.",
+        "implementation_files": [
+          "code/HotelReservation/Services/ReservationStateMachine.cs"
+        ]
+      },
+      {
+        "pattern_name": "Filter / Interceptor",
+        "pattern_type": "Cross-cutting",
+        "description": "LoginGateFilter enforces authentication and role-based URL access; CurrentUserFilter populates ViewBag; DeskExceptionFilter maps domain exceptions to user messages; all registered in FilterConfig.",
+        "implementation_files": [
+          "code/HotelReservation/Web/DeskExceptionFilter.cs",
+          "code/HotelReservation/Web/LoginGateFilter.cs"
+        ]
+      },
+      {
+        "pattern_name": "Guard / Validator Utility",
+        "pattern_type": "Validation",
+        "description": "CanonicalValidators centralizes validation and date-math rules (stay dates, overlap, money, discount, email, capacity, payment method).",
+        "implementation_files": [
+          "code/HotelReservation/Services/CanonicalValidators.cs"
+        ]
+      },
+      {
+        "pattern_name": "Nested Transaction Helper",
+        "pattern_type": "Data Access",
+        "description": "LocalTx starts a database transaction only when no ambient transaction exists and commits accordingly.",
+        "implementation_files": [
+          "code/HotelReservation/Services/BillingService.cs",
+          "code/HotelReservation/Services/CheckInService.cs",
+          "code/HotelReservation/Services/ReservationService.cs"
+        ]
+      },
+      {
+        "pattern_name": "Audit Log",
+        "pattern_type": "Cross-cutting",
+        "description": "OperationAuditLog records lifecycle events such as availability checks, pricing, reservation creation, check-in/out and payments.",
+        "implementation_files": [
+          "code/HotelReservation/Services/OperationAuditLog.cs"
+        ]
+      },
+      {
+        "pattern_name": "Domain Exception",
+        "pattern_type": "Error Handling",
+        "description": "ValidationException (HTTP 400) and InvalidStateException (HTTP 409 in the API) separate input errors from lifecycle errors.",
+        "implementation_files": [
+          "code/HotelReservation/Exception/InvalidStateException.cs",
+          "code/HotelReservation/Exception/ValidationException.cs"
+        ]
+      }
+    ],
+    "pattern_coverage": "High: backend code follows the controller -> service -> repository -> entity layering, with constructor-injected repositories and centralized validation.",
+    "pattern_consistency": 7
+  },
+  "technology_stack": {
+    "languages": [
+      {
+        "language": "C#",
+        "language_type": "backend",
+        "file_count": 339,
+        "percentage": 98.26
+      },
+      {
+        "language": "EXTERNAL",
+        "language_type": "backend",
+        "file_count": 6,
+        "percentage": 1.74
+      }
+    ],
+    "frameworks": [
+      "ASP.NET MVC (.NET Framework) with attribute routing and a custom Razor view engine",
+      "Entity Framework 6 (DbContext, DbModelBuilder, Database.SqlQuery)",
+      "Newtonsoft.Json (camelCase JSON serialization for the API)",
+      "Microsoft SQL Server (SqlConnection; connection string from HOTEL_DB env var or HotelDbContext config)",
+      "NUnit-style unit tests (HotelReservation.Tests)",
+      "Server-side PDF generation (InvoicePdfGenerator, in-memory streams)",
+      "SHA-256 password hashing (AuthService)"
+    ],
+    "integration_points": [
+      "Microsoft SQL Server via Entity Framework 6 HotelDbContext (entities: User, Guest, RoomType, Room, RatePlan, SeasonalRate, Reservation, Invoice, InvoiceLineItem, Payment)",
+      "SchemaBootstrap: creates the database and applies schema/seed SQL scripts at application start",
+      "HOTEL_DB environment variable / HotelDbContext connection setting",
+      "Inbound HTTP: MVC screens and JSON API (40 routes)",
+      "ASP.NET session storing the authenticated user",
+      "Configured business time zone (BusinessDateService)"
+    ],
+    "technology_cohesion": 8
+  },
+  "component_architecture": {
+    "components": [
+      {
+        "name": "HotelApp",
+        "type": "facade",
+        "responsibility": "Composition root that wires the DbContext, repositories and services; exposes them to controllers as App.*.",
+        "dependencies": [
+          "HotelDbContext",
+          "All repositories",
+          "All services"
+        ],
+        "interfaces": [
+          "App.Auth",
+          "App.Availability",
+          "App.Pricing",
+          "App.ReservationsSvc",
+          "App.CheckIn",
+          "App.Billing",
+          "App.MasterData"
+        ]
+      },
+      {
+        "name": "HotelController",
+        "type": "controller",
+        "responsibility": "Shared MVC base controller: access to HotelApp, current user, form parsing helpers.",
+        "dependencies": [
+          "HotelApp"
+        ],
+        "interfaces": [
+          "Base controller"
+        ]
+      },
+      {
+        "name": "HotelApiController",
+        "type": "api",
+        "responsibility": "JSON API for availability, pricing, reservation lifecycle and payments with 400/409 error mapping.",
+        "dependencies": [
+          "HotelController",
+          "AvailabilityService",
+          "PricingEngine",
+          "ReservationService",
+          "CheckInService",
+          "BillingService"
+        ],
+        "interfaces": [
+          "/api/availability",
+          "/api/price",
+          "/api/reservations",
+          "/api/invoices/{id}/payments"
+        ]
+      },
+      {
+        "name": "FrontDeskController",
+        "type": "controller",
+        "responsibility": "Front-desk web workflow: availability and quotes, reservations, check-in/out, invoices, payments, PDF/print.",
+        "dependencies": [
+          "HotelController",
+          "AvailabilityService",
+          "PricingEngine",
+          "ReservationService",
+          "CheckInService",
+          "BillingService",
+          "InvoicePdfGenerator"
+        ],
+        "interfaces": [
+          "/availability",
+          "/reservations",
+          "/invoices"
+        ]
+      },
+      {
+        "name": "AdminController",
+        "type": "controller",
+        "responsibility": "Admin maintenance of room types, rooms, rate plans, seasonal rates and guests.",
+        "dependencies": [
+          "HotelController",
+          "MasterDataService"
+        ],
+        "interfaces": [
+          "/admin/*"
+        ]
+      },
+      {
+        "name": "UserAdminController",
+        "type": "controller",
+        "responsibility": "Admin listing and create/update of users, roles and active status.",
+        "dependencies": [
+          "HotelController",
+          "AuthService",
+          "UserRepository"
+        ],
+        "interfaces": [
+          "/admin/users"
+        ]
+      },
+      {
+        "name": "LoginController",
+        "type": "controller",
+        "responsibility": "Login form, credential authentication, session establishment and logout.",
+        "dependencies": [
+          "HotelController",
+          "AuthService"
+        ],
+        "interfaces": [
+          "/login",
+          "/logout"
+        ]
+      },
+      {
+        "name": "HomeController",
+        "type": "controller",
+        "responsibility": "Landing page with role-specific dashboard routing, error and forbidden pages.",
+        "dependencies": [
+          "HotelController",
+          "MasterDataService"
+        ],
+        "interfaces": [
+          "/error",
+          "/forbidden"
+        ]
+      },
+      {
+        "name": "InvoiceListController",
+        "type": "controller",
+        "responsibility": "Invoice listing with remaining balance per invoice.",
+        "dependencies": [
+          "HotelController",
+          "BillingService"
+        ],
+        "interfaces": [
+          "/invoices"
+        ]
+      },
+      {
+        "name": "HelpController",
+        "type": "controller",
+        "responsibility": "Help/ops page.",
+        "dependencies": [
+          "HotelController"
+        ],
+        "interfaces": [
+          "/help"
+        ]
+      },
+      {
+        "name": "LoginGateFilter",
+        "type": "filter",
+        "responsibility": "Authentication and role-based URL authorization.",
+        "dependencies": [
+          "User",
+          "UserRole"
+        ],
+        "interfaces": [
+          "Global MVC filter"
+        ]
+      },
+      {
+        "name": "CurrentUserFilter",
+        "type": "filter",
+        "responsibility": "Copies current user and flash messages into ViewBag.",
+        "dependencies": [
+          "User"
+        ],
+        "interfaces": [
+          "Global MVC filter"
+        ]
+      },
+      {
+        "name": "DeskExceptionFilter",
+        "type": "filter",
+        "responsibility": "Maps ValidationException and InvalidStateException to user-facing messages.",
+        "dependencies": [
+          "ValidationException",
+          "InvalidStateException"
+        ],
+        "interfaces": [
+          "Global MVC filter"
+        ]
+      },
+      {
+        "name": "AvailabilityService",
+        "type": "service",
+        "responsibility": "Finds rooms of a type that are free for a date range and audits the result.",
+        "dependencies": [
+          "RoomRepository",
+          "ReservationRepository",
+          "CanonicalValidators",
+          "OperationAuditLog"
+        ],
+        "interfaces": [
+          "CheckAvailability"
+        ]
+      },
+      {
+        "name": "PricingEngine",
+        "type": "service",
+        "responsibility": "Computes stay price with seasonal multipliers, rate-plan discounts and tax.",
+        "dependencies": [
+          "RoomTypeRepository",
+          "RatePlanRepository",
+          "SeasonalRateRepository",
+          "OperationAuditLog"
+        ],
+        "interfaces": [
+          "CalculateReservationPrice"
+        ]
+      },
+      {
+        "name": "ReservationService",
+        "type": "service",
+        "responsibility": "Creates, confirms and cancels reservations; prevents double-booking.",
+        "dependencies": [
+          "ReservationRepository",
+          "RoomRepository",
+          "ReservationStateMachine",
+          "AvailabilityService",
+          "PricingEngine",
+          "LocalTx",
+          "OperationAuditLog"
+        ],
+        "interfaces": [
+          "CreateReservation",
+          "ConfirmReservation",
+          "CancelReservation"
+        ]
+      },
+      {
+        "name": "CheckInService",
+        "type": "service",
+        "responsibility": "Check-in and check-out orchestration: room occupancy, invoice generation, audit.",
+        "dependencies": [
+          "ReservationStateMachine",
+          "BillingService",
+          "BusinessDateService",
+          "LocalTx",
+          "OperationAuditLog"
+        ],
+        "interfaces": [
+          "ProcessCheckIn",
+          "ProcessCheckOut"
+        ]
+      },
+      {
+        "name": "BillingService",
+        "type": "service",
+        "responsibility": "Generates UNPAID invoices and records payments (PARTIALLY_PAID / PAID).",
+        "dependencies": [
+          "InvoiceRepository",
+          "PaymentRepository",
+          "ReservationRepository",
+          "PricingEngine",
+          "BusinessDateService",
+          "LocalTx",
+          "OperationAuditLog"
+        ],
+        "interfaces": [
+          "GenerateInvoice",
+          "RecordPayment"
+        ]
+      },
+      {
+        "name": "MasterDataService",
+        "type": "service",
+        "responsibility": "Validated CRUD for room types, rooms, rate plans, seasonal rates and guests.",
+        "dependencies": [
+          "RoomTypeRepository",
+          "RoomRepository",
+          "RatePlanRepository",
+          "SeasonalRateRepository",
+          "GuestRepository",
+          "CanonicalValidators"
+        ],
+        "interfaces": [
+          "Master-data save/list operations"
+        ]
+      },
+      {
+        "name": "AuthService",
+        "type": "service",
+        "responsibility": "Username/password login (SHA-256 hashed) returning a sanitized user.",
+        "dependencies": [
+          "UserRepository"
+        ],
+        "interfaces": [
+          "Login",
+          "HashPassword"
+        ]
+      },
+      {
+        "name": "FrontDeskWorkflowFacade",
+        "type": "facade",
+        "responsibility": "Coordinates availability, pricing, reservation, check-in/out, billing and invoice lookup.",
+        "dependencies": [
+          "AvailabilityService",
+          "PricingEngine",
+          "ReservationService",
+          "CheckInService",
+          "BillingService",
+          "InvoiceRepository"
+        ],
+        "interfaces": [
+          "Front-desk workflow"
+        ]
+      },
+      {
+        "name": "ReservationStateMachine",
+        "type": "service",
+        "responsibility": "Guards BookingStatus transitions and active-for-overlap classification.",
+        "dependencies": [
+          "InvalidStateException"
+        ],
+        "interfaces": [
+          "Confirm",
+          "Cancel",
+          "CheckIn",
+          "CheckOut",
+          "IsActiveOverlapStatus"
+        ]
+      },
+      {
+        "name": "CanonicalValidators",
+        "type": "utility",
+        "responsibility": "Central validation and date-calculation rules.",
+        "dependencies": [
+          "ValidationException"
+        ],
+        "interfaces": [
+          "RequireStayDates",
+          "ReservationOverlap",
+          "Nights",
+          "RequireEmail",
+          "RequirePositiveAmount"
+        ]
+      },
+      {
+        "name": "BusinessDateService",
+        "type": "service",
+        "responsibility": "Hotel business date from UTC in the configured business time zone.",
+        "dependencies": [
+          "TimeZoneInfo"
+        ],
+        "interfaces": [
+          "Business date"
+        ]
+      },
+      {
+        "name": "OperationAuditLog",
+        "type": "service",
+        "responsibility": "Centralized audit log of reservation lifecycle events.",
+        "dependencies": [],
+        "interfaces": [
+          "Audit logging"
+        ]
+      },
+      {
+        "name": "Repositories (10)",
+        "type": "repository",
+        "responsibility": "Room, RoomType, RatePlan, SeasonalRate, Guest, User, Reservation, Invoice, InvoiceLineItem and Payment data access over HotelDbContext.",
+        "dependencies": [
+          "HotelDbContext",
+          "StatusCodec",
+          "Domain entities"
+        ],
+        "interfaces": [
+          "Find/List/Save"
+        ]
+      },
+      {
+        "name": "HotelDbContext",
+        "type": "data",
+        "responsibility": "EF6 context mapping the domain entities; connection from ConnectionSettings.",
+        "dependencies": [
+          "ConnectionSettings"
+        ],
+        "interfaces": [
+          "Entity sets"
+        ]
+      },
+      {
+        "name": "SchemaBootstrap",
+        "type": "data",
+        "responsibility": "Creates database if missing and applies schema and seed scripts at start-up.",
+        "dependencies": [
+          "ConnectionSettings"
+        ],
+        "interfaces": [
+          "EnsureCreatedAndSeeded"
+        ]
+      },
+      {
+        "name": "Domain Model",
+        "type": "model",
+        "responsibility": "Guest, Room, RoomType, RatePlan, SeasonalRate, Reservation, Invoice, InvoiceLineItem, Payment, User, PricingBreakdown, StatusCodec.",
+        "dependencies": [],
+        "interfaces": [
+          "Entities and enums"
+        ]
+      },
+      {
+        "name": "InvoicePdfGenerator",
+        "type": "utility",
+        "responsibility": "Generates the branded A4 guest folio PDF.",
+        "dependencies": [
+          "Invoice",
+          "InvoiceLineItem",
+          "Payment"
+        ],
+        "interfaces": [
+          "Generate"
+        ]
+      },
+      {
+        "name": "MvcApplication / RouteConfig / FilterConfig",
+        "type": "configuration",
+        "responsibility": "Application start-up: routes (attribute routing), global filters, view engine, schema bootstrap.",
+        "dependencies": [
+          "SchemaBootstrap",
+          "FilterConfig",
+          "RouteConfig"
+        ],
+        "interfaces": [
+          "Application start"
+        ]
+      }
+    ],
+    "coupling_analysis": "The MCM holds 340 CALLS, 241 REFERENCE_TYPE, 115 USES, 13 EXTENDS and 2 IMPLEMENTS edges; collapsed to class level this gives roughly 170 distinct class-to-class dependencies. Controllers inherit HotelController and reach services through the HotelApp facade, which keeps them loosely coupled to concrete repositories. Services depend on repositories and shared utilities (LocalTx, OperationAuditLog, CanonicalValidators, ReservationStateMachine); repositories depend only on their entity and StatusCodec. Coupling hot spots are HotelApp (fan-out to everything), ReservationRepository (used by most services and controllers) and the shared Domain model. A few cross-layer edges in the call graph (service -> controller) are name-resolution artifacts rather than real dependencies.",
+    "cohesion_score": 7
+  },
+  "business_domain": {
+    "domains": [
+      {
+        "domain_name": "Reservation Management",
+        "subdomains": [
+          "Availability",
+          "Booking lifecycle",
+          "Stay validation"
+        ],
+        "business_capabilities": [
+          "Check room availability for a date range",
+          "Create PENDING reservations with double-booking prevention",
+          "Confirm and cancel reservations",
+          "Enforce reservation state transitions"
+        ],
+        "components": [
+          "AvailabilityService",
+          "ReservationService",
+          "ReservationStateMachine",
+          "ReservationRepository",
+          "Reservation"
+        ]
+      },
+      {
+        "domain_name": "Pricing and Rates",
+        "subdomains": [
+          "Rate plans",
+          "Seasonal rates"
+        ],
+        "business_capabilities": [
+          "Quote stay price per night with seasonal multipliers and rate-plan discounts",
+          "Tax and rounding"
+        ],
+        "components": [
+          "PricingEngine",
+          "RatePlanRepository",
+          "SeasonalRateRepository",
+          "PricingBreakdown",
+          "RatePlan",
+          "SeasonalRate"
+        ]
+      },
+      {
+        "domain_name": "Front Desk Operations",
+        "subdomains": [
+          "Check-in",
+          "Check-out"
+        ],
+        "business_capabilities": [
+          "Check in a confirmed reservation and occupy the room",
+          "Check out, release the room and generate the final invoice"
+        ],
+        "components": [
+          "CheckInService",
+          "FrontDeskWorkflowFacade",
+          "FrontDeskController",
+          "HotelApiController"
+        ]
+      },
+      {
+        "domain_name": "Billing and Invoicing",
+        "subdomains": [
+          "Invoices",
+          "Payments",
+          "Folio PDF"
+        ],
+        "business_capabilities": [
+          "Generate invoice with line items and tax",
+          "Record payments and update PAID / PARTIALLY_PAID status",
+          "Print or download PDF folio"
+        ],
+        "components": [
+          "BillingService",
+          "InvoiceRepository",
+          "PaymentRepository",
+          "InvoicePdfGenerator",
+          "InvoiceListController",
+          "Invoice",
+          "Payment"
+        ]
+      },
+      {
+        "domain_name": "Master Data",
+        "subdomains": [
+          "Room types",
+          "Rooms",
+          "Guests"
+        ],
+        "business_capabilities": [
+          "Maintain room types, rooms, rate plans, seasonal rates and guests"
+        ],
+        "components": [
+          "MasterDataService",
+          "AdminController",
+          "RoomRepository",
+          "RoomTypeRepository",
+          "GuestRepository",
+          "Room",
+          "RoomType",
+          "Guest"
+        ]
+      },
+      {
+        "domain_name": "Identity and Access",
+        "subdomains": [
+          "Authentication",
+          "Role-based authorization",
+          "User administration"
+        ],
+        "business_capabilities": [
+          "Login/logout with hashed passwords",
+          "Role-based URL access",
+          "Create and update users and roles"
+        ],
+        "components": [
+          "AuthService",
+          "LoginController",
+          "LoginGateFilter",
+          "CurrentUserFilter",
+          "UserAdminController",
+          "UserRepository",
+          "User"
+        ]
+      },
+      {
+        "domain_name": "Cross-cutting Services",
+        "subdomains": [
+          "Validation",
+          "Audit",
+          "Business date",
+          "Transactions"
+        ],
+        "business_capabilities": [
+          "Canonical validation rules",
+          "Audit of reservation lifecycle events",
+          "Business date in hotel time zone",
+          "Nested transaction handling"
+        ],
+        "components": [
+          "CanonicalValidators",
+          "OperationAuditLog",
+          "BusinessDateService",
+          "LocalTx",
+          "DeskExceptionFilter"
+        ]
+      }
+    ],
+    "business_rules": [
+      "A stay requires check-in and check-out dates, and check-out must be strictly after check-in (calendar-date comparison).",
+      "Date ranges overlap per the locked formula; a check-out on the same day as a new check-in is not a conflict.",
+      "Only active booking statuses (PENDING, CONFIRMED, CHECKED_IN) count for overlap and availability checks.",
+      "Rooms in maintenance are excluded from availability.",
+      "New reservations start as PENDING; confirm only from PENDING; cancel only from PENDING or CONFIRMED; check-in only from CONFIRMED; check-out only from CHECKED_IN.",
+      "Check-in is permitted only when the room is available; check-out sets the room to AVAILABLE and generates the invoice.",
+      "Invoices are generated only for checked-in or checked-out reservations and only once per reservation; new invoices are UNPAID.",
+      "A payment must be positive, may not exceed the remaining balance, and moves the invoice to PARTIALLY_PAID or PAID; payment method defaults to CASH.",
+      "Nightly price applies seasonal rate multipliers and rate-plan discounts; discount percent must be within 0-100; money values must be non-negative.",
+      "Capacity must be at least 1; guest email must be present with a plausible format.",
+      "Login rejects empty credentials, unknown or inactive users and wrong passwords; passwords are SHA-256 hashed.",
+      "Unauthenticated users are redirected to /login; users lacking the role for a path are redirected to /forbidden; login, logout, error and static paths are public.",
+      "Validation failures map to HTTP 400 and invalid-state failures to HTTP 409 in the JSON API."
+    ],
+    "domain_boundaries": [
+      "Reservation Management owns reservation status and overlap rules; Billing consumes reservations only after check-in.",
+      "Pricing is read-only over room types, rate plans and seasonal rates and is invoked by reservation and billing flows.",
+      "Master Data is administered only through AdminController and MasterDataService.",
+      "Identity and Access is isolated in AuthService and the global filters; other flows rely on the current user in session.",
+      "All domains share a single SQL Server database and one HotelDbContext per HotelApp (no separate bounded-context data stores).",
+      "The JSON API (HotelApiController) and MVC front desk (FrontDeskController) are two presentation boundaries over the same services."
+    ]
+  },
+  "application_mindmap": {
+    "mindmap": "mindmap\n  root((Hotel Reservation System))\n    Presentation\n      FrontDeskController\n      AdminController\n      UserAdminController\n      LoginController\n      HotelApiController\n      InvoiceListController\n      Global Filters\n    Business Services\n      AvailabilityService\n      PricingEngine\n      ReservationService\n      CheckInService\n      BillingService\n      MasterDataService\n      AuthService\n      ReservationStateMachine\n    Data Access\n      Repositories\n      HotelDbContext\n      SchemaBootstrap\n    Domain Model\n      Reservation\n      Room and RoomType\n      RatePlan and SeasonalRate\n      Guest\n      Invoice and Payment\n      User\n    Cross-cutting\n      CanonicalValidators\n      OperationAuditLog\n      BusinessDateService\n      InvoicePdfGenerator",
+    "structure": {
+      "major_components": [
+        {
+          "name": "Presentation (MVC + API)",
+          "sub_components": [
+            "FrontDeskController",
+            "AdminController",
+            "UserAdminController",
+            "LoginController",
+            "HomeController",
+            "HelpController",
+            "InvoiceListController",
+            "HotelApiController",
+            "LoginGateFilter",
+            "CurrentUserFilter",
+            "DeskExceptionFilter"
+          ],
+          "files": [
+            "code/HotelReservation/Controllers/AdminController.cs",
+            "code/HotelReservation/Controllers/FrontDeskController.cs",
+            "code/HotelReservation/Controllers/HelpController.cs",
+            "code/HotelReservation/Controllers/HomeController.cs",
+            "code/HotelReservation/Controllers/HotelApiController.cs",
+            "code/HotelReservation/Controllers/HotelController.cs",
+            "code/HotelReservation/Controllers/InvoiceListController.cs",
+            "code/HotelReservation/Controllers/LoginController.cs",
+            "code/HotelReservation/Controllers/UserAdminController.cs",
+            "code/HotelReservation/Web/DeskExceptionFilter.cs",
+            "code/HotelReservation/Web/LoginGateFilter.cs"
+          ],
+          "business_function": "Serve staff screens and JSON API for hotel operations"
+        },
+        {
+          "name": "Reservation and Availability",
+          "sub_components": [
+            "AvailabilityService",
+            "ReservationService",
+            "ReservationStateMachine",
+            "ReservationRepository"
+          ],
+          "files": [
+            "code/HotelReservation.Tests/ReservationStateMachineTest.cs",
+            "code/HotelReservation/Domain/Reservation.cs",
+            "code/HotelReservation/Repositories/BookingRepositories.cs",
+            "code/HotelReservation/Services/AvailabilityService.cs",
+            "code/HotelReservation/Services/ReservationService.cs",
+            "code/HotelReservation/Services/ReservationStateMachine.cs"
+          ],
+          "business_function": "Search rooms, book, confirm and cancel reservations"
+        },
+        {
+          "name": "Pricing",
+          "sub_components": [
+            "PricingEngine",
+            "RatePlanRepository",
+            "SeasonalRateRepository"
+          ],
+          "files": [
+            "code/HotelReservation/Domain/PricingBreakdown.cs",
+            "code/HotelReservation/Domain/RatePlan.cs",
+            "code/HotelReservation/Domain/SeasonalRate.cs",
+            "code/HotelReservation/Repositories/MasterRepositories.cs",
+            "code/HotelReservation/Services/PricingEngine.cs"
+          ],
+          "business_function": "Quote stay prices"
+        },
+        {
+          "name": "Front Desk Check-in/out",
+          "sub_components": [
+            "CheckInService",
+            "FrontDeskWorkflowFacade"
+          ],
+          "files": [
+            "code/HotelReservation/Services/CheckInService.cs",
+            "code/HotelReservation/Services/FrontDeskWorkflowFacade.cs"
+          ],
+          "business_function": "Guest arrival and departure"
+        },
+        {
+          "name": "Billing and Invoices",
+          "sub_components": [
+            "BillingService",
+            "InvoiceRepository",
+            "PaymentRepository",
+            "InvoicePdfGenerator"
+          ],
+          "files": [
+            "code/HotelReservation/Domain/Invoice.cs",
+            "code/HotelReservation/Domain/InvoiceLineItem.cs",
+            "code/HotelReservation/Domain/Payment.cs",
+            "code/HotelReservation/Pdf/InvoicePdfGenerator.cs",
+            "code/HotelReservation/Repositories/BookingRepositories.cs",
+            "code/HotelReservation/Services/BillingService.cs"
+          ],
+          "business_function": "Invoice generation, payments and folio PDFs"
+        },
+        {
+          "name": "Master Data",
+          "sub_components": [
+            "MasterDataService",
+            "Room, RoomType and Guest repositories"
+          ],
+          "files": [
+            "code/HotelReservation/Domain/Guest.cs",
+            "code/HotelReservation/Domain/Room.cs",
+            "code/HotelReservation/Domain/RoomType.cs",
+            "code/HotelReservation/Repositories/MasterRepositories.cs",
+            "code/HotelReservation/Services/MasterDataService.cs"
+          ],
+          "business_function": "Maintain hotel reference data"
+        },
+        {
+          "name": "Identity and Access",
+          "sub_components": [
+            "AuthService",
+            "UserRepository",
+            "LoginGateFilter"
+          ],
+          "files": [
+            "code/HotelReservation.Tests/AuthServiceTest.cs",
+            "code/HotelReservation/Domain/User.cs",
+            "code/HotelReservation/Services/AuthService.cs",
+            "code/HotelReservation/Web/LoginGateFilter.cs"
+          ],
+          "business_function": "Authentication and role-based access"
+        },
+        {
+          "name": "Persistence",
+          "sub_components": [
+            "HotelDbContext",
+            "ConnectionSettings",
+            "SchemaBootstrap"
+          ],
+          "files": [
+            "code/HotelReservation/Data/ConnectionSettings.cs",
+            "code/HotelReservation/Data/HotelDbContext.cs",
+            "code/HotelReservation/Data/SchemaBootstrap.cs"
+          ],
+          "business_function": "EF6 context, connection and schema bootstrap"
+        },
+        {
+          "name": "Cross-cutting Utilities",
+          "sub_components": [
+            "CanonicalValidators",
+            "OperationAuditLog",
+            "BusinessDateService",
+            "LocalTx",
+            "StatusCodec",
+            "ValidationException",
+            "InvalidStateException"
+          ],
+          "files": [
+            "code/HotelReservation.Tests/CanonicalValidatorsTest.cs",
+            "code/HotelReservation/Domain/StatusCodec.cs",
+            "code/HotelReservation/Exception/InvalidStateException.cs",
+            "code/HotelReservation/Exception/ValidationException.cs",
+            "code/HotelReservation/Services/BusinessDateService.cs",
+            "code/HotelReservation/Services/CanonicalValidators.cs",
+            "code/HotelReservation/Services/OperationAuditLog.cs"
+          ],
+          "business_function": "Validation, audit, business date and error types"
+        },
+        {
+          "name": "Application Bootstrap",
+          "sub_components": [
+            "MvcApplication",
+            "RouteConfig",
+            "FilterConfig",
+            "HotelApp"
+          ],
+          "files": [
+            "code/HotelReservation/App_Start/RouteConfig.cs",
+            "code/HotelReservation/Global.asax.cs",
+            "code/HotelReservation/HotelApp.cs"
+          ],
+          "business_function": "Start-up, routing, filter registration and composition root"
+        },
+        {
+          "name": "Tests",
+          "sub_components": [
+            "AuthMvcTest",
+            "AuthServiceTest",
+            "CanonicalValidatorsTest",
+            "CanonicalWorkflowTest",
+            "LoginInterceptorTest",
+            "ReservationStateMachineTest",
+            "TestHarness"
+          ],
+          "files": [
+            "code/HotelReservation.Tests/AuthMvcTest.cs",
+            "code/HotelReservation.Tests/AuthServiceTest.cs",
+            "code/HotelReservation.Tests/CanonicalValidatorsTest.cs",
+            "code/HotelReservation.Tests/CanonicalWorkflowTest.cs",
+            "code/HotelReservation.Tests/LoginInterceptorTest.cs",
+            "code/HotelReservation.Tests/ReservationStateMachineTest.cs",
+            "code/HotelReservation.Tests/TestHarness.cs"
+          ],
+          "business_function": "Automated verification of auth, validation, state machine and workflow"
+        }
+      ]
+    }
+  },
+  "business_use_cases": [
+    {
+      "use_case_name": "Check Room Availability",
+      "description": "Staff check which rooms of a room type are free for a stay.",
+      "involved_components": [
+        "FrontDeskController",
+        "AvailabilityService",
+        "RoomRepository",
+        "ReservationRepository"
+      ],
+      "business_value": "Prevents overbooking and speeds quoting",
+      "user_journey": [
+        "Open /availability",
+        "Select room type and dates",
+        "System validates stay dates",
+        "System lists available rooms (excluding maintenance and overlapping bookings)"
+      ]
+    },
+    {
+      "use_case_name": "Quote Stay Price",
+      "description": "Compute total price for a room type, rate plan and dates.",
+      "involved_components": [
+        "PricingEngine",
+        "RatePlanRepository",
+        "SeasonalRateRepository",
+        "HotelApiController"
+      ],
+      "business_value": "Transparent pricing with seasonal and discount rules",
+      "user_journey": [
+        "Choose room type, rate plan, dates",
+        "Request quote (GET /api/price or front-desk screen)",
+        "System applies seasonal multipliers, discounts and tax",
+        "Breakdown returned"
+      ]
+    },
+    {
+      "use_case_name": "Create and Confirm Reservation",
+      "description": "Book a room for a guest and confirm it.",
+      "involved_components": [
+        "FrontDeskController",
+        "ReservationService",
+        "ReservationStateMachine",
+        "PricingEngine"
+      ],
+      "business_value": "Captures revenue and secures inventory",
+      "user_journey": [
+        "Select guest, room, rate plan, dates",
+        "POST /reservations",
+        "System checks overlaps and creates PENDING booking",
+        "Staff confirms (PENDING -> CONFIRMED)"
+      ]
+    },
+    {
+      "use_case_name": "Cancel Reservation",
+      "description": "Cancel a pending or confirmed booking.",
+      "involved_components": [
+        "FrontDeskController",
+        "ReservationService",
+        "ReservationStateMachine"
+      ],
+      "business_value": "Releases inventory and keeps data accurate",
+      "user_journey": [
+        "Open reservation",
+        "POST cancel",
+        "State machine validates PENDING/CONFIRMED",
+        "Status set to CANCELLED"
+      ]
+    },
+    {
+      "use_case_name": "Guest Check-in",
+      "description": "Check a confirmed reservation in and occupy the room.",
+      "involved_components": [
+        "CheckInService",
+        "ReservationStateMachine",
+        "RoomRepository",
+        "OperationAuditLog"
+      ],
+      "business_value": "Controls room occupancy",
+      "user_journey": [
+        "Open reservation",
+        "POST check-in",
+        "System verifies status and room availability",
+        "Room set occupied, audit entry written"
+      ]
+    },
+    {
+      "use_case_name": "Guest Check-out and Invoicing",
+      "description": "Check out, release room and generate the invoice.",
+      "involved_components": [
+        "CheckInService",
+        "BillingService",
+        "InvoiceRepository"
+      ],
+      "business_value": "Closes the stay and triggers billing",
+      "user_journey": [
+        "POST check-out",
+        "Status CHECKED_OUT, room AVAILABLE",
+        "Invoice generated with line items and tax",
+        "Audit entry committed in one transaction"
+      ]
+    },
+    {
+      "use_case_name": "Record Payment",
+      "description": "Record a payment against an invoice.",
+      "involved_components": [
+        "BillingService",
+        "PaymentRepository",
+        "FrontDeskController",
+        "HotelApiController"
+      ],
+      "business_value": "Tracks receivables and settlement",
+      "user_journey": [
+        "Open invoice",
+        "POST payment with amount and method",
+        "System validates amount vs balance",
+        "Invoice becomes PARTIALLY_PAID or PAID"
+      ]
+    },
+    {
+      "use_case_name": "Print Invoice Folio",
+      "description": "View, print or download the invoice PDF.",
+      "involved_components": [
+        "InvoicePdfGenerator",
+        "FrontDeskController",
+        "InvoiceListController"
+      ],
+      "business_value": "Guest-ready documentation",
+      "user_journey": [
+        "Open /invoices",
+        "Select invoice",
+        "Request print or PDF",
+        "A4 folio returned"
+      ]
+    },
+    {
+      "use_case_name": "Maintain Master Data",
+      "description": "Admins maintain room types, rooms, rate plans, seasonal rates and guests.",
+      "involved_components": [
+        "AdminController",
+        "MasterDataService",
+        "CanonicalValidators"
+      ],
+      "business_value": "Keeps pricing and inventory configuration current",
+      "user_journey": [
+        "Open /admin pages",
+        "Submit form",
+        "System validates input",
+        "Entity saved and success message shown"
+      ]
+    },
+    {
+      "use_case_name": "Manage Users and Roles",
+      "description": "Admins create or update staff accounts and roles.",
+      "involved_components": [
+        "UserAdminController",
+        "AuthService",
+        "UserRepository"
+      ],
+      "business_value": "Controls system access",
+      "user_journey": [
+        "Open /admin/users",
+        "Create or edit user with role and active flag",
+        "System persists user"
+      ]
+    },
+    {
+      "use_case_name": "Authenticate and Authorize",
+      "description": "Staff log in and are restricted by role.",
+      "involved_components": [
+        "LoginController",
+        "AuthService",
+        "LoginGateFilter",
+        "CurrentUserFilter"
+      ],
+      "business_value": "Secures operations by role",
+      "user_journey": [
+        "Open /login",
+        "Submit credentials",
+        "System verifies hashed password",
+        "Session user stored; filters enforce role access"
+      ]
+    },
+    {
+      "use_case_name": "Integrate via JSON API",
+      "description": "Clients use the /api endpoints for availability, price, reservations and payments.",
+      "involved_components": [
+        "HotelApiController"
+      ],
+      "business_value": "Enables programmatic integration",
+      "user_journey": [
+        "Call /api endpoint",
+        "Service executes",
+        "JSON returned; 400/409 on validation/state errors"
+      ]
+    }
+  ],
+  "flow_diagrams": {
+    "system_architecture": "flowchart TB\n  Browser[Staff Browser] --> MVC[MVC Controllers]\n  Client[API Client] --> API[HotelApiController]\n  MVC --> Filters[Global Filters]\n  API --> Facade[HotelApp facade]\n  MVC --> Facade\n  Facade --> Svc[Services]\n  Svc --> Repo[Repositories]\n  Repo --> Ctx[HotelDbContext EF6]\n  Ctx --> DB[(SQL Server)]\n  Boot[SchemaBootstrap] --> DB\n  Svc --> Audit[OperationAuditLog]\n  Svc --> Val[CanonicalValidators]\n  MVC --> Pdf[InvoicePdfGenerator]",
+    "data_flow": [
+      "flowchart LR\n  Req[HTTP request] --> Ctl[Controller]\n  Ctl --> Svc[Service]\n  Svc --> Val[Validate input]\n  Val --> Repo[Repository]\n  Repo --> Ctx[HotelDbContext]\n  Ctx --> DB[(SQL Server)]\n  DB --> Ctx\n  Ctx --> Repo\n  Repo --> Svc\n  Svc --> Aud[Audit log entry]\n  Svc --> Ctl\n  Ctl --> Resp[View or JSON response]"
+    ],
+    "component_dependencies": "graph TD\n  Controllers --> HotelApp\n  HotelApp --> Services\n  HotelApp --> Repositories\n  Services --> Repositories\n  Services --> ReservationStateMachine\n  Services --> CanonicalValidators\n  Services --> OperationAuditLog\n  Services --> LocalTx\n  Repositories --> HotelDbContext\n  Repositories --> Domain\n  Services --> Domain\n  Controllers --> Filters\n  Controllers --> InvoicePdfGenerator\n  InvoicePdfGenerator --> Domain\n  HotelDbContext --> SQLServer[(SQL Server)]",
+    "business_process": [
+      "flowchart TD\n  A[Check availability] --> B[Quote price]\n  B --> C[Create reservation PENDING]\n  C --> D{Confirm?}\n  D -- yes --> E[CONFIRMED]\n  D -- cancel --> X[CANCELLED]\n  E --> F[Check-in: CHECKED_IN, room occupied]\n  F --> G[Check-out: CHECKED_OUT, room available]\n  G --> H[Generate invoice UNPAID]\n  H --> I[Record payment]\n  I --> J{Balance remaining?}\n  J -- yes --> K[PARTIALLY_PAID]\n  J -- no --> L[PAID]\n  K --> I",
+      "sequenceDiagram\n  participant Staff\n  participant FD as FrontDeskController\n  participant RS as ReservationService\n  participant SM as ReservationStateMachine\n  participant AV as AvailabilityService\n  participant PE as PricingEngine\n  participant DB as Repositories and SQL Server\n  Staff->>FD: POST /reservations\n  FD->>RS: CreateReservation\n  RS->>AV: check overlap\n  AV->>DB: load reservations\n  RS->>PE: price stay\n  RS->>SM: initial state PENDING\n  RS->>DB: save reservation and audit in transaction\n  RS-->>FD: Reservation\n  FD-->>Staff: redirect with success message"
+    ],
+    "integration_flow": [
+      "flowchart LR\n  Client[API client] -->|GET /api/availability| API[HotelApiController]\n  Client -->|GET /api/price| API\n  Client -->|POST /api/reservations| API\n  Client -->|POST lifecycle actions| API\n  Client -->|POST payments| API\n  API --> App[HotelApp services]\n  App --> DB[(SQL Server via EF6)]\n  API -->|JSON with 400 or 409 errors| Client"
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>HotelReservation.Domain</RootNamespace>
+    <AssemblyName>HotelReservation.Domain</AssemblyName>
+    <Description>Domain layer: entities, enums, value objects and domain rules. No framework dependencies.</Description>
+  </PropertyGroup>
+
+  <!-- Domain has no package dependencies by design. -->
+
+  <!-- NEW DOMAIN PROJECT REFERENCES GO HERE -->
+  <!-- NEW DOMAIN PACKAGE REFERENCES GO HERE -->
+
+</Project>

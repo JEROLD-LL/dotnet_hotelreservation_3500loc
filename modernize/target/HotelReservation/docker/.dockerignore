@@ -1,0 +1,47 @@
+# Build output and IDE artifacts
+**/bin
+**/obj
+**/out
+**/artifacts
+**/publish
+**/TestResults
+**/coverage
+**/.vs
+**/.vscode
+**/.idea
+**/*.user
+**/*.suo
+
+# Test projects are not needed inside the runtime image
+tests/
+
+# Documentation and scripts are not part of the image
+docs/
+scripts/
+*.md
+
+# Secrets and local environment (never copy into the image)
+.env
+.env.*
+!.env.example
+secrets/
+**/appsettings.*.local.json
+**/appsettings.Local.json
+**/appsettings.Secrets.json
+**/user-secrets/
+**/*.pfx
+**/*.p12
+**/*.key
+
+# Git and container metadata
+.git/
+.gitignore
+.gitattributes
+.github/
+docker/docker-compose*.yml
+docker/.dockerignore
+**/Dockerfile*
+
+# Logs
+**/*.log
+**/logs/

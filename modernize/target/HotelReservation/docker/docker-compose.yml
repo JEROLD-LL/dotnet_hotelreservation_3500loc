@@ -1,0 +1,59 @@
+# Local development stack: HotelReservation API plus SQL Server 2022 (SQL Server 2019+ compatible).
+# Secrets are read from the environment or a local, git-ignored .env file. None are stored here.
+#   MSSQL_SA_PASSWORD  SQL Server SA password
+#   Jwt__SigningKey    JWT signing key
+# Run from the docker/ folder:  docker compose up -d --build
+
+name: hotelreservation
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: hotelreservation-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:?MSSQL_SA_PASSWORD must be set}"
+      MSSQL_PID: "Developer"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q 'SELECT 1' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+    networks:
+      - hotelreservation-net
+
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: hotelreservation-api:local
+    container_name: hotelreservation-api
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Development"
+      ASPNETCORE_URLS: "http://+:8080"
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=HotelReservation;User Id=sa;Password=${MSSQL_SA_PASSWORD:?MSSQL_SA_PASSWORD must be set};TrustServerCertificate=True;MultipleActiveResultSets=True;Encrypt=True"
+      Jwt__SigningKey: "${Jwt__SigningKey:?Jwt__SigningKey must be set}"
+      Database__ApplySchemaBootstrapOnStartup: "true"
+      Swagger__Enabled: "true"
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+    networks:
+      - hotelreservation-net
+
+volumes:
+  sqlserver-data:
+    driver: local
+
+networks:
+  hotelreservation-net:
+    driver: bridge

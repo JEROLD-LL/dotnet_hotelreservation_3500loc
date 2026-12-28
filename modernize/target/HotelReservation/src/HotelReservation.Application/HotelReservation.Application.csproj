@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>HotelReservation.Application</RootNamespace>
+    <AssemblyName>HotelReservation.Application</AssemblyName>
+    <Description>Application layer: use cases, service contracts, DTOs and validation rules.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HotelReservation.Domain\HotelReservation.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FluentValidation" />
+  </ItemGroup>
+
+  <!-- NEW APPLICATION PROJECT REFERENCES GO HERE -->
+  <!-- NEW APPLICATION PACKAGE REFERENCES GO HERE -->
+
+</Project>

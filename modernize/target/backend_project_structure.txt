@@ -1,0 +1,355 @@
+/HotelReservation (target solution root) - Clean Architecture migration of the .NET Framework 4.x ASP.NET MVC + EF6 "code" monolith to .NET 9 ASP.NET Core Web API
+├── src/                                          Source code for the application (all production projects)
+│   ├── HotelReservation.API/                     PRESENTATION LAYER - ASP.NET Core Web API (replaces legacy MVC controllers, JSON API, global filters, Global.asax bootstrap)
+│   │   ├── Controllers/                         REST controllers (replaces HotelApiController, FrontDeskController, AdminController, UserAdminController, LoginController, HomeController, HelpController, InvoiceListController, HotelController base)
+│   │   │   ├── AuthController.cs                POST /api/auth/login, POST /api/auth/logout (from LoginController; issues JWT Bearer tokens instead of ASP.NET session)
+│   │   │   ├── AvailabilityController.cs        GET /api/availability (from HotelApiController availability and FrontDeskController /availability search)
+│   │   │   ├── PricingController.cs             GET /api/price (price breakdown from HotelApiController and quote from FrontDeskController)
+│   │   │   ├── ReservationsController.cs        GET/POST /api/reservations, POST /api/reservations/{id}/confirm|cancel|check-in|check-out (from HotelApiController and FrontDeskController reservation actions)
+│   │   │   ├── InvoicesController.cs            GET /api/invoices, GET /api/invoices/{id}, GET /api/invoices/{id}/pdf, GET /api/invoices/{id}/print, POST /api/invoices/{id}/payments (from InvoiceListController, FrontDeskController invoice actions, HotelApiController payments)
+│   │   │   ├── RoomTypesController.cs          GET/POST /api/admin/room-types (from AdminController)
+│   │   │   ├── RoomsController.cs               GET/POST /api/admin/rooms (from AdminController, validates room type and status)
+│   │   │   ├── RatePlansController.cs           GET/POST /api/admin/rate-plans (from AdminController)
+│   │   │   ├── SeasonalRatesController.cs       GET/POST /api/admin/seasonal-rates (from AdminController)
+│   │   │   ├── GuestsController.cs              GET/POST /api/admin/guests (from AdminController)
+│   │   │   ├── UsersController.cs               GET/POST /api/admin/users (from UserAdminController, role-restricted)
+│   │   │   ├── SystemController.cs              GET /api/system/help, GET /api/system/error, GET /api/system/forbidden (from HelpController, HomeController error and forbidden pages)
+│   │   │   └── Common/                          Shared controller base classes
+│   │   │       └── ApiControllerBase.cs        Base controller: ISender/service access via DI, consistent ProblemDetails and ApiResponse helpers (replaces HotelController base)
+│   │   ├── Models/                              API contracts (HTTP-facing)
+│   │   │   ├── Requests/                        Inbound request models
+│   │   │   │   ├── LoginRequest.cs              Username and password payload (replaces LoginController form)
+│   │   │   │   ├── AvailabilityRequest.cs       RoomTypeId, CheckInDate, CheckOutDate
+│   │   │   │   ├── PriceQuoteRequest.cs         RoomTypeId, RatePlanId, CheckInDate, CheckOutDate
+│   │   │   │   ├── CreateReservationRequest.cs  Guest, room, rate plan and stay dates (from FrontDesk form)
+│   │   │   │   ├── RecordPaymentRequest.cs      Amount and payment method (CASH default)
+│   │   │   │   ├── SaveRoomTypeRequest.cs       Create/update room type payload
+│   │   │   │   ├── SaveRoomRequest.cs           Create/update room payload
+│   │   │   │   ├── SaveRatePlanRequest.cs       Create/update rate plan payload
+│   │   │   │   ├── SaveSeasonalRateRequest.cs   Create/update seasonal rate payload
+│   │   │   │   ├── SaveGuestRequest.cs          Create/update guest payload
+│   │   │   │   └── SaveUserRequest.cs           Create/update user payload with role and active flag
+│   │   │   ├── Responses/                       Outbound response models
+│   │   │   │   ├── LoginResponse.cs             Access token, expiry, sanitized user info
+│   │   │   │   ├── AvailableRoomResponse.cs    Room list result
+│   │   │   │   ├── PriceBreakdownResponse.cs   Nights, base, seasonal multiplier, discount, tax, total
+│   │   │   │   ├── ReservationResponse.cs      Reservation state and details
+│   │   │   │   ├── InvoiceResponse.cs          Invoice with line items, payments, remaining balance
+│   │   │   │   ├── PaymentResponse.cs          Recorded payment
+│   │   │   │   └── ApiErrorResponse.cs         Standard error body mapped from ProblemDetails
+│   │   │   └── ViewModels/                      Only if server-rendered pages are retained (optional, for legacy Razor pages)
+│   │   │       └── .gitkeep                     Placeholder reserved for view models; remove if no MVC pages are kept
+│   │   ├── Extensions/                          DI and pipeline extension methods
+│   │   │   ├── ServiceCollectionExtensions.cs   Registers Application, Infrastructure, validators and options (replaces HotelApp composition root wiring)
+│   │   │   ├── ApplicationBuilderExtensions.cs  Configures middleware pipeline, auth, Swagger, exception handling, schema bootstrap call
+│   │   │   └── ConfigurationExtensions.cs       Binds options classes from configuration sections
+│   │   ├── Middleware/                          Custom HTTP middleware
+│   │   │   ├── ExceptionHandlingMiddleware.cs   Maps ValidationException to 400 and InvalidStateException to 409 (replaces DeskExceptionFilter)
+│   │   │   ├── RequestLoggingMiddleware.cs      Structured request logging with correlation id
+│   │   │   └── AuditMiddleware.cs               Records audited operations (replaces OperationAuditLog at HTTP boundary)
+│   │   ├── Filters/                             MVC/API action filters
+│   │   │   └── ValidationFilter.cs              Triggers FluentValidation and Data Annotations for request models
+│   │   ├── Authorization/                       Role-based policy definitions (replaces LoginGateFilter role URL checks)
+│   │   │   ├── Roles.cs                         Role constants (Admin, Manager, FrontDesk)
+│   │   │   └── AuthorizationPolicies.cs         Policy names mapped to roles (e.g. FrontDeskOnly, AdminOnly)
+│   │   ├── Configuration/                       Startup configuration for cross-cutting concerns
+│   │   │   ├── AuthConfiguration.cs             JWT Bearer setup via Microsoft.AspNetCore.Authentication.JwtBearer 9.0.5
+│   │   │   ├── CorsConfiguration.cs             CORS policies from options
+│   │   │   ├── SwaggerConfiguration.cs          Swagger/OpenAPI 6.5.0 and Microsoft.AspNetCore.OpenApi 9.0.4 setup
+│   │   │   └── DatabaseBootstrapConfiguration.cs Runs SchemaBootstrap at startup (replaces Global.asax Application_Start)
+│   │   ├── Validators/                          FluentValidation validators for request models (Data Annotations complement these on DTOs)
+│   │   │   ├── AvailabilityRequestValidator.cs  Stay dates present, check-out after check-in
+│   │   │   ├── PriceQuoteRequestValidator.cs    Stay dates and identifiers
+│   │   │   ├── CreateReservationRequestValidator.cs Guest, room, dates and rate plan rules
+│   │   │   ├── RecordPaymentRequestValidator.cs Positive amount, supported method
+│   │   │   ├── SaveRoomTypeRequestValidator.cs  Capacity >= 1
+│   │   │   ├── SaveRoomRequestValidator.cs      Room type and status required
+│   │   │   ├── SaveRatePlanRequestValidator.cs  Discount percent 0-100
+│   │   │   ├── SaveSeasonalRateRequestValidator.cs Date range and multiplier rules
+│   │   │   ├── SaveGuestRequestValidator.cs     Email presence and format
+│   │   │   └── SaveUserRequestValidator.cs      Username, role and password rules
+│   │   ├── Options/                             Strongly typed configuration (Options Pattern)
+│   │   │   ├── JwtOptions.cs                    Issuer, audience, signing key, expiry minutes
+│   │   │   ├── ConnectionStringOptions.cs       SQL Server connection (HOTEL_DB env var fallback to DefaultConnection)
+│   │   │   ├── BusinessTimeZoneOptions.cs       Business time zone identifier
+│   │   │   └── CorsOptions.cs                   Allowed origins
+│   │   ├── Properties/
+│   │   │   └── launchSettings.json              Development launch profiles
+│   │   ├── wwwroot/                             Static assets (only if legacy static pages/PDF assets are served)
+│   │   │   ├── css/                             Stylesheets carried from legacy site (if any)
+│   │   │   ├── js/                              JavaScript files (if any)
+│   │   │   └── lib/                             Client libraries (if any)
+│   │   ├── Program.cs                           Application entry point: DI, options, JWT, Swagger, middleware, routing
+│   │   ├── appsettings.json                     Base configuration (JWT, connection name, business time zone, CORS)
+│   │   ├── appsettings.Development.json         Development overrides (local SQL Server, verbose logging)
+│   │   ├── appsettings.Production.json          Production overrides (no secrets; secrets via environment variables)
+│   │   └── HotelReservation.API.csproj          Project file targeting net9.0 with ASP.NET Core and Swagger packages
+│   │
+│   ├── HotelReservation.Application/            APPLICATION LAYER - Use cases, service contracts, DTOs and validation rules (from legacy Services folder business orchestration)
+│   │   ├── Availability/                        Availability use case
+│   │   │   ├── IAvailabilityService.cs          Contract (from AvailabilityService.CheckAvailability)
+│   │   │   ├── AvailabilityService.cs           Finds rooms of a type free for a date range (excludes maintenance and overlapping active bookings)
+│   │   │   └── AvailabilityQuery.cs             Query model for room type and stay dates
+│   │   ├── Pricing/                             Pricing use case
+│   │   │   ├── IPricingEngine.cs                Contract (from PricingEngine.CalculateReservationPrice)
+│   │   │   ├── PricingEngine.cs                 Nightly price with seasonal multipliers, rate-plan discount, tax and rounding
+│   │   │   └── PriceQuoteQuery.cs               Query model for room type, rate plan and stay dates
+│   │   ├── Reservations/                        Reservation lifecycle use case
+│   │   │   ├── IReservationService.cs           Contract for create, confirm, cancel
+│   │   │   ├── ReservationService.cs            Create PENDING, confirm, cancel; double-booking prevention; uses unit of work
+│   │   │   ├── CreateReservationCommand.cs      Command record for new reservations
+│   │   │   └── ReservationStateMachine.cs       Guards PENDING->CONFIRMED->CHECKED_IN->CHECKED_OUT and cancel from PENDING/CONFIRMED
+│   │   ├── FrontDesk/                           Front-desk workflow use case
+│   │   │   ├── ICheckInService.cs               Contract for check-in and check-out
+│   │   │   ├── CheckInService.cs                Check-in (room occupied), check-out (room AVAILABLE, invoice generation) in one transaction
+│   │   │   └── FrontDeskWorkflowFacade.cs       Coordinates availability, pricing, reservations, check-in/out, billing and invoice lookup (from legacy facade)
+│   │   ├── Billing/                             Invoicing and payments use case
+│   │   │   ├── IBillingService.cs               Contract for invoice generation and payment recording
+│   │   │   ├── BillingService.cs                Generates UNPAID invoice once per reservation; records payments to PARTIALLY_PAID/PAID
+│   │   │   ├── RecordPaymentCommand.cs          Command record for payments
+│   │   │   └── Pdf/
+│   │   │       ├── IInvoicePdfGenerator.cs      Contract for folio rendering
+│   │   │       └── InvoicePdfGenerator.cs       Renders A4 guest folio (implementation may live in Infrastructure)
+│   │   ├── MasterData/                          Hotel reference data maintenance
+│   │   │   ├── IMasterDataService.cs            Contract for CRUD on room types, rooms, rate plans, seasonal rates, guests
+│   │   │   └── MasterDataService.cs             Validated save and list operations
+│   │   ├── Identity/                            Authentication and user administration
+│   │   │   ├── IAuthService.cs                  Contract for login and user management
+│   │   │   ├── AuthService.cs                   Credential validation, hashed password verification, inactive user rejection
+│   │   │   ├── IUserAdminService.cs             Contract for user list and create/update
+│   │   │   └── UserAdminService.cs              User and role maintenance
+│   │   ├── Common/                              Shared application building blocks
+│   │   │   ├── Interfaces/
+│   │   │   │   ├── IBusinessDateService.cs      Contract for hotel business date
+│   │   │   │   ├── IAuditLog.cs                 Contract for audit entries (replaces OperationAuditLog)
+│   │   │   │   ├── ICurrentUserService.cs       Current authenticated user accessor
+│   │   │   │   └── IPasswordHasher.cs          Password hashing abstraction (SHA-256 legacy compatible)
+│   │   │   ├── Validation/
+│   │   │   │   └── CanonicalValidators.cs       Central stay-date, overlap, money, discount, email, capacity and payment-method rules
+│   │   │   ├── Results/
+│   │   │   │   ├── Result.cs                    Result pattern for use case outcomes
+│   │   │   │   └── BaseResponse.cs              Base response wrapper
+│   │   │   └── Behaviors/
+│   │   │       └── TransactionBehavior.cs       Starts a transaction only when none is ambient (replaces LocalTx)
+│   │   ├── DTOs/                                Application data transfer objects
+│   │   │   ├── RoomTypeDto.cs                   Room type data
+│   │   │   ├── RoomDto.cs                       Room data with status
+│   │   │   ├── RatePlanDto.cs                   Rate plan data
+│   │   │   ├── SeasonalRateDto.cs               Seasonal rate data
+│   │   │   ├── GuestDto.cs                      Guest data
+│   │   │   ├── ReservationDto.cs                Reservation data
+│   │   │   ├── InvoiceDto.cs                    Invoice data
+│   │   │   ├── InvoiceLineItemDto.cs            Invoice line item data
+│   │   │   ├── PaymentDto.cs                    Payment data
+│   │   │   ├── PriceBreakdownDto.cs             Price breakdown (from PricingBreakdown)
+│   │   │   ├── UserDto.cs                       Sanitized user data (no password hash)
+│   │   │   └── PaginatedResultDto.cs            Paginated list result
+│   │   ├── Exceptions/                          Application-level exceptions
+│   │   │   ├── ValidationException.cs           Input validation failure (maps to HTTP 400)
+│   │   │   ├── InvalidStateException.cs         Lifecycle/state failure (maps to HTTP 409)
+│   │   │   └── NotFoundException.cs             Missing aggregate (maps to HTTP 404)
+│   │   ├── Validators/                          FluentValidation rules for application commands
+│   │   │   └── CreateReservationCommandValidator.cs Application-level rules for reservations
+│   │   ├── Mappings/                            Mapping profiles (Domain to DTO)
+│   │   │   └── ApplicationMappingProfile.cs     Mapping configuration between entities and DTOs
+│   │   └── HotelReservation.Application.csproj  Project file targeting net9.0
+│   │
+│   ├── HotelReservation.Domain/                 DOMAIN LAYER - Entities, enums, value objects and domain rules (no framework dependencies)
+│   │   ├── Entities/                            Domain entities (from Domain folder)
+│   │   │   ├── Guest.cs                         Guest entity with contact email
+│   │   │   ├── Room.cs                          Room entity with room type and status
+│   │   │   ├── RoomType.cs                      Room type with capacity and base rate
+│   │   │   ├── RatePlan.cs                      Rate plan with discount percent
+│   │   │   ├── SeasonalRate.cs                  Seasonal rate with date range and multiplier
+│   │   │   ├── Reservation.cs                   Reservation aggregate root with booking status
+│   │   │   ├── Invoice.cs                       Invoice aggregate root with payment status
+│   │   │   ├── InvoiceLineItem.cs               Invoice line item entity
+│   │   │   ├── Payment.cs                       Payment entity
+│   │   │   ├── User.cs                          User entity with role and active flag
+│   │   │   └── Common/
+│   │   │       └── BaseEntity.cs                Id and audit columns base class
+│   │   ├── ValueObjects/                        Value objects
+│   │   │   ├── Money.cs                         Non-negative money value object (from money validation rules)
+│   │   │   ├── StayPeriod.cs                    Check-in/check-out range with overlap and nights logic
+│   │   │   └── Email.cs                         Plausible email value object
+│   │   ├── Enums/                               Domain enums (from StatusCodec)
+│   │   │   ├── BookingStatus.cs                 PENDING, CONFIRMED, CHECKED_IN, CHECKED_OUT, CANCELLED
+│   │   │   ├── RoomStatus.cs                    AVAILABLE, OCCUPIED, MAINTENANCE
+│   │   │   ├── InvoiceStatus.cs                 UNPAID, PARTIALLY_PAID, PAID
+│   │   │   ├── PaymentMethod.cs                 CASH and other supported methods
+│   │   │   └── UserRole.cs                      Front desk, manager and admin roles
+│   │   ├── Services/                            Pure domain services
+│   │   │   ├── ReservationOverlapPolicy.cs      Overlap formula; check-out on same day as check-in is not a conflict
+│   │   │   └── ActiveBookingStatuses.cs         PENDING, CONFIRMED, CHECKED_IN classification
+│   │   ├── Exceptions/                          Domain-specific exceptions
+│   │   │   └── DomainException.cs               Base domain rule violation
+│   │   ├── Common/
+│   │   │   └── Constants.cs                     Business constants (tax rate defaults, discount bounds)
+│   │   └── HotelReservation.Domain.csproj       Project file targeting net9.0 (no package dependencies)
+│   │
+│   └── HotelReservation.Infrastructure/         INFRASTRUCTURE LAYER - EF Core 9.0.5 writes, Dapper reads and stored procedures, SQL Server, PDF, time
+│       ├── Persistence/
+│       │   ├── Contexts/
+│       │   │   └── HotelDbContext.cs            EF Core DbContext for Create and Update operations (replaces EF6 HotelDbContext)
+│       │   ├── Configurations/                  EF Core Fluent API entity configurations
+│       │   │   ├── GuestConfiguration.cs        Table mapping and constraints for Guest
+│       │   │   ├── RoomTypeConfiguration.cs     Table mapping for RoomType
+│       │   │   ├── RoomConfiguration.cs         Table mapping for Room and status
+│       │   │   ├── RatePlanConfiguration.cs     Table mapping for RatePlan
+│       │   │   ├── SeasonalRateConfiguration.cs Table mapping for SeasonalRate
+│       │   │   ├── ReservationConfiguration.cs  Table mapping and status conversions for Reservation
+│       │   │   ├── InvoiceConfiguration.cs      Table mapping for Invoice
+│       │   │   ├── InvoiceLineItemConfiguration.cs Table mapping for InvoiceLineItem
+│       │   │   ├── PaymentConfiguration.cs      Table mapping for Payment
+│       │   │   └── UserConfiguration.cs         Table mapping for User with unique username
+│       │   ├── Migrations/                      EF Core migrations generated from the reconciled legacy schema
+│       │   │   └── .gitkeep                     Migration files generated via dotnet ef
+│       │   ├── Bootstrap/
+│       │   │   ├── SchemaBootstrap.cs           Creates database if missing and runs schema and seed scripts (from legacy Data.SchemaBootstrap)
+│       │   │   └── Scripts/                     Legacy SQL schema and seed scripts (copied to output)
+│       │   │       ├── 001_schema.sql           Tables, constraints and indexes
+│       │   │       └── 002_seed.sql             Reference seed data (roles, room statuses, sample room types)
+│       │   ├── Interceptors/
+│       │   │   └── AuditInterceptor.cs          Populates audit columns on SaveChanges
+│       │   └── Seeders/
+│       │       └── HotelDataSeeder.cs           Development seed data for master data and users (password hashes via IPasswordHasher)
+│       ├── Repositories/                        Write-side repositories over EF Core (Create and Update) and Dapper query repositories
+│       │   ├── Write/
+│       │   │   ├── RoomTypeRepository.cs        EF Core persistence for room types
+│       │   │   ├── RoomRepository.cs            EF Core persistence for rooms
+│       │   │   ├── RatePlanRepository.cs        EF Core persistence for rate plans
+│       │   │   ├── SeasonalRateRepository.cs    EF Core persistence for seasonal rates
+│       │   │   ├── GuestRepository.cs           EF Core persistence for guests
+│       │   │   ├── ReservationRepository.cs     EF Core persistence for reservations
+│       │   │   ├── InvoiceRepository.cs         EF Core persistence for invoices and line items
+│       │   │   ├── PaymentRepository.cs         EF Core persistence for payments
+│       │   │   └── UserRepository.cs            EF Core persistence for users
+│       │   ├── Read/                            Dapper read repositories (SELECT queries and stored procedures)
+│       │   │   ├── AvailabilityReadRepository.cs Dapper query for free rooms by room type and dates (overlap excluding maintenance)
+│       │   │   ├── PricingReadRepository.cs     Dapper query for room type, rate plan and seasonal rate lookups
+│       │   │   ├── ReservationReadRepository.cs Dapper queries for reservation lists and details
+│       │   │   ├── InvoiceReadRepository.cs     Dapper queries for invoice listing, balances and details
+│       │   │   └── UserReadRepository.cs        Dapper query for login lookup and user listing
+│       │   └── UnitOfWork.cs                    Coordinates EF Core SaveChanges and transactions shared with Dapper via same SqlConnection/SqlTransaction
+│       ├── Stored Procedures/                   SQL assets invoked by Dapper
+│       │   ├── usp_CheckAvailability.sql        Available rooms for a room type and stay
+│       │   ├── usp_GetInvoiceBalance.sql        Remaining balance per invoice
+│       │   └── usp_GetReservationDetail.sql     Reservation and related invoice details
+│       ├── Services/                            Infrastructure implementations of application ports
+│       │   ├── Identity/
+│       │   │   ├── JwtTokenService.cs           Issues JWT Bearer tokens (Microsoft.AspNetCore.Authentication.JwtBearer 9.0.5 compatible)
+│       │   │   ├── Sha256PasswordHasher.cs      SHA-256 password hashing compatible with legacy stored hashes
+│       │   │   └── CurrentUserService.cs        Reads authenticated principal from HttpContext
+│       │   ├── Time/
+│       │   │   └── BusinessDateService.cs       Converts UTC to business time zone date
+│       │   ├── Audit/
+│       │   │   └── AuditLogService.cs           Persists reservation lifecycle audit events (replaces OperationAuditLog)
+│       │   ├── Documents/
+│       │   │   └── InvoicePdfGenerator.cs       A4 branded guest folio PDF generation (QuestPDF or equivalent)
+│       │   └── Transactions/
+│       │       └── LocalTransactionScope.cs     Nested transaction helper (replaces LocalTx)
+│       ├── Configuration/                       Infrastructure wiring
+│       │   ├── DependencyInjection.cs           Registers DbContext, Dapper repositories, services with options pattern
+│       │   ├── ConnectionFactory.cs            Creates SqlConnection (System.Data.SqlClient 4.9.0) from HOTEL_DB or configured connection string
+│       │   └── DatabaseOptions.cs              Options for connection and bootstrap toggles
+│       └── HotelReservation.Infrastructure.csproj Project file referencing EF Core 9.0.5, Dapper 2.1.66, System.Data.SqlClient 4.9.0
+│
+├── tests/                                       Test projects (mirror src layers)
+│   ├── HotelReservation.API.Tests/              API layer tests
+│   │   ├── Controllers/                         Controller unit tests
+│   │   │   ├── AuthControllerTests.cs           Login and logout behavior
+│   │   │   ├── AvailabilityControllerTests.cs   Availability endpoint
+│   │   │   ├── PricingControllerTests.cs        Price endpoint
+│   │   │   ├── ReservationsControllerTests.cs   Reservation lifecycle endpoints and 400/409 mapping
+│   │   │   └── InvoicesControllerTests.cs       Invoice and payment endpoints
+│   │   ├── Integration/                         Web API integration tests
+│   │   │   ├── AuthJwtIntegrationTests.cs      JWT issuance and role-based authorization
+│   │   │   └── ReservationApiIntegrationTests.cs End-to-end reservation API calls
+│   │   ├── Fixtures/
+│   │   │   ├── TestWebApplicationFactory.cs    WebApplicationFactory with in-memory or test SQL Server
+│   │   │   └── TestJwtTokenFactory.cs          Generates tokens for role scenarios
+│   │   └── HotelReservation.API.Tests.csproj    xUnit test project
+│   │
+│   ├── HotelReservation.Application.Tests/      Application layer tests (from legacy HotelReservation.Tests)
+│   │   ├── Availability/
+│   │   │   └── AvailabilityServiceTests.cs      Overlap and maintenance exclusion (from legacy CanonicalWorkflowTest)
+│   │   ├── Pricing/
+│   │   │   └── PricingEngineTests.cs            Seasonal multiplier, discount bounds and tax rounding
+│   │   ├── Reservations/
+│   │   │   ├── ReservationServiceTests.cs       Create, confirm, cancel and double-booking prevention
+│   │   │   └── ReservationStateMachineTests.cs  Transition rules (from legacy ReservationStateMachineTest)
+│   │   ├── Identity/
+│   │   │   └── AuthServiceTests.cs              Login rules (from legacy AuthServiceTest)
+│   │   ├── Common/
+│   │   │   └── CanonicalValidatorsTests.cs      Stay dates, money, discount, email, capacity (from legacy CanonicalValidatorsTest)
+│   │   ├── Validators/
+│   │   │   └── CreateReservationCommandValidatorTests.cs FluentValidation rule tests
+│   │   ├── Mocks/
+│   │   │   ├── MockReservationRepository.cs     Fake repository for service tests
+│   │   │   └── MockRoomRepository.cs            Fake room repository
+│   │   └── HotelReservation.Application.Tests.csproj xUnit test project
+│   │
+│   ├── HotelReservation.Domain.Tests/           Domain layer tests
+│   │   ├── Entities/
+│   │   │   ├── ReservationTests.cs              Lifecycle invariants
+│   │   │   └── InvoiceTests.cs                  Payment status transitions
+│   │   ├── ValueObjects/
+│   │   │   ├── MoneyTests.cs                    Non-negative amounts
+│   │   │   └── StayPeriodTests.cs               Nights and overlap calculations
+│   │   └── HotelReservation.Domain.Tests.csproj xUnit test project
+│   │
+│   ├── HotelReservation.Infrastructure.Tests/   Infrastructure tests
+│   │   ├── Repositories/
+│   │   │   ├── ReservationRepositoryTests.cs    EF Core write behavior
+│   │   │   └── AvailabilityReadRepositoryTests.cs Dapper query and stored procedure results
+│   │   ├── Persistence/
+│   │   │   ├── HotelDbContextTests.cs           Entity mapping checks
+│   │   │   └── SchemaBootstrapTests.cs          Database create and seed behavior
+│   │   ├── Services/
+│   │   │   ├── JwtTokenServiceTests.cs          Token claims and expiry
+│   │   │   └── InvoicePdfGeneratorTests.cs      PDF generation output
+│   │   └── HotelReservation.Infrastructure.Tests.csproj xUnit test project
+│   │
+│   └── HotelReservation.IntegrationTests/       End-to-end scenarios against SQL Server 2019+
+│       ├── Scenarios/
+│       │   ├── BookingLifecycleScenarioTests.cs Availability, price, create, confirm, check-in, check-out, invoice, payment
+│       │   └── MasterDataScenarioTests.cs       Admin maintenance of room types, rooms, rate plans and guests
+│       ├── TestUtilities/
+│       │   ├── DatabaseFixture.cs               Creates and seeds test database via SchemaBootstrap
+│       │   └── TestAuthHandler.cs               Test authentication handler for role scenarios
+│       └── HotelReservation.IntegrationTests.csproj Integration test project
+│
+├── docs/                                        Project documentation
+│   ├── architecture/
+│   │   ├── README.md                            Architecture overview of the migrated system
+│   │   ├── legacy-to-target-mapping.md          Mapping from legacy controllers, services and repositories to new structure
+│   │   └── adr/                                 Architecture Decision Records (e.g. EF Core plus Dapper split, JWT replacing session)
+│   ├── api/
+│   │   └── openapi.json                         Exported OpenAPI contract for the REST API
+│   └── migration/
+│       ├── risk-register.md                     Migration risks and mitigations
+│       └── data-migration-plan.md               EF6 to EF Core schema reconciliation and verification plan
+│
+├── scripts/                                     Build, database and deployment scripts
+│   ├── build.sh                                 Build solution in Release configuration
+│   ├── test.sh                                  Run unit, integration and coverage tests
+│   ├── database-update.sh                       Apply EF Core migrations and stored procedures
+│   ├── deploy.sh                                Deployment script
+│   └── sql/
+│       └── apply-stored-procedures.sql          Creates or alters Dapper stored procedures
+│
+├── docker/                                      Container configuration
+│   ├── Dockerfile                               Multi-stage build on .NET 9 SDK and ASP.NET runtime
+│   ├── docker-compose.yml                       API plus SQL Server 2019+ container for local runs
+│   └── .dockerignore                            Excludes bin, obj, tests output and secrets
+│
+├── .config/
+│   └── dotnet-tools.json                        Tool manifest (dotnet-ef for EF Core 9.0.5 migrations)
+│
+├── HotelReservation.sln                         Solution file grouping src and tests
+├── Directory.Build.props                        Shared MSBuild properties (net9.0, nullable enabled, analyzers, package versions for EF Core 9.0.5, Dapper 2.1.66, System.Data.SqlClient 4.9.0, Swashbuckle/Swagger 6.5.0, Microsoft.AspNetCore.OpenApi 9.0.4, JwtBearer 9.0.5, FluentValidation)
+├── Directory.Packages.props                     Central package management for version pinning
+├── .editorconfig                                Code style rules
+├── .gitattributes                               Git attributes
+├── .gitignore                                   Git ignore rules (bin, obj, secrets)
+└── README.md                                    Project overview, setup, run and migration guidance

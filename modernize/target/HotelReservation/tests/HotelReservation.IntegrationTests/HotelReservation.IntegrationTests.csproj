@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>HotelReservation.IntegrationTests</RootNamespace>
+    <AssemblyName>HotelReservation.IntegrationTests</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\HotelReservation.API\HotelReservation.API.csproj" />
+    <ProjectReference Include="..\..\src\HotelReservation.Infrastructure\HotelReservation.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+  </ItemGroup>
+
+  <!-- NEW INTEGRATION TEST PROJECT REFERENCES GO HERE -->
+  <!-- NEW INTEGRATION TEST PACKAGE REFERENCES GO HERE -->
+
+</Project>
